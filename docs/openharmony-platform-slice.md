@@ -5,7 +5,9 @@ How to wire the slice (directory layout, TFM gating and csproj snippets):
 (branch/tag/tarball) are kept separately in
 [`openharmony-slice-release.md`](openharmony-slice-release.md).
 
-Status (2026-11-10): implemented and off-device verified. The slice registers 41 view-handler
+Status (2026-11-26): implemented and off-device verified; re-based onto MAUI 11.0.10 in
+`slice/11.0.10` (the same slice sources as `feature/openharmony`, with the 11.0.10 upstream
+tree). The slice registers 41 view-handler
 entries (pages/controls, WebView/HybridWebView, build-gated BlazorWebView) and draws the whole
 tree through the self-drawn compositor route: one ArkUI `XComponent` surface + canvas, custom
 `IView`/list materializer, and a shadow accessibility tree published to the ArkUI provider
@@ -14,7 +16,11 @@ Baseline: the `ohos-workload` `test/maui-platform-verify` harness reports
 `[suite] checks=826 total=829 floor=809 assert=True`; the headless-render pixel suite passes.
 The real-TFM gate `eng/openharmony/verify-slice.sh --tfm` builds `Microsoft.Maui.Core` and
 `Microsoft.Maui.Controls` for `net11.0-openharmony20.0` with warnings-as-errors. Device bring-up
-is in progress and independent of the render route.
+was validated by the 11.0.1 kit (826 checks, JIT/AOT, clean-machine GA pass); the 11.0.10 line
+keeps the same slice and gate. The public API review artifacts are in
+[`openharmony-api-review.md`](openharmony-api-review.md),
+[`openharmony-api-proposal.md`](openharmony-api-proposal.md) and
+[`openharmony-api-review-controls-41.md`](openharmony-api-review-controls-41.md).
 
 The platform block (`Directory.Build.props`) enables the
 `net11.0-openharmony<api>` TFM automatically when the

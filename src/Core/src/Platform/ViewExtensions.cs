@@ -6,7 +6,7 @@ using Microsoft.Maui.Media;
 using System.IO;
 using System.Collections.Generic;
 
-#if (NETSTANDARD || !PLATFORM) || (NET6_0_OR_GREATER && !IOS && !ANDROID)
+#if !PLATFORM || (!IOS && !ANDROID)
 using IPlatformViewHandler = Microsoft.Maui.IViewHandler;
 #endif
 #if IOS || MACCATALYST
@@ -54,7 +54,7 @@ namespace Microsoft.Maui.Platform
 		internal static T? GetParentOfType<T>(this ParentView? view)
 #if ANDROID
 			where T : class, ParentView
-#elif PLATFORM && !OPENHARMONY
+#elif PLATFORM && !ANDROID && !OPENHARMONY
 			where T : ParentView
 #else
 			where T : class
@@ -110,7 +110,7 @@ namespace Microsoft.Maui.Platform
 		internal static T? GetParentOfType<T>(this PlatformView view)
 #if ANDROID
 			where T : class, ParentView
-#elif PLATFORM && !OPENHARMONY
+#elif PLATFORM && !ANDROID && !OPENHARMONY
 			where T : ParentView
 #else
 			where T : class

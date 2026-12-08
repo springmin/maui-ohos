@@ -8,7 +8,7 @@ using PlatformView = Android.Views.View;
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
 #elif OPENHARMONY
 using PlatformView = System.Object;
-#elif NETSTANDARD || !PLATFORM
+#elif !PLATFORM
 using PlatformView = System.Object;
 #endif
 

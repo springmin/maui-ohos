@@ -44,7 +44,7 @@ namespace Microsoft.Maui.Handlers
 			[nameof(IWindow.IsMinimizable)] = MapIsMinimizable,
 			[nameof(IWindow.IsMaximizable)] = MapIsMaximizable,
 #endif
-		};
+		}.WithFrameworkMappingsSealed();
 
 		public static CommandMapper<IWindow, IWindowHandler> CommandMapper = new(ElementCommandMapper)
 		{
@@ -66,7 +66,7 @@ namespace Microsoft.Maui.Handlers
 		{
 		}
 
-#if !(NETSTANDARD || !PLATFORM)
+#if PLATFORM
 		protected override PlatformView CreatePlatformElement() =>
 			MauiContext?.Services.GetService<PlatformView>() ?? throw new InvalidOperationException($"MauiContext did not have a valid window.");
 #endif

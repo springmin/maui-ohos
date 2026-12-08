@@ -16,7 +16,7 @@ using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
 using BasePlatformType = WinRT.IWinRTObject;
 using PlatformWindow = Microsoft.UI.Xaml.Window;
 using PlatformApplication = Microsoft.UI.Xaml.Application;
-#elif (NETSTANDARD || !PLATFORM) || (NET6_0_OR_GREATER && !IOS && !ANDROID)
+#elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 using BasePlatformType = System.Object;
 using IPlatformViewHandler = Microsoft.Maui.IViewHandler;
@@ -28,28 +28,19 @@ namespace Microsoft.Maui.Platform
 {
 	public static partial class ElementExtensions
 	{
-		static HashSet<Type> handlersWithConstructors = new HashSet<Type>();
-
-		static IElementHandler? CreateTypeWithInjection(this Type viewType, IMauiContext mauiContext)
+		public static IElementHandler ToHandler(this IElement view, IMauiContext context)
 		{
-			var handlerType = mauiContext.Handlers.GetHandlerType(viewType);
-
-			if (handlerType == null)
-				return null;
-
+			var handler = view.ToHandlerForFramework(context);
 #if ANDROID
-			if(mauiContext.Context != null)
-			{
-				return (IElementHandler)Extensions.DependencyInjection.
-					ActivatorUtilities.CreateInstance(mauiContext.Services, handlerType, mauiContext.Context);
-			}
+			// The caller may insert this view into a native-only host. Compatibility renderers
+			// can alias a child's native view rather than owning it.
+			if (handler is Handlers.ViewHandler viewHandler)
+				Handlers.ViewHandler.RememberForFocusTracking(viewHandler);
 #endif
-
-			return (IElementHandler)Extensions.DependencyInjection.
-				ActivatorUtilities.CreateInstance(mauiContext.Services, handlerType);
+			return handler;
 		}
 
-		public static IElementHandler ToHandler(this IElement view, IMauiContext context)
+		internal static IElementHandler ToHandlerForFramework(this IElement view, IMauiContext context)
 		{
 			_ = view ?? throw new ArgumentNullException(nameof(view));
 			_ = context ?? throw new ArgumentNullException(nameof(context));
@@ -64,24 +55,9 @@ namespace Microsoft.Maui.Platform
 				handler = null;
 
 
-			// TODO Clean up this handler create. Handlers should probably create through the 
-			// DI.Ext Service provider. We just register them all as transient? possibly?
 			if (handler == null)
 			{
-				var viewType = view.GetType();
-				try
-				{
-					if (handlersWithConstructors.Contains(viewType))
-						handler = viewType.CreateTypeWithInjection(context);
-					else
-						handler = context.Handlers.GetHandler(viewType, context);
-				}
-				catch (MissingMethodException)
-				{
-					handler = viewType.CreateTypeWithInjection(context);
-					if (handler != null)
-						handlersWithConstructors.Add(view.GetType());
-				}
+				handler = context.Handlers.GetHandlerWithInjection(view.GetType(), context);
 			}
 
 			if (handler == null)
@@ -118,11 +94,15 @@ namespace Microsoft.Maui.Platform
 
 		}
 
-		public static PlatformView ToPlatform(this IElement view, IMauiContext context)
-		{
-			var handler = view.ToHandler(context);
+		public static PlatformView ToPlatform(this IElement view, IMauiContext context) =>
+			ToPlatform(view, view.ToHandler(context));
 
-			if (handler.PlatformView is not PlatformView result)
+		internal static PlatformView ToPlatformForHandler(this IElement view, IMauiContext context) =>
+			ToPlatform(view, view.ToHandlerForFramework(context));
+
+		static PlatformView ToPlatform(IElement view, IElementHandler handler)
+		{
+			if (handler.PlatformView is not PlatformView)
 			{
 				throw new InvalidOperationException($"Unable to convert {view} to {typeof(PlatformView)}");
 			}

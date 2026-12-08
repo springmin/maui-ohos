@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Globalization;
@@ -84,7 +85,7 @@ public sealed class OpenHarmonySecureStorage : ISecureStorage
             // Missing or unreadable: fall through to regeneration.
         }
         byte[] key = new byte[FileKeyBytes];
-        Random.Shared.NextBytes(key);
+        RandomNumberGenerator.Fill(key);
         try
         {
             File.WriteAllBytes(keyPath, key);

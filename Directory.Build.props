@@ -108,12 +108,6 @@
     <_MauiTargetPlatformIsWindows Condition="$(_MauiTargetPlatformIdentifier.Contains('windows')) == 'True'">True</_MauiTargetPlatformIsWindows>
     <_MauiTargetPlatformIsOpenHarmony>false</_MauiTargetPlatformIsOpenHarmony>
     <_MauiTargetPlatformIsOpenHarmony Condition="'$(_MauiTargetPlatformIdentifier)' == 'openharmony'">True</_MauiTargetPlatformIsOpenHarmony>
-    <!-- OpenHarmony repo-side/test NativeAOT is not available yet: the OpenHarmony
-         ILCompiler/NativeAOT runtime packs are not published to the SDK feeds, so PublishAot for
-         test assets would restore a missing package. This mirrors dotnet/aspnetcore#69952 and
-         gates repo-side AOT only; user publish AOT uses the runtime ILCompiler pack once it ships.
-         Other platforms keep their existing _UseNativeAot behaviour. -->
-    <NativeAotSupported Condition="'$(_MauiTargetPlatformIsOpenHarmony)' == 'True'">false</NativeAotSupported>
   </PropertyGroup>
 
   <!-- Try determine which .NET workloads are installed -->

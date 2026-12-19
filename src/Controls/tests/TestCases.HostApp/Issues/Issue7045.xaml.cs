@@ -1,6 +1,5 @@
-namespace Maui.Controls.Sample.Issues;
+﻿namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 7045, "Shell BackButtonBehavior binding Command to valid ICommand causes back button to disappear", PlatformAffected.All)]
 public partial class Issue7045 : Shell
 {

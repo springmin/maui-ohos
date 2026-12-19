@@ -32,6 +32,10 @@
 
   <Import Project="$(MauiSrcDirectory)MultiTargeting.targets" />
 
+  <!-- OpenHarmony's minimal BlazorWebViewHandler partial lives in OpenHarmony/ and is picked up
+       by the SDK default Compile glob for -openharmony TFMs. The platform slice provides
+       OpenHarmonyBlazorWebViewHandler separately. -->
+
   <ItemGroup>
     <Content Remove="build\**\*" />
     <None Include="build\**\*" Pack="True" PackagePath="build\%(RecursiveDir)%(FileName)%(Extension)" />

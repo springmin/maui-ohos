@@ -4,7 +4,6 @@ using Microsoft.Maui.Controls.Xaml;
 
 namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 18961, "Modal Page margin correct after Keyboard opens", PlatformAffected.Android)]
 	public partial class Issue18961 : ContentPage
 	{

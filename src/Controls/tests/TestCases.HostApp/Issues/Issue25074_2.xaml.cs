@@ -1,9 +1,8 @@
-using Microsoft.Maui.Controls;
+﻿using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Xaml;
 
 namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 25074_2, "Button title can extend past previously truncated size", PlatformAffected.iOS)]
 public partial class Issue25074_2 : ContentPage
 {

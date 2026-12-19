@@ -1,6 +1,5 @@
-namespace Maui.Controls.Sample.Issues;
+﻿namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 15695, "Support for Switch OFF State color", PlatformAffected.All)]
 public partial class Issue15695 : ContentPage
 {

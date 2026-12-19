@@ -24,6 +24,10 @@
 
   <PropertyGroup Condition="'$(_MauiMemorySafetyRulesEnabled)' == 'true'">
     <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+
+  <!-- .NET 12 SDKs consume MemorySafetyRulesVersion natively; older SDKs still need the legacy feature flag. -->
+  <PropertyGroup Condition="'$(_MauiMemorySafetyRulesEnabled)' == 'true' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(NETCoreSdkVersion)', '^1[2-9]\.'))">
     <Features Condition="!$([System.String]::Copy('$(Features)').Contains('updated-memory-safety-rules'))">$(Features);updated-memory-safety-rules</Features>
   </PropertyGroup>
 

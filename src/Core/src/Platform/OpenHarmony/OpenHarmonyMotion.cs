@@ -33,12 +33,12 @@ internal static partial class OpenHarmonyMotion
 
     /// <summary>Registers the managed callback the host invokes for notifyAnimationReduce.</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_animation_reduce_set")]
-    private static partial void AnimationReduceSetListener(IntPtr callback);
+    private static safe partial void AnimationReduceSetListener(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void AnimationReduceCallback(int isReduce);
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnNativeAnimationReduce;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnNativeAnimationReduce;
     private static bool s_registered;
     private static bool s_available = true;
     private static volatile bool s_reduceMotion;

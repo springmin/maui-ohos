@@ -57,17 +57,17 @@ internal static partial class OpenHarmonyGeocodingBridge
     internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_geocode_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int GeocodeRequestNative(int op, string arg, int requestId);
+    private static safe partial int GeocodeRequestNative(int op, string arg, int requestId);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_register_geocode_result")]
-    private static partial void RegisterGeocodeResultNative(IntPtr callback);
+    private static safe partial void RegisterGeocodeResultNative(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void GeocodeResultCallback(int requestId, int rc, IntPtr jsonUtf8);
 
     private static readonly object s_sync = new();
     private static readonly Dictionary<int, TaskCompletionSource<string?>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnNativeGeocodeResult;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnNativeGeocodeResult;
     private static bool s_registered;
     private static bool s_unavailable;
     private static int s_nextRequestId;
@@ -166,7 +166,7 @@ internal static partial class OpenHarmonyGeocodingBridge
         }
         completion?.TrySetResult(jsonUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(jsonUtf8) ?? string.Empty);
+            : OpenHarmonyInterop.PtrToStringUtf8(jsonUtf8) ?? string.Empty);
     }
 }
 

@@ -72,12 +72,12 @@ internal partial class OpenHarmonyBattery : IBattery
 
     private static OpenHarmonyBatterySnapshot s_snapshot =
         new(0, BatteryState.Unknown, BatteryPowerSource.Unknown, EnergySaverStatus.Unknown);
-    private static unsafe IntPtr s_batteryCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnBatteryNative;
+    private static IntPtr s_batteryCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnBatteryNative;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_battery_set_listener")]
-    private static partial void BatterySetListener(IntPtr callback);
+    private static safe partial void BatterySetListener(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void BatteryListener(IntPtr payloadUtf8);
@@ -183,7 +183,7 @@ internal partial class OpenHarmonyBattery : IBattery
         {
             string payload = payloadUtf8 == IntPtr.Zero
                 ? string.Empty
-                : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+                : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
             OnBatteryPayload(payload);
         }
         catch (Exception ex)
@@ -256,7 +256,7 @@ internal partial class OpenHarmonyDeviceDisplay : IDeviceDisplay
 
     private static DisplayInfo s_info =
         new(0, 0, 1, DisplayOrientation.Unknown, DisplayRotation.Unknown, 0);
-    private static unsafe IntPtr s_displayCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnDisplayNative;
+    private static IntPtr s_displayCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnDisplayNative;
     private static bool s_registered;
     private static bool s_unavailable;
     // KeepScreenOn: the last value the host accepted (queued through the shell sink). Off-device
@@ -265,10 +265,10 @@ internal partial class OpenHarmonyDeviceDisplay : IDeviceDisplay
     private static bool s_keepScreenOnUnavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_display_set_listener")]
-    private static partial void DisplaySetListener(IntPtr callback);
+    private static safe partial void DisplaySetListener(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_keep_screen_on")]
-    private static partial int KeepScreenOnSet(int on);
+    private static safe partial int KeepScreenOnSet(int on);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void DisplayListener(IntPtr payloadUtf8);
@@ -387,7 +387,7 @@ internal partial class OpenHarmonyDeviceDisplay : IDeviceDisplay
         {
             string payload = payloadUtf8 == IntPtr.Zero
                 ? string.Empty
-                : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+                : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
             OnDisplayPayload(payload);
         }
         catch (Exception ex)

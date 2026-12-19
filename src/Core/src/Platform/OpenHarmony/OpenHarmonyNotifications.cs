@@ -17,7 +17,7 @@ internal partial class OpenHarmonyNotifications
     private const string HostLibrary = "libopenharmonyhost.so";
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_notification_show", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int NotificationShow(int id, string title, string text);
+    private static safe partial int NotificationShow(int id, string title, string text);
 
     private static bool _available = true;
 

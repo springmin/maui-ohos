@@ -402,14 +402,14 @@ public static partial class OpenHarmonyAccessibility
     private static readonly HashSet<string> s_providerPublishedWindows = new(StringComparer.Ordinal);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_begin")]
-    private static partial int AccessibilityBegin(int count);
+    private static safe partial int AccessibilityBegin(int count);
 
     // The argument order is the publish contract shared with openharmony_host.h /
     // openharmony_host.c; the interaction harness reflects this method and compares the
     // parameter names/types against the C definition, so an arity or order change fails
     // off-device instead of shifting arguments on device (see the audit doc, section 30).
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_node", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccessibilityNode(int id, int parentId,
+    private static safe partial int AccessibilityNode(int id, int parentId,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string role,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string? text,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string? description,
@@ -418,19 +418,19 @@ public static partial class OpenHarmonyAccessibility
         double rangeMin, double rangeMax, double rangeCurrent, int @checked);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_commit")]
-    private static partial int AccessibilityCommit();
+    private static safe partial int AccessibilityCommit();
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     internal delegate void ActionListener(int nodeId, int action);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_set_action_listener")]
-    private static partial void SetActionListener(IntPtr callback);
+    private static safe partial void SetActionListener(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_send_event")]
-    private static partial int SendEvent(int eventType);
+    private static safe partial int SendEvent(int eventType);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_provider_status")]
-    private static partial int ProviderStatus();
+    private static safe partial int ProviderStatus();
 
     // MULTIWINDOW-L2 a (W1): the per-window provider path. The host keeps one shadow-table
     // partition per provider instance (the instance string the NAPI layer registered with
@@ -439,13 +439,13 @@ public static partial class OpenHarmonyAccessibility
     // host library built before these exports keeps the M4 behaviour (the frame stays local),
     // which the WindowProviderExportAvailable probe and the catches in PublishSecondary cover.
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_begin_for", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccessibilityBeginFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance, int count);
+    private static safe partial int AccessibilityBeginFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance, int count);
 
     // The argument order of the per-window publish mirrors the legacy ohos_host_accessibility_node
     // contract (id, parent, role, text, description, hint, x, y, w, h, flags, actions, range*, checked),
     // with the instance string in front; openharmony_host.h and host_a11y_table.c must agree.
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_node_for", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccessibilityNodeFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance,
+    private static safe partial int AccessibilityNodeFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance,
         int id, int parentId,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string role,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string? text,
@@ -455,10 +455,10 @@ public static partial class OpenHarmonyAccessibility
         double rangeMin, double rangeMax, double rangeCurrent, int @checked);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_commit_for", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccessibilityCommitFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance);
+    private static safe partial int AccessibilityCommitFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_provider_status_for", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ProviderStatusFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance);
+    private static safe partial int ProviderStatusFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance);
 
     // MULTIWINDOW-L3 / SEC-SCAN-6 C: the close hook's native half. ohos_host_accessibility_release_for
     // frees the closed secondary window's shadow-table partition (host_a11y_table.c) and resets
@@ -467,10 +467,10 @@ public static partial class OpenHarmonyAccessibility
     // ReleaseProviderState calls it directly (SEC-SCAN-7 A) and an old host keeps the managed-only
     // release through the cached EntryPointNotFound.
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_release_for", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccessibilityRelease([MarshalAs(UnmanagedType.LPUTF8Str)] string instance);
+    private static safe partial int AccessibilityRelease([MarshalAs(UnmanagedType.LPUTF8Str)] string instance);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_send_event_for", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int SendEventFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance, int eventType);
+    private static safe partial int SendEventFor([MarshalAs(UnmanagedType.LPUTF8Str)] string instance, int eventType);
 
     /// <summary>Reverse callback for per-window actions: the window id (UTF-8) the provider was
     /// registered under, the node id and the ArkUI action bit.</summary>
@@ -478,7 +478,7 @@ public static partial class OpenHarmonyAccessibility
     internal delegate void WindowActionListener(IntPtr windowIdUtf8, int nodeId, int action);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_set_window_action_listener")]
-    private static partial void SetWindowActionListener(IntPtr callback);
+    private static safe partial void SetWindowActionListener(IntPtr callback);
 
     // The dedicated text-carrying announcement export (host_napi.cpp): it builds an
     // ANNOUNCE_FOR_ACCESSIBILITY event, sets the announced text on it and sends it through the
@@ -487,15 +487,15 @@ public static partial class OpenHarmonyAccessibility
     // export directly (SEC7 pre-probe sweep) and keeps the event-kind path as the fallback once
     // the call reports the export missing.
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_announce", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccessibilityAnnounce([MarshalAs(UnmanagedType.LPUTF8Str)] string text);
+    private static safe partial int AccessibilityAnnounce([MarshalAs(UnmanagedType.LPUTF8Str)] string text);
 
     // 0 unknown, 1 the text-carrying announce export answered a call, -1 missing (cached from the
     // direct call; a host that predates the export keeps the event-kind fallback).
     private static int s_announceExport;
 
-    private static unsafe IntPtr _actionThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnAction;
+    private static IntPtr _actionThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnAction;
     private static Action<int, int>? _actionHandler;
-    private static unsafe IntPtr _windowActionThunk =
+    private static IntPtr _windowActionThunk =
         (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, int, int, void>)&OnWindowAction;
     private static Action<string, int, int>? _windowActionHandler;
 
@@ -604,7 +604,7 @@ public static partial class OpenHarmonyAccessibility
         try
         {
             string windowId = windowIdUtf8 != IntPtr.Zero
-                ? Marshal.PtrToStringUTF8(windowIdUtf8) ?? string.Empty
+                ? OpenHarmonyInterop.PtrToStringUtf8(windowIdUtf8) ?? string.Empty
                 : string.Empty;
             _windowActionHandler?.Invoke(windowId, nodeId, action);
         }

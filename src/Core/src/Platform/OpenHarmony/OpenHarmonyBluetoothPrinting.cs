@@ -82,8 +82,8 @@ internal partial class OpenHarmonyBluetooth
     // Addresses already reported for the current/last discovery (the DeviceFound dedupe key).
     // Addresses are case-insensitive; the set is cleared when a new discovery actually starts.
     private static readonly ConcurrentDictionary<string, byte> s_foundAddresses = new(StringComparer.OrdinalIgnoreCase);
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
-    private static unsafe IntPtr s_deviceCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnDeviceFoundNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_deviceCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnDeviceFoundNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_deviceRegistered;
@@ -93,13 +93,13 @@ internal partial class OpenHarmonyBluetooth
     // op 0 = adapter state, 1 = paired devices, 2 = start discovery, 3 = stop discovery,
     // 4 = the devices found by the current/last discovery (same "name\taddress" table).
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_bluetooth_query", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int BluetoothQuery(int requestId, int op);
+    private static safe partial int BluetoothQuery(int requestId, int op);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_bluetooth_register_result")]
-    private static partial void BluetoothRegisterResult(IntPtr callback);
+    private static safe partial void BluetoothRegisterResult(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_bluetooth_register_device_found")]
-    private static partial void BluetoothRegisterDeviceFound(IntPtr callback);
+    private static safe partial void BluetoothRegisterDeviceFound(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void BluetoothResultCallback(int requestId, int code, IntPtr payloadUtf8);
@@ -381,7 +381,7 @@ internal partial class OpenHarmonyBluetooth
     {
         string payload = payloadUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
         if (s_pending.TryRemove(requestId, out TaskCompletionSource<(int Code, string Payload)>? source))
         {
             source.TrySetResult((code, payload));
@@ -397,7 +397,7 @@ internal partial class OpenHarmonyBluetooth
         {
             string payload = payloadUtf8 == IntPtr.Zero
                 ? string.Empty
-                : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+                : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
             OnDeviceFoundPayload(payload);
         }
         catch (Exception ex)
@@ -422,16 +422,16 @@ internal partial class OpenHarmonyPrinting
 
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(15);
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Message)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_print_file", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int PrintFile(int requestId, string path);
+    private static safe partial int PrintFile(int requestId, string path);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_print_register_result")]
-    private static partial void PrintRegisterResult(IntPtr callback);
+    private static safe partial void PrintRegisterResult(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void PrintResultCallback(int requestId, int code, IntPtr messageUtf8);
@@ -736,7 +736,7 @@ internal partial class OpenHarmonyPrinting
     {
         string message = messageUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(messageUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(messageUtf8) ?? string.Empty;
         if (s_pending.TryRemove(requestId, out TaskCompletionSource<(int Code, string Message)>? source))
         {
             source.TrySetResult((code, message));

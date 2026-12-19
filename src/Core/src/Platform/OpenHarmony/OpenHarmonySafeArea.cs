@@ -45,19 +45,19 @@ internal static partial class OpenHarmonySafeArea
     /// <summary>Keyboard height in pixels; the host clamps negatives, and a missing export (an
     /// older host library or the off-device harness) reports 0 after the first probe.</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_get_soft_input_area")]
-    private static partial int GetSoftInputAreaNative(out int bottom);
+    private static safe partial int GetSoftInputAreaNative(out int bottom);
 
     private static bool s_softInputAvailable = true;
     private static bool s_softInputProbed;
     private static bool s_softInputCallbackRegistered;
-    private static unsafe IntPtr s_softInputChangedThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnSoftInputChangedNative;
+    private static IntPtr s_softInputChangedThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnSoftInputChangedNative;
 
     /// <summary>Managed form of the host's soft-input change callback: void (*)(int bottom).</summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void SoftInputChanged(int bottom);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_register_soft_input_change")]
-    private static partial void RegisterSoftInputChangeNative(IntPtr callback);
+    private static safe partial void RegisterSoftInputChangeNative(IntPtr callback);
 
     /// <summary>Window avoid area in pixels; zero when the shell has no answer.</summary>
     internal static Thickness GetWindowInsets()

@@ -227,21 +227,21 @@ internal static partial class OpenHarmonyAssetStore
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void AssetResultCallback(int requestId, int rc, IntPtr dataUtf8);
 
-    private static unsafe IntPtr s_resultCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnNativeAssetResult;
+    private static IntPtr s_resultCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnNativeAssetResult;
 
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
     private static void OnNativeAssetResult(int requestId, int rc, IntPtr dataUtf8)
     {
-        string data = dataUtf8 == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(dataUtf8) ?? string.Empty;
+        string data = dataUtf8 == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(dataUtf8) ?? string.Empty;
         Complete(requestId, rc, data);
     }
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_asset_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void RequestNative(int requestId, int op, string alias, string dataBase64);
+    private static safe partial void RequestNative(int requestId, int op, string alias, string dataBase64);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_asset_register_result")]
-    private static partial void RegisterResultNative(IntPtr callback);
+    private static safe partial void RegisterResultNative(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_asset_available")]
-    private static partial int AssetAvailable();
+    private static safe partial int AssetAvailable();
 }

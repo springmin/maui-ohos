@@ -233,17 +233,17 @@ internal static partial class OpenHarmonyNotificationPermissionBridge
     internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_notification_permission_request")]
-    private static partial void RequestNative(int op, int requestId);
+    private static safe partial void RequestNative(int op, int requestId);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_notification_permission_register_result")]
-    private static partial void RegisterResultNative(IntPtr callback);
+    private static safe partial void RegisterResultNative(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void NotificationPermissionResultCallback(int requestId, int granted);
 
     private static readonly object s_sync = new();
     private static readonly Dictionary<int, TaskCompletionSource<bool>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnNativeNotificationPermissionResult;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnNativeNotificationPermissionResult;
     private static bool s_registered;
     private static bool s_unavailable;
     private static int s_nextRequestId;

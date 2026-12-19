@@ -127,8 +127,8 @@ public sealed partial class OpenHarmonyWebViewHandler : OpenHarmonyViewHandler<I
     internal string OverlayWindowId => _overlayWindowId;
     private static readonly object s_navSync = new();
     private static readonly Dictionary<string, long> s_approvedNavigations = new();
-    private static unsafe IntPtr s_evalResultCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, int, void>)&OnEvalResultNative;
-    private static unsafe IntPtr s_jsMessageCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnJsMessageNative;
+    private static IntPtr s_evalResultCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, int, void>)&OnEvalResultNative;
+    private static IntPtr s_jsMessageCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnJsMessageNative;
     private static bool s_evalRegistered;
     private static bool s_evalUnavailable;
     private static bool s_messageRegistered;
@@ -144,13 +144,13 @@ public sealed partial class OpenHarmonyWebViewHandler : OpenHarmonyViewHandler<I
     private static WebNavigationEvent s_pendingNavigation = WebNavigationEvent.NewPage;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_web_eval", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int WebEvalNative(string script, int requestId);
+    private static safe partial int WebEvalNative(string script, int requestId);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_web_js_register_result")]
-    private static partial void WebRegisterResultNative(IntPtr callback);
+    private static safe partial void WebRegisterResultNative(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_web_js_register_message")]
-    private static partial void WebRegisterMessageNative(IntPtr callback);
+    private static safe partial void WebRegisterMessageNative(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void WebEvalResultCallback(int requestId, IntPtr resultUtf8, int error);
@@ -1257,7 +1257,7 @@ public sealed partial class OpenHarmonyWebViewHandler : OpenHarmonyViewHandler<I
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
     private static void OnEvalResultNative(int requestId, IntPtr resultUtf8, int error)
     {
-        string result = resultUtf8 == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(resultUtf8) ?? string.Empty;
+        string result = resultUtf8 == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(resultUtf8) ?? string.Empty;
         CompleteEvalResult(requestId, result, error != 0);
     }
 
@@ -1270,7 +1270,7 @@ public sealed partial class OpenHarmonyWebViewHandler : OpenHarmonyViewHandler<I
     {
         try
         {
-            string payload = payloadUtf8 == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+            string payload = payloadUtf8 == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
             HandleJsMessage(payload);
         }
         catch (Exception ex)

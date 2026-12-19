@@ -27,12 +27,12 @@ internal static partial class OpenHarmonyTheme
 
     /// <summary>Registers the managed callback the host invokes for notifyTheme.</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_theme_set_listener")]
-    private static partial void ThemeSetListener(IntPtr callback);
+    private static safe partial void ThemeSetListener(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ThemeCallback(int isDark);
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnNativeTheme;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnNativeTheme;
     private static bool s_registered;
     private static bool s_available = true;
     private static bool? s_lastTheme;

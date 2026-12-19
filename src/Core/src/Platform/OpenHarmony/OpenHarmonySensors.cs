@@ -33,18 +33,18 @@ internal static partial class OpenHarmonySensors
     internal delegate void SensorCallback(int type, float x, float y, float z, float w, long timestamp);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_sensor_set_listener")]
-    private static partial void SensorSetListener(IntPtr listener);
+    private static safe partial void SensorSetListener(IntPtr listener);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_sensor_is_supported")]
-    private static partial int SensorIsSupported(int type);
+    private static safe partial int SensorIsSupported(int type);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_sensor_start")]
-    private static partial int SensorStart(int type, int intervalMs);
+    private static safe partial int SensorStart(int type, int intervalMs);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_sensor_stop")]
-    private static partial void SensorStop();
+    private static safe partial void SensorStop();
 
-    private static unsafe IntPtr _callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, float, float, float, float, long, void>)&OnReading;
+    private static IntPtr _callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, float, float, float, float, long, void>)&OnReading;
     private static bool _available = true;
 
     public static bool IsSupported(int type)

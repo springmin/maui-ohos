@@ -11,7 +11,9 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 	// for Controls hosts; this package-level handler stays inert unless a platform host supplies one.
 	public partial class BlazorWebViewHandler : ViewHandler<IBlazorWebView, object>
 	{
+#pragma warning disable CS0649 // The inert OpenHarmony platform partial never starts a WebViewManager.
 		private WebViewManager? _webviewManager;
+#pragma warning restore CS0649
 
 		protected override object CreatePlatformView() => throw new NotSupportedException();
 

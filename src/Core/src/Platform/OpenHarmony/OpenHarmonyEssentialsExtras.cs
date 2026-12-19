@@ -221,7 +221,7 @@ internal partial class OpenHarmonyConnectivity : IConnectivity
 
     /// <summary>The parsed bearer mask; 0 when unknown (or no host library after the first probe).</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_network_capabilities")]
-    private static partial int NetworkCapabilitiesNative();
+    private static safe partial int NetworkCapabilitiesNative();
 
     private static bool s_capabilitiesAvailable = true;
     private static bool s_capabilitiesProbed;

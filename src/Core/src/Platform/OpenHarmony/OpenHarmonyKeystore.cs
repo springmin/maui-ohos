@@ -203,8 +203,8 @@ internal static partial class OpenHarmonyKeystore
     }
 
     [System.Runtime.InteropServices.LibraryImport("libopenharmonyhost.so", EntryPoint = "ohos_host_keystore_request", StringMarshalling = System.Runtime.InteropServices.StringMarshalling.Utf8)]
-    private static partial void RequestNative(int requestId, string op, string alias, string dataBase64);
+    private static safe partial void RequestNative(int requestId, string op, string alias, string dataBase64);
 
     [System.Runtime.InteropServices.LibraryImport("libopenharmonyhost.so", EntryPoint = "ohos_host_keystore_available")]
-    private static partial int KeystoreAvailable();
+    private static safe partial int KeystoreAvailable();
 }

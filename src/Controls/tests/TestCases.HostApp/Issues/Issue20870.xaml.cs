@@ -1,10 +1,9 @@
-#nullable enable
+﻿#nullable enable
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Xaml;
 
 namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 20870, "Single-tap and double-tap tests", PlatformAffected.All)]
 
 public partial class Issue20870 : ContentPage

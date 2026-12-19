@@ -7,7 +7,6 @@ using Microsoft.Maui.Devices;
 
 namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 18775, "[regression/8.0.3] Cannot control unselected text color of tabs within TabbedPage", PlatformAffected.iOS)]
 	public partial class Issue18775 : TabbedPage
 	{

@@ -1,6 +1,5 @@
-namespace Maui.Controls.Sample.Issues;
+﻿namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 9150, "Picker SelectedIndex set before items should initialize selection", PlatformAffected.All)]
 public partial class Issue9150 : ContentPage
 {

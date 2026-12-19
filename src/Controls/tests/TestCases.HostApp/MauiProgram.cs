@@ -2,7 +2,6 @@
 using Maui.Controls.Sample.Issues;
 using Microsoft.Extensions.Logging;
 
-[assembly: XamlCompilation(XamlCompilationOptions.Compile)]
 
 namespace Maui.Controls.Sample
 {

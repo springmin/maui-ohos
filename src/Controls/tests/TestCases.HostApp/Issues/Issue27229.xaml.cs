@@ -8,7 +8,6 @@ using System.Windows.Input;
 
 namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 27229, "CollectionView, EmptyView Fills Available Space By Default")]
 	public partial class Issue27229
 	{

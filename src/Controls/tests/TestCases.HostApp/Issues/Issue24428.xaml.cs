@@ -1,6 +1,5 @@
 ﻿namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 24428, "AppThemeBinding BarBackground with GradientBrush in NavigationPage not working", PlatformAffected.All)]
 	public partial class Issue24428NavPage : NavigationPage
 	{

@@ -1,6 +1,5 @@
-namespace Maui.Controls.Sample.Issues;
+﻿namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 25074, "Buttons update size when text or image change", PlatformAffected.iOS)]
 public partial class Issue25074 : ContentPage
 {

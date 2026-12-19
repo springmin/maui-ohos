@@ -1,6 +1,5 @@
 ﻿namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 18668, "Visual state change for disabled RadioButton", PlatformAffected.All)]
 	public partial class Issue18668 : ContentPage
 	{

@@ -1,6 +1,5 @@
 ﻿namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 22467, "CollectionView SelectedItem Background Reset After Modal Navigation", PlatformAffected.iOS)]
 	public partial class Issue22467 : ContentPage
 	{

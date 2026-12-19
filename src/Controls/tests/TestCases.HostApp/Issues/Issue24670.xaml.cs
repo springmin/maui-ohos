@@ -1,6 +1,5 @@
 ﻿namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, "24670", "SearchHandler.Focused event never fires", PlatformAffected.All)]
 	public partial class Issue24670 : Shell
 	{

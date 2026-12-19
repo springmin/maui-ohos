@@ -1,6 +1,5 @@
-namespace Maui.Controls.Sample.Issues;
+﻿namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, "23973", "Default Modal Page Is Not Transparent", PlatformAffected.All)]
 public partial class Issue23973 : ContentPage
 {

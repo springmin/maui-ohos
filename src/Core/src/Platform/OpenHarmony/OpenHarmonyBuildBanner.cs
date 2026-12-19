@@ -26,7 +26,7 @@ internal static partial class OpenHarmonyBuildBanner
     // line; kept local because that slice does not expose the value. 0 = not attached yet,
     // 1 = attached, 2/3/4 = the failure states the native host reports.
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_accessibility_provider_status")]
-    private static partial int ProviderStatusNative();
+    private static safe partial int ProviderStatusNative();
 
     private static int s_logged;
 

@@ -1,8 +1,10 @@
 ﻿using System.Diagnostics;
 using Maui.Controls.Sample.Issues;
 using Microsoft.Extensions.Logging;
+#if OPENHARMONY
+using Microsoft.Maui.Platform;
+#endif
 
-[assembly: XamlCompilation(XamlCompilationOptions.Compile)]
 
 namespace Maui.Controls.Sample
 {
@@ -20,6 +22,11 @@ namespace Maui.Controls.Sample
 		public static MauiApp CreateMauiApp()
 		{
 			var appBuilder = MauiApp.CreateBuilder();
+
+#if OPENHARMONY
+			// OpenHarmony platform host services (dispatcher, bridge, compositor-backed handlers).
+			appBuilder.UseOpenHarmony();
+#endif
 
 #if IOS || ANDROID || MACCATALYST
 			appBuilder.UseMauiMaps();

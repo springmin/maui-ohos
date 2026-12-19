@@ -56,13 +56,13 @@ internal static partial class OpenHarmonyKeyListener
     private delegate void KeyEventCallback(int keyCode, int eventType);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_register_key_event")]
-    private static partial void RegisterKeyEventNative(IntPtr callback);
+    private static safe partial void RegisterKeyEventNative(IntPtr callback);
 
     private static bool s_installed;
     private static bool s_registered;
     private static bool s_gapLogged;
     private static string s_lastEventTypeName = "none";
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnKeyEventNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnKeyEventNative;
 
     /// <summary>Raw hardware key events (keyCode, eventType; KeyTypeDown/KeyTypeUp).</summary>
     internal static event Action<int, int>? KeyEvent;

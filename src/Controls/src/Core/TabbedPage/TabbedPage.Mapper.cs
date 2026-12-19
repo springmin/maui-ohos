@@ -47,7 +47,7 @@ namespace Microsoft.Maui.Controls
 #endif
 		}
 
-#if PLATFORM
+#if PLATFORM && !OPENHARMONY
 		// This runs lazily on first attachment; keep a factory the app installed during startup, which would
 		// have replaced the Controls factory when it was installed eagerly.
 		internal static void InstallPlatformViewFactory() =>

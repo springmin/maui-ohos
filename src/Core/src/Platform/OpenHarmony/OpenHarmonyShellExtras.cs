@@ -53,7 +53,7 @@ internal partial class OpenHarmonyShellExtras
     private const string FlyoutFooterEntryPoint = "ohos_host_shell_flyout_footer";
 
     [LibraryImport(HostLibrary, EntryPoint = SearchSetEntryPoint, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ShellSearchSetNative(
+    private static safe partial int ShellSearchSetNative(
         [MarshalAs(UnmanagedType.LPUTF8Str)] string? query,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string? placeholder,
         int visible, int enabled);
@@ -62,13 +62,13 @@ internal partial class OpenHarmonyShellExtras
     private delegate void SearchInteractionCallback(int op, IntPtr text);
 
     [LibraryImport(HostLibrary, EntryPoint = SearchListenerEntryPoint)]
-    private static partial void ShellSearchSetListenerNative(IntPtr callback);
+    private static safe partial void ShellSearchSetListenerNative(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = FlyoutHeaderEntryPoint, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ShellFlyoutHeaderNative([MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
+    private static safe partial int ShellFlyoutHeaderNative([MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
 
     [LibraryImport(HostLibrary, EntryPoint = FlyoutFooterEntryPoint, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ShellFlyoutFooterNative([MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
+    private static safe partial int ShellFlyoutFooterNative([MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
 
     // 0 unknown, 1 the export answered a call, -1 missing (cached from the direct call; see the
     // header).
@@ -80,7 +80,7 @@ internal partial class OpenHarmonyShellExtras
     private static bool s_flyoutHeaderMissingLogged;
     private static bool s_flyoutFooterMissingLogged;
 
-    private static unsafe IntPtr s_searchInteractionThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, void>)&OnSearchInteraction;
+    private static IntPtr s_searchInteractionThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, void>)&OnSearchInteraction;
     private static bool s_searchListenerRegistered;
     private static SearchHandler? s_searchHandler;
     private static (string? Query, string? Placeholder, bool Visible, bool Enabled) s_lastSearchPayload;
@@ -261,7 +261,7 @@ internal partial class OpenHarmonyShellExtras
             {
                 return;
             }
-            string value = text == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(text) ?? string.Empty;
+            string value = text == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(text) ?? string.Empty;
             RunOnDispatcher(() => ApplySearchInteraction(handler, op, value));
         }
         catch (Exception ex)

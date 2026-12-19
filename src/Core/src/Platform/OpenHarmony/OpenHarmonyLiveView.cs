@@ -149,19 +149,19 @@ public partial class OpenHarmonyLiveView
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(30);
 
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_liveview_available", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int LiveViewAvailable();
+    private static safe partial int LiveViewAvailable();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_liveview_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int LiveViewRequest(int requestId, int op, string args);
+    private static safe partial int LiveViewRequest(int requestId, int op, string args);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_liveview_register_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void LiveViewRegisterResult(IntPtr callback);
+    private static safe partial void LiveViewRegisterResult(IntPtr callback);
 
     // Informative declaration of the native callback shape; the pointer is taken from
     // OnResultNative below (the delegate is never instantiated).
@@ -324,7 +324,7 @@ public partial class OpenHarmonyLiveView
             return;
         }
         string payload = payloadUtf8 != IntPtr.Zero
-            ? Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty
+            ? OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty
             : string.Empty;
         source.TrySetResult((code, payload));
     }

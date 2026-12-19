@@ -124,7 +124,7 @@ public partial class OpenHarmonyMap
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(15);
 
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<MapCommandResult>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
@@ -132,13 +132,13 @@ public partial class OpenHarmonyMap
     private static int s_capabilities = -1;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_map_available", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int MapAvailable();
+    private static safe partial int MapAvailable();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_map_command", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int MapCommand(int requestId, int op, string args);
+    private static safe partial int MapCommand(int requestId, int op, string args);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_map_register_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void MapRegisterResult(IntPtr callback);
+    private static safe partial void MapRegisterResult(IntPtr callback);
 
     // Informative declaration of the native callback shape; the pointer is taken from
     // OnResultNative below (the delegate is never instantiated).
@@ -385,7 +385,7 @@ public partial class OpenHarmonyMap
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
     private static void OnResultNative(int requestId, int op, int code, IntPtr payload)
     {
-        string payloadText = payload == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(payload) ?? string.Empty;
+        string payloadText = payload == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(payload) ?? string.Empty;
         if (requestId == 0)
         {
             RaiseEvent(op, payloadText);

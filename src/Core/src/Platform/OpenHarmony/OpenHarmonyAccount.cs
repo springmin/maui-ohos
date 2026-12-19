@@ -134,19 +134,19 @@ public partial class OpenHarmonyAccount
     private static readonly TimeSpan s_timeout = TimeSpan.FromMinutes(5);
 
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_account_available", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccountAvailable();
+    private static safe partial int AccountAvailable();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_account_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AccountRequest(int requestId, int op, string scopes);
+    private static safe partial int AccountRequest(int requestId, int op, string scopes);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_account_register_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void AccountRegisterResult(IntPtr callback);
+    private static safe partial void AccountRegisterResult(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void AccountResultCallback(int requestId, int op, int code, IntPtr payloadUtf8);
@@ -292,7 +292,7 @@ public partial class OpenHarmonyAccount
             return;
         }
         string payload = payloadUtf8 != IntPtr.Zero
-            ? Marshal.PtrToStringAnsi(payloadUtf8) ?? string.Empty
+            ? OpenHarmonyInterop.PtrToStringAnsi(payloadUtf8) ?? string.Empty
             : string.Empty;
         source.TrySetResult((code, payload));
     }

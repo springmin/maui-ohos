@@ -26,6 +26,7 @@
     <OpenHarmonyCoreSliceFile Include="OpenHarmonyHaptics.cs" />
     <OpenHarmonyCoreSliceFile Include="OpenHarmonyHmsKits.cs" />
     <OpenHarmonyCoreSliceFile Include="OpenHarmonyIndicatorViewHandler.cs" />
+    <OpenHarmonyCoreSliceFile Include="OpenHarmonyInterop.cs" />
     <OpenHarmonyCoreSliceFile Include="OpenHarmonyKeyListener.cs" />
     <OpenHarmonyCoreSliceFile Include="OpenHarmonyKeystore.cs" />
     <OpenHarmonyCoreSliceFile Include="OpenHarmonyLayoutInvalidation.cs" />

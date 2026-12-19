@@ -115,19 +115,19 @@ public partial class OpenHarmonyPush
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(60);
 
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Token)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_push_available", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int PushAvailable();
+    private static safe partial int PushAvailable();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_push_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int PushRequest(int requestId, int op);
+    private static safe partial int PushRequest(int requestId, int op);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_push_register_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void PushRegisterResult(IntPtr callback);
+    private static safe partial void PushRegisterResult(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void PushResultCallback(int requestId, int op, int code, IntPtr tokenUtf8);
@@ -267,7 +267,7 @@ public partial class OpenHarmonyPush
             return;
         }
         string token = tokenUtf8 != IntPtr.Zero
-            ? Marshal.PtrToStringAnsi(tokenUtf8) ?? string.Empty
+            ? OpenHarmonyInterop.PtrToStringAnsi(tokenUtf8) ?? string.Empty
             : string.Empty;
         source.TrySetResult((code, token));
     }

@@ -372,24 +372,24 @@ internal static partial class OpenHarmonyRawFiles
         return true;
     }
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnRawFileResult;
-    private static unsafe IntPtr s_bytesCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, UIntPtr, void>)&OnRawFileBytesResult;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnRawFileResult;
+    private static IntPtr s_bytesCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, UIntPtr, void>)&OnRawFileBytesResult;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
     private static bool s_unavailableLogged;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_raw_file_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int RawFileRequest(int requestId, int op, string name);
+    private static safe partial int RawFileRequest(int requestId, int op, string name);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_raw_file_register_result")]
-    private static partial void RawFileRegisterResult(IntPtr callback);
+    private static safe partial void RawFileRegisterResult(IntPtr callback);
 
     // The byte transport exists in the same host library as the descriptor notify, but keep the
     // registration optional: a host library built before H7 answers EntryPointNotFound here and
     // the base64 callback above still serves every request.
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_raw_file_register_result_bytes")]
-    private static partial void RawFileRegisterResultBytes(IntPtr callback);
+    private static safe partial void RawFileRegisterResultBytes(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void RawFileResultCallback(int requestId, int rc, IntPtr dataBase64Utf8);
@@ -489,7 +489,7 @@ internal static partial class OpenHarmonyRawFiles
             else
             {
                 bytes = new byte[(int)size];
-                Marshal.Copy(data, bytes, 0, (int)size);
+                OpenHarmonyInterop.Copy(data, bytes, 0, (int)size);
             }
         }
         source.TrySetResult((rc, bytes));
@@ -510,7 +510,7 @@ internal static partial class OpenHarmonyRawFiles
             {
                 string base64 = dataBase64Utf8 == IntPtr.Zero
                     ? string.Empty
-                    : Marshal.PtrToStringUTF8(dataBase64Utf8) ?? string.Empty;
+                    : OpenHarmonyInterop.PtrToStringUtf8(dataBase64Utf8) ?? string.Empty;
                 data = base64.Length == 0 ? Array.Empty<byte>() : Convert.FromBase64String(base64);
                 if (data.Length > MaxBytes)
                 {

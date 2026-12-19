@@ -81,20 +81,20 @@ internal partial class OpenHarmonyMenus
     public static int RefreshesSkipped { get; private set; }
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_menu_begin")]
-    private static partial int MenuBegin(int count);
+    private static safe partial int MenuBegin(int count);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_menu_item", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int MenuItemNative(int index, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, int enabled);
+    private static safe partial int MenuItemNative(int index, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, int enabled);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_menu_item_ex", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int MenuItemExNative(int index, string text, int enabled, int kind, int level,
+    private static safe partial int MenuItemExNative(int index, string text, int enabled, int kind, int level,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string barTitle);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_menu_commit")]
-    private static partial int MenuCommit();
+    private static safe partial int MenuCommit();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_menu_set_listener")]
-    private static partial void MenuSetListener(IntPtr callback);
+    private static safe partial void MenuSetListener(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void MenuActionCallback(int index);
@@ -105,7 +105,7 @@ internal partial class OpenHarmonyMenus
     // has no ohos_host_menu_item_ex. Activate() indexes this list, so both publishes route taps
     // to the item the host actually showed.
     private static readonly List<OpenHarmonyMenuEntry> s_published = new();
-    private static unsafe IntPtr s_actionThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnMenuActionNative;
+    private static IntPtr s_actionThunk = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnMenuActionNative;
     private static bool s_available = true;
     private static bool? s_extendedTable;
     private static bool s_listenerRegistered;

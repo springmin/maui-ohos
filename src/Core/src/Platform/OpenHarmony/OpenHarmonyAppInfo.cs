@@ -18,13 +18,13 @@ internal static partial class OpenHarmonyBundleInfoBridge
     private const string HostLibrary = "libopenharmonyhost.so";
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_get_bundle_version")]
-    private static partial IntPtr GetVersionNative();
+    private static safe partial IntPtr GetVersionNative();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_get_bundle_build")]
-    private static partial IntPtr GetBuildNative();
+    private static safe partial IntPtr GetBuildNative();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_get_bundle_name")]
-    private static partial IntPtr GetNameNative();
+    private static safe partial IntPtr GetNameNative();
 
     private static bool s_unavailable;
 
@@ -41,7 +41,7 @@ internal static partial class OpenHarmonyBundleInfoBridge
         try
         {
             IntPtr value = getter();
-            string text = value == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(value) ?? string.Empty;
+            string text = value == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(value) ?? string.Empty;
             return text.Length == 0 ? null : text;
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
@@ -70,7 +70,7 @@ internal static partial class OpenHarmonySettingsBridge
     private const string SettingsAbility = "com.ohos.settings.MainAbility";
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_ability_start", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AbilityStart(int kind, string uri, string text);
+    private static safe partial int AbilityStart(int kind, string uri, string text);
 
     private static bool s_unavailable;
 

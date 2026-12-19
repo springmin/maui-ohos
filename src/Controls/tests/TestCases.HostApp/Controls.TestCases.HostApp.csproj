@@ -39,6 +39,7 @@
     <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
     <WarningsNotAsErrors>$(WarningsNotAsErrors);IL3050</WarningsNotAsErrors>
     <DefineConstants>$(DefineConstants);NATIVE_AOT</DefineConstants>
+    <DefineConstants Condition=" $(TargetFramework.Contains('-openharmony')) ">$(DefineConstants);OPENHARMONY_AOT</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup Condition=" '$(UseMaui)' != 'true' ">

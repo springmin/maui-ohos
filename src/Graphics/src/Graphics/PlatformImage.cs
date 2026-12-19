@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace Microsoft.Maui.Graphics.Platform
 {
-#if !PLATFORM
+#if !PLATFORM || OPENHARMONY
 	/// <summary>
 	/// Provides a platform-agnostic implementation of an image.
 	/// </summary>

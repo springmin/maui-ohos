@@ -1,6 +1,5 @@
 ﻿namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Issue(IssueTracker.Github, 25726, "NullReferenceException in WillMoveToParentViewController When Removing Page During Navigation on iOS", PlatformAffected.iOS)]
 public partial class Issue25726 : NavigationPage
 {

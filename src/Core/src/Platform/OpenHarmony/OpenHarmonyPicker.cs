@@ -34,7 +34,7 @@ namespace Microsoft.Maui.Platform;
 internal static partial class OpenHarmonyPickerClient
 {
     [System.Runtime.InteropServices.LibraryImport("libopenharmonyhost.so", EntryPoint = "ohos_host_get_app_context")]
-    private static partial IntPtr HostProbe();
+    private static safe partial IntPtr HostProbe();
 
     private static bool? _deviceAvailable;
 

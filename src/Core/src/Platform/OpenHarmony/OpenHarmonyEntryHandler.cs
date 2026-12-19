@@ -48,7 +48,7 @@ internal static partial class OpenHarmonyFocusBridge
     private const string SurfaceId = "ohos_dotnet_surface";
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_request_focus", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int RequestFocusNative(string targetId);
+    private static safe partial int RequestFocusNative(string targetId);
 
     private static bool s_available = true;
 

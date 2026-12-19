@@ -1,11 +1,10 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 using Microsoft.Maui.Controls.Internals;
 
 namespace Maui.Controls.Sample.Issues;
 
-[XamlCompilation(XamlCompilationOptions.Compile)]
 [Preserve(AllMembers = true)]
 [Issue(IssueTracker.Github, 22104, "VisualState Setters not working properly on Windows for a CollectionView", PlatformAffected.UWP)]
 public partial class Issue22104 : ContentPage

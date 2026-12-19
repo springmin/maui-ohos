@@ -3,7 +3,6 @@ using System.Windows.Input;
 
 namespace Maui.Controls.Sample.Issues
 {
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	[Issue(IssueTracker.Github, 21112, "TableView TextCell command executes only once", PlatformAffected.UWP)]
 	public class Issue21112 : NavigationPage
 	{

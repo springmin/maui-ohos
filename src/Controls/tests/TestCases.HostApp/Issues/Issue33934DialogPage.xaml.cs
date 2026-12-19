@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 
 using Microsoft.Maui.Controls.Xaml;
 
@@ -7,7 +7,6 @@ namespace Maui.Controls.Sample.Issues;
 /// <summary>
 ///     The view for the <see cref="Issue33934DialogPage" />.
 /// </summary>
-[XamlCompilation(XamlCompilationOptions.Compile)]
 public partial class Issue33934DialogPage : Issue33934BottomSheetDialog
 {
     /// <summary>

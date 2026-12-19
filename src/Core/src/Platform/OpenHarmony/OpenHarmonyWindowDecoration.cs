@@ -67,7 +67,7 @@ internal static partial class OpenHarmonyWindowDecoration
     internal const int OpProbe = 6;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_window_decor")]
-    private static partial int WindowDecor(int op);
+    private static safe partial int WindowDecor(int op);
 
     private static bool s_unavailable;
     private static bool s_available;

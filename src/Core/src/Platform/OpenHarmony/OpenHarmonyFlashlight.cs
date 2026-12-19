@@ -57,7 +57,7 @@ internal static partial class OpenHarmonyFlashlightBridge
     internal const int ProbeOp = 2;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_flashlight_set")]
-    private static partial int FlashlightSet(int on);
+    private static safe partial int FlashlightSet(int on);
 
     private static bool s_available = true;
 

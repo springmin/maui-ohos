@@ -32,12 +32,12 @@ internal static partial class OpenHarmonySystemFontScale
 
     /// <summary>Registers the managed callback the host invokes for notifyFontScale.</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_font_scale_set")]
-    private static partial void FontScaleSetListener(IntPtr callback);
+    private static safe partial void FontScaleSetListener(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void FontScaleCallback(float scale);
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<float, void>)&OnNativeFontScale;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<float, void>)&OnNativeFontScale;
     private static bool s_registered;
     private static bool s_available = true;
 

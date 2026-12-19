@@ -197,7 +197,7 @@ CollectionView platform behavior.
 - Naming follows the MAUI `*Handler` / platform-view conventions.
 - Nullability annotations are generated in the baseline (`#nullable enable`).
 - No shipped API; no compatibility burden until the proposal is approved.
-- Trimming/AOT: the slice is AOT-analyzed; `NativeAotSupported=false` for OpenHarmony.
+- Trimming/AOT: the slice is AOT-analyzed; OpenHarmony NativeAOT is supported (`NativeAotSupported=true`).
 - Handlers are mapper-based and customizable like the other MAUI platform handlers.
 
 ## Remaining decisions

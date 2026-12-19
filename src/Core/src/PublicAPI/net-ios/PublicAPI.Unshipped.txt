@@ -1,5 +1,8 @@
-#nullable enable
+﻿#nullable enable
 Microsoft.Maui.IContentButton
+Microsoft.Maui.IButton.Menu.get -> Microsoft.Maui.IMenuFlyout?
+static Microsoft.Maui.Handlers.ButtonHandler.MapMenu(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Handlers.ImageButtonHandler.MapMenu(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IImageButton! button) -> void
 Microsoft.Maui.Handlers.IContentButtonHandler
 Microsoft.Maui.Handlers.IContentButtonHandler.VirtualView.get -> Microsoft.Maui.IContentButton!
 Microsoft.Maui.Handlers.IContentButtonHandler.PlatformView.get -> UIKit.UIButton!
@@ -22,12 +25,14 @@ static Microsoft.Maui.Handlers.ContentButtonHandler.MapIsEnabled(Microsoft.Maui.
 static Microsoft.Maui.Handlers.ContentButtonHandler.MapPadding(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
 static Microsoft.Maui.Handlers.ContentButtonHandler.MapStrokeColor(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
 static Microsoft.Maui.Handlers.ContentButtonHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+override Microsoft.Maui.Platform.PageViewController.ViewDidAppear(bool animated) -> void
 static Microsoft.Maui.Handlers.MenuFlyoutItemHandler.MapSource(Microsoft.Maui.Handlers.IMenuFlyoutItemHandler! handler, Microsoft.Maui.IMenuFlyoutItem! view) -> void
 static Microsoft.Maui.Easing.CubicBezier(double x1, double y1, double x2, double y2) -> Microsoft.Maui.Easing!
 static Microsoft.Maui.Easing.Spring(double bounce = 0.2) -> Microsoft.Maui.Easing!
 static Microsoft.Maui.Easing.Steps(int count, bool jumpAtStart = false) -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.Hold -> Microsoft.Maui.Easing!
 Microsoft.Maui.ILabel.IsTextSelectable.get -> bool
+virtual Microsoft.Maui.Handlers.RefreshViewHandler.OnRefreshControlReplaced(UIKit.UIRefreshControl! previous, UIKit.UIRefreshControl! current) -> void
 static Microsoft.Maui.Handlers.LabelHandler.MapIsTextSelectable(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
 override Microsoft.Maui.Platform.MauiLabel.LayoutSubviews() -> void
 static Microsoft.Maui.Platform.LabelExtensions.UpdateIsTextSelectable(this Microsoft.Maui.Platform.MauiLabel! platformLabel, Microsoft.Maui.ILabel! label) -> void
@@ -69,6 +74,7 @@ override Microsoft.Maui.Platform.MauiImageView.LayoutSubviews() -> void
 static Microsoft.Maui.Handlers.ImageHandler.MapReload(Microsoft.Maui.Handlers.IImageHandler! handler, Microsoft.Maui.IImage! image, object? args) -> void
 static Microsoft.Maui.Hosting.ImageSourcesMauiAppBuilderExtensions.ConfigureImageLoading(this Microsoft.Maui.Hosting.MauiAppBuilder! builder, System.Action<Microsoft.Maui.ImageLoadingOptions!>! configureDelegate) -> Microsoft.Maui.Hosting.MauiAppBuilder!
 *REMOVED*override Microsoft.Maui.Platform.MauiCheckBox.Enabled.get -> bool
+override Microsoft.Maui.Platform.MauiCheckBox.BackgroundColor.set -> void
 override Microsoft.Maui.Platform.MauiView.Hidden.get -> bool
 override Microsoft.Maui.Platform.MauiView.Hidden.set -> void
 Microsoft.Maui.GridLength.Equals(Microsoft.Maui.GridLength other) -> bool
@@ -81,3 +87,36 @@ static Microsoft.Maui.Handlers.PickerHandler.MapPresentationMode(Microsoft.Maui.
 override Microsoft.Maui.Platform.MauiTextField.GetEditMenu(UIKit.UITextRange! textRange, UIKit.UIMenuElement![]! suggestedActions) -> UIKit.UIMenu?
 override Microsoft.Maui.Platform.MauiTextView.GetEditMenu(UIKit.UITextRange! textRange, UIKit.UIMenuElement![]! suggestedActions) -> UIKit.UIMenu?
 static Microsoft.Maui.Handlers.ViewHandler.MapShowContextFlyout(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view, object? args) -> void
+Microsoft.Maui.Handlers.ITriStateCheckboxHandler
+Microsoft.Maui.Handlers.ITriStateCheckboxHandler.PlatformView.get -> Microsoft.Maui.Platform.MauiCheckBox!
+Microsoft.Maui.Handlers.ITriStateCheckboxHandler.VirtualView.get -> Microsoft.Maui.ITriStateCheckbox!
+Microsoft.Maui.Handlers.TriStateCheckboxHandler
+Microsoft.Maui.Handlers.TriStateCheckboxHandler.TriStateCheckboxHandler() -> void
+Microsoft.Maui.Handlers.TriStateCheckboxHandler.TriStateCheckboxHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
+Microsoft.Maui.Handlers.TriStateCheckboxHandler.TriStateCheckboxHandler(Microsoft.Maui.IPropertyMapper? mapper, Microsoft.Maui.CommandMapper? commandMapper) -> void
+Microsoft.Maui.ITriStateCheckbox
+Microsoft.Maui.ITriStateCheckbox.Foreground.get -> Microsoft.Maui.Graphics.Paint?
+Microsoft.Maui.ITriStateCheckbox.IsChecked.get -> bool?
+Microsoft.Maui.ITriStateCheckbox.IsChecked.set -> void
+Microsoft.Maui.ITriStateCheckbox.TriState.get -> bool
+Microsoft.Maui.ITriStateCheckbox.TriState.set -> void
+Microsoft.Maui.ITriStateCheckbox.Toggle() -> void
+override Microsoft.Maui.Handlers.TriStateCheckboxHandler.CreatePlatformView() -> Microsoft.Maui.Platform.MauiCheckBox!
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.ITriStateCheckbox!, Microsoft.Maui.Handlers.ITriStateCheckboxHandler!>!
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.MapForeground(Microsoft.Maui.Handlers.ITriStateCheckboxHandler! handler, Microsoft.Maui.ITriStateCheckbox! checkbox) -> void
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.MapIsChecked(Microsoft.Maui.Handlers.ITriStateCheckboxHandler! handler, Microsoft.Maui.ITriStateCheckbox! checkbox) -> void
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ITriStateCheckbox!, Microsoft.Maui.Handlers.ITriStateCheckboxHandler!>!
+override Microsoft.Maui.Handlers.TriStateCheckboxHandler.ConnectHandler(Microsoft.Maui.Platform.MauiCheckBox! platformView) -> void
+override Microsoft.Maui.Handlers.TriStateCheckboxHandler.DisconnectHandler(Microsoft.Maui.Platform.MauiCheckBox! platformView) -> void
+override Microsoft.Maui.Handlers.TriStateCheckboxHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+virtual Microsoft.Maui.Handlers.TriStateCheckboxHandler.MinimumSize.get -> float
+Microsoft.Maui.IPickerClearButton
+Microsoft.Maui.IPickerClearButton.IsClearButtonVisible.get -> bool
+static Microsoft.Maui.Handlers.PickerHandler.MapIsClearButtonVisible(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.DatePickerHandler.MapBackground(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.ImageButtonHandler.MapBackground(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapBackground(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+*REMOVED*static Microsoft.Maui.Handlers.TimePickerHandler.MapFlowDirection(Microsoft.Maui.Handlers.TimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+*REMOVED*static Microsoft.Maui.Platform.ScrollViewExtensions.UpdateContent(this UIKit.UIScrollView! scrollView, Microsoft.Maui.IView? content, Microsoft.Maui.IMauiContext! context) -> void
+*REMOVED*Microsoft.Maui.Platform.WrapperView.Dispose() -> void
+override Microsoft.Maui.Platform.WrapperView.Dispose(bool disposing) -> void

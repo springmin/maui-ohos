@@ -32,6 +32,46 @@ However, there's no way to directly invoke C# code (methods, properties, express
 </ContentPage>
 ```
 
+## Experimental ParentContext binding source (local PoC)
+
+With `EnablePreviewFeatures=true`, an inline `DataTemplate` can use
+`Source={ParentContext}` to bind to its declaration owner's live `BindingContext`,
+independently of the row's context:
+
+```xml
+<CollectionView ItemsSource="{Binding Items}" IsGrouped="False">
+  <CollectionView.ItemTemplate>
+    <DataTemplate x:DataType="local:Item">
+      <Button Command="{Binding DeleteCommand, Source={ParentContext}}"
+              CommandParameter="{Binding .}" />
+    </DataTemplate>
+  </CollectionView.ItemTemplate>
+</CollectionView>
+```
+
+The generator captures the element that owns the template and compiles
+`BindingContext.DeleteCommand` against its known context type. There is no
+runtime ancestor or name lookup. Changes to the owner's context or command update
+existing rows; recycling a row updates its item parameter. Nested templates use
+their nearest declaration owner, not necessarily the page. Method arguments and
+`BindBack` methods resolve against that owner's context.
+
+The prototype accepts inline templates assigned to a `DataTemplate` property of
+a `BindableObject`, including `BindableLayout.ItemTemplate`. The owner must have
+a known `x:DataType` or inferred context type; a binding-level `x:DataType` can
+specify the outer type explicitly. Unknown types, `x:DataType="{x:Null}"`,
+unsupported arguments, resource templates, and use outside a supported inline
+template produce diagnostics instead of a reflection binding.
+
+Element-form `<Binding Path="DeleteCommand" Source="{ParentContext}" />` is
+also supported. Existing page members named `ParentContext` take precedence in
+that element form, as do real markup extensions; the nested form in the example
+avoids the page-member ambiguity. Resource-template capture, runtime XAML
+inflation, and live Hot Reload edits are not implemented. Initial generation
+with Hot Reload enabled is covered, not incremental edits. Syntax and the
+resource-template capture contract remain design questions; this is not a
+production-ready feature.
+
 ## Expression Resolution
 
 When the source generator encounters a `{...}` value, it applies the following rules.
@@ -429,6 +469,8 @@ Like [WinUI x:Bind function bindings](https://learn.microsoft.com/windows/apps/d
 | `{= ReadUser().Name}` | `ReadUser` on the source, `Name` on the result of `ReadUser()` |
 
 Compiled `{Binding}` paths and compiled `SetBinding`/`Binding.Create` lambdas behave the same way. A `{Binding}` path segment can call an accessible instance method that returns a value, e.g. `{Binding ReadUser().Name}` or `{Binding Path='FindUser(Name).Name'}`. Unsupported calls report MAUIG2045 and fall back to a runtime binding. A method result is not writable, but a writable member of a returned reference type is.
+
+For a binding with `Source={x:Reference ...}`, the XAML source generator can report MAUIG2045 for a missing direct CLR property on a sealed type from a referenced assembly. Paths such as `BindingContext.Name` can still depend on runtime objects and are not covered by this check.
 
 ### Indexed Paths
 

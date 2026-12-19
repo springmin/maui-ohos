@@ -152,7 +152,7 @@ namespace Microsoft.Maui.Controls
 				{
 					// Rule 14: for its own writes the engine leaves the property usable when a handler throws (the stock
 					// path would leave it marked as being set, queueing every later write).
-					context.Attributes &= ~BindableContextAttributes.IsBeingSet;
+					EndPropertySet(context);
 					context.DelayedSetters = null;
 					throw;
 				}
@@ -329,6 +329,7 @@ namespace Microsoft.Maui.Controls
 		void RaiseAnimationChange(BindablePropertyContext context, object oldValue, object newValue, AnimationMutation mutation, IAnimationHoldOwner owner)
 		{
 			var property = context.Property;
+			bool notifyAfterSet = false;
 
 			// Nested inside the property's own write (a commit refused under rule 13 releases its hold here): that write
 			// stays marked as being set and drains the queue itself.
@@ -336,15 +337,28 @@ namespace Microsoft.Maui.Controls
 			context.Attributes |= BindableContextAttributes.IsBeingSet;
 			try
 			{
+				var beforeChanging = property.RecoerceAfterPropertyChanging ? context.Values.GetValue() : null;
 				property.PropertyChanging?.Invoke(this, oldValue, newValue);
 				NotifyPropertyChanging(property);
+
+				if (property.RecoerceAfterPropertyChanging)
+				{
+					// A reentrant clear can already have published a change before the first frame is stored.
+					var afterChanging = context.Values.GetValue();
+					if (!IsSameValue(property, beforeChanging, afterChanging))
+						oldValue = afterChanging;
+				}
 
 				if (mutation == AnimationMutation.Remove)
 				{
 					context.Values.Remove(SetterSpecificity.Animation);
+					if (property.RecoerceAfterPropertyChanging)
+						newValue = context.Values.GetValue();
 				}
 				else if (ReferenceEquals(context.AnimationOwner, owner))
 				{
+					if (property.RecoerceAfterPropertyChanging)
+						newValue = property.CoerceValue(this, newValue);
 					context.Values.SetValue(SetterSpecificity.Animation, newValue);
 				}
 				else
@@ -361,8 +375,8 @@ namespace Microsoft.Maui.Controls
 					}
 				}
 
-				// Always raised, so PropertyChanging is never left without its PropertyChanged.
-				OnBindablePropertySet(property, oldValue, newValue, !IsSameValue(property, newValue, oldValue), true);
+				var changed = !IsSameValue(property, newValue, oldValue);
+				OnBindablePropertySet(property, oldValue, newValue, changed, changed || !property.RecoerceAfterPropertyChanging);
 
 				Queue<SetValueArgs> delayQueue = nested ? null : context.DelayedSetters;
 				if (delayQueue != null)
@@ -370,8 +384,8 @@ namespace Microsoft.Maui.Controls
 					while (delayQueue.Count > 0)
 					{
 						SetValueArgs s = delayQueue.Dequeue();
-						if (s != null)
-							SetValueActual(s.Property, s.Context, s.Value, s.CurrentlyApplying, s.Attributes, s.Specificity);
+						if (s != null && s.TryPrepareWrite())
+							SetValueActual(s.Property, s.Context, s.Value, s.CurrentlyApplying, s.Attributes, s.Specificity, onlyIfNull: s.OnlyIfNull);
 					}
 
 					context.DelayedSetters = null;
@@ -387,8 +401,10 @@ namespace Microsoft.Maui.Controls
 			finally
 			{
 				if (!nested)
-					context.Attributes &= ~BindableContextAttributes.IsBeingSet;
+					notifyAfterSet = EndPropertySet(context);
 			}
+			if (notifyAfterSet)
+				OnPropertySetSettled(property);
 		}
 	}
 }

@@ -16,7 +16,19 @@ namespace Microsoft.Maui.Platform
 
 		internal static void UpdateIsEnabled(this UIMenuElement uiMenuElement, IMenuFlyoutItem menuFlyoutItem)
 		{
-			uiMenuElement.UpdateIsEnabled(menuFlyoutItem.IsEnabled);
+			uiMenuElement.UpdateMenuElementAttributes(menuFlyoutItem.ToUIMenuElementAttributes());
+		}
+
+		internal static void UpdateIsDestructive(this UIMenuElement uiMenuElement, IMenuFlyoutItem menuFlyoutItem)
+		{
+			// Only the destructive flag changes, so attributes from other mappings are kept
+			var destructive = menuFlyoutItem.IsDestructive() ? UIMenuElementAttributes.Destructive : 0;
+
+			if (uiMenuElement is UIAction action)
+				action.Attributes = (action.Attributes & ~UIMenuElementAttributes.Destructive) | destructive;
+
+			if (uiMenuElement is UICommand command)
+				command.Attributes = (command.Attributes & ~UIMenuElementAttributes.Destructive) | destructive;
 		}
 
 		internal static void UpdateImageSource(this UIMenuElement uiMenuElement, IMenuFlyoutItem menuFlyoutItem, IMauiContext? mauiContext)
@@ -42,17 +54,32 @@ namespace Microsoft.Maui.Platform
 
 		internal static void UpdateMenuElementAttributes(this UIMenuElement uiMenuElement, bool isEnabled)
 		{
+			uiMenuElement.UpdateMenuElementAttributes(isEnabled.ToUIMenuElementAttributes());
+		}
+
+		static void UpdateMenuElementAttributes(this UIMenuElement uiMenuElement, UIMenuElementAttributes attributes)
+		{
 			if (uiMenuElement is UIAction action)
-				action.Attributes = isEnabled.ToUIMenuElementAttributes();
+				action.Attributes = attributes;
 
 			if (uiMenuElement is UICommand command)
-				command.Attributes = isEnabled.ToUIMenuElementAttributes();
+				command.Attributes = attributes;
 		}
 
 		internal static UIMenuElementAttributes ToUIMenuElementAttributes(this bool isEnabled)
 		{
 			return isEnabled ? 0 : UIMenuElementAttributes.Disabled;
 		}
+
+		internal static UIMenuElementAttributes ToUIMenuElementAttributes(this IMenuElement menuElement) =>
+			menuElement.ToUIMenuElementAttributes(menuElement.IsEnabled);
+
+		internal static UIMenuElementAttributes ToUIMenuElementAttributes(this IMenuElement menuElement, bool isEnabled) =>
+			isEnabled.ToUIMenuElementAttributes() |
+			(menuElement.IsDestructive() ? UIMenuElementAttributes.Destructive : 0);
+
+		internal static bool IsDestructive(this IMenuElement menuElement) =>
+			menuElement is IDestructiveMenuElement { IsDestructive: true };
 
 		internal static UIImage? GetPlatformMenuImage(this IImageSource? imageSource, IMauiContext mauiContext)
 		{
@@ -95,7 +122,7 @@ namespace Microsoft.Maui.Platform
 
 		// Separators are expressed as inline sections, which is how UIKit draws dividers in menus
 		[System.Runtime.Versioning.SupportedOSPlatform("ios13.0")]
-		internal static UIMenuElement[] ToPlatformContextMenuElements(this IList<IMenuElement> menuElements, IMauiContext mauiContext)
+		internal static UIMenuElement[] ToPlatformContextMenuElements(this IList<IMenuElement> menuElements, IMauiContext mauiContext, bool required = true)
 		{
 			List<UIMenuElement>? sections = null;
 			var current = new List<UIMenuElement>(menuElements.Count);
@@ -111,7 +138,11 @@ namespace Microsoft.Maui.Platform
 					continue;
 				}
 
-				current.Add((UIMenuElement)item.ToHandler(mauiContext)!.PlatformView!);
+				var handler = !required && item is IMenuFlyoutSubItem submenu
+					? MenuFlyoutSubItemHandler.AttachPrimaryMenuHandler(submenu, mauiContext)
+					: item.ToHandler(mauiContext, required);
+				if (handler is not null)
+					current.Add((UIMenuElement)handler.PlatformView!);
 			}
 
 			if (sections is null)

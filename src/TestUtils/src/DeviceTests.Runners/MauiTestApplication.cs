@@ -71,7 +71,7 @@ class MauiTestApplication : Application
 				var exitCode = await runner.RunWithControllerAsync(
 					Path.Combine(directory, "TestResults"),
 					WindowsTestActivation.GetArguments(services.GetRequiredService<TestOptions>().TestAssembly));
-				Environment.Exit(exitCode);
+				ExitWindowsProcess(exitCode);
 #else
 				var result = await runner.RunAsync(
 					Path.Combine(directory, "TestResults"),
@@ -93,7 +93,11 @@ class MauiTestApplication : Application
 #if IOS || MACCATALYST
 				WriteAppleResult($"TEST_RESULT: error={exception}\n");
 #endif
+#if WINDOWS
+				ExitWindowsProcess(1);
+#else
 				Environment.Exit(1);
+#endif
 			}
 		};
 #endif
@@ -104,6 +108,23 @@ class MauiTestApplication : Application
 	const uint GdiObjectSnapshotThreshold = 8000;
 	static int _windowsDumpStarted;
 	static string? _windowsResourceDumpDirectory;
+
+	/// <summary>
+	/// Ends the test process without running native DLL detach. With Windows App SDK 2.7, the process
+	/// hangs in DLL detach during <see cref="Environment.Exit(int)"/> until the host kills it with exit
+	/// code 0xDEAD. The results have been written by this point, so only the console needs flushing.
+	/// </summary>
+	static void ExitWindowsProcess(int exitCode)
+	{
+		Console.Out.Flush();
+		Console.Error.Flush();
+		unsafe
+		{
+			// SAFETY: GetCurrentProcess returns a pseudo-handle that needs no lifetime management.
+			TerminateProcess(GetCurrentProcess(), unchecked((uint)exitCode));
+		}
+		Environment.Exit(exitCode);
+	}
 
 	internal static void ConfigureWindowsResourceDiagnostics(string directory)
 	{
@@ -152,12 +173,26 @@ class MauiTestApplication : Application
 		}
 	}
 
-	static void WriteWindowsProcessDump(string directory)
+	/// <summary>Captures a snapshot of a hung test even if an earlier failure already captured one.</summary>
+	internal static void CaptureWindowsHangDump(string testName)
 	{
-		if (Interlocked.Exchange(ref _windowsDumpStarted, 1) != 0)
+		var directory = Volatile.Read(ref _windowsResourceDumpDirectory);
+		if (directory is null)
 			return;
 
-		var path = Path.Combine(directory, $"native-process-{Environment.ProcessId}.dmp");
+		Console.Error.WriteLine($"Native test hang: {testName}. Capturing an owned-process snapshot.");
+		WriteWindowsProcessDump(directory, "-hang");
+	}
+
+	static void WriteWindowsProcessDump(string directory) =>
+		WriteWindowsProcessDump(directory, string.Empty);
+
+	static void WriteWindowsProcessDump(string directory, string suffix)
+	{
+		if (suffix.Length == 0 && Interlocked.Exchange(ref _windowsDumpStarted, 1) != 0)
+			return;
+
+		var path = Path.Combine(directory, $"native-process-{Environment.ProcessId}{suffix}.dmp");
 		try
 		{
 			// DbgHelp must run off the faulting UI thread; never mark the exception handled.
@@ -213,6 +248,15 @@ class MauiTestApplication : Application
 	[DllImport("user32.dll", SetLastError = true)]
 	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 	static unsafe extern uint GetGuiResources(IntPtr process, uint flags);
+
+	[DllImport("kernel32.dll")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	static unsafe extern IntPtr GetCurrentProcess();
+
+	[DllImport("kernel32.dll", SetLastError = true)]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	static unsafe extern bool TerminateProcess(IntPtr process, uint exitCode);
 #endif
 
 #if MACCATALYST

@@ -745,6 +745,67 @@ namespace Microsoft.Maui.DeviceTests
 		}
 
 		[Fact]
+		public async Task ProgrammaticFallbackStylesOnlyEnabledDestructiveItemsRed()
+		{
+			if (!OperatingSystem.IsIOSVersionAtLeast(15) && !OperatingSystem.IsMacCatalystVersionAtLeast(15))
+				return;
+
+			SetupBuilder();
+			var label = CreateContextFlyoutTarget();
+			FlyoutBase.SetContextFlyout(label, new MenuFlyout
+			{
+				new MenuFlyoutItem { Text = "Delete", IconImageSource = "blue.png", IsDestructive = true },
+				new MenuFlyoutItem { Text = "Disabled delete", IconImageSource = "blue.png", IsDestructive = true, IsEnabled = false },
+				new MenuFlyoutItem { Text = "Copy", IconImageSource = "blue.png" }
+			});
+
+			await CreateHandlerAndAddToWindow<LabelHandler>(label, async handler =>
+			{
+				var target = handler.PlatformView;
+				var controller = GetContextFlyoutPresentingController(target);
+				try
+				{
+					// Exercise the fallback even on runners with native menu presentation.
+					ProgrammaticContextFlyoutPresenter.Show(handler, label, forceFallback: true);
+					await AssertEventually(() => controller.PresentedViewController is UINavigationController);
+					var navigation = Assert.IsAssignableFrom<UINavigationController>(controller.PresentedViewController);
+					var page = Assert.IsAssignableFrom<UITableViewController>(navigation.TopViewController);
+
+					await AssertRow(0, "Delete", UIColor.SystemRed, UIColor.SystemRed);
+					await AssertRow(1, "Disabled delete", UIColor.SecondaryLabel, null);
+					await AssertRow(2, "Copy", UIColor.Label, null);
+
+					async Task AssertRow(int row, string title, UIColor textColor, UIColor imageTint)
+					{
+						// UITableViewCell.ContentConfiguration surfaces as a protocol wrapper, so read the typed
+						// configuration from the rendered list content view instead.
+						using var path = NSIndexPath.FromRowSection(row, 0);
+						await AssertEventually(() =>
+						{
+							page.TableView.LayoutIfNeeded();
+							var visibleCell = page.TableView.CellAt(path);
+							return visibleCell?.Window is not null && GetListContentView(visibleCell) is not null;
+						});
+						var cell = page.TableView.CellAt(path);
+						Assert.NotNull(cell);
+						var contentView = GetListContentView(cell);
+						Assert.NotNull(contentView);
+						var content = contentView.ListContentConfiguration;
+						Assert.NotNull(content);
+						Assert.Equal(title, content.Text);
+						Assert.NotNull(content.Image);
+						Assert.Equal(textColor, content.TextProperties.Color);
+						Assert.Equal(imageTint, content.ImageProperties.TintColor);
+					}
+				}
+				finally
+				{
+					ProgrammaticContextFlyoutPresenter.Remove(target);
+				}
+			});
+		}
+
+		[Fact]
 		public async Task ProgrammaticFallbackKeyCommandsSkipDisabledRowsAndNavigateSubmenu()
 		{
 			if ((!OperatingSystem.IsIOSVersionAtLeast(15) && !OperatingSystem.IsMacCatalystVersionAtLeast(15)) ||
@@ -1297,6 +1358,9 @@ namespace Microsoft.Maui.DeviceTests
 			});
 		}
 #endif
+
+		static UIListContentView GetListContentView(UITableViewCell cell) =>
+			cell.ContentView as UIListContentView ?? cell.ContentView.FindDescendantView<UIListContentView>();
 
 		static async Task AssertCompactIconRow(UITableViewController page)
 		{

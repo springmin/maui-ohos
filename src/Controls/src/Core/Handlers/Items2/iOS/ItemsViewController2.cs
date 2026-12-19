@@ -8,6 +8,7 @@ using CoreGraphics;
 using Foundation;
 using Microsoft.Maui.Controls.Handlers.Items;
 using Microsoft.Maui.Controls.Internals;
+using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Graphics;
 using PassKit;
 using UIKit;
@@ -53,6 +54,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 		// after the next layout (see FinishScrollToEnd), or null when no scroll does.
 		nint? _finishingScrollToEnd;
 		int _forcedLayouts;
+		int _scrollLayoutDepth;
 
 		// Counts the scroll requests (see StartScrollRequest).
 		int _scrollRequests;
@@ -163,6 +165,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 			else if (cell is DefaultCell2 DefaultCell2)
 			{
 				DefaultCell2.Label.Text = ItemsSource[indexpathAdjusted].ToString();
+				if (ItemsView is CollectionView)
+					DefaultCell2.UpdateAccessibilityTraits(ItemsView, updateSelectionTraitForDefaultCell: false);
 			}
 
 			return cell;
@@ -254,14 +258,14 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 		public override void LoadView()
 		{
 			base.LoadView();
-			var collectionView = new Items.MauiCollectionView(CGRect.Empty, ItemsViewLayout);
+			var collectionView = new ReloadAwareCollectionView(CGRect.Empty, ItemsViewLayout);
 			((IUIViewLifeCycleEvents)collectionView).MovedToWindow += MovedToWindow;
 			CollectionView = collectionView;
 		}
 
 		public override void ViewWillLayoutSubviews()
 		{
-			_scrollAnchor?.LayoutStarting(CollectionView);
+			ScrollLayoutStarting();
 
 			if (CollectionView is Items.MauiCollectionView { NeedsCellLayout: true } collectionView)
 			{
@@ -289,7 +293,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 
 			InvalidateMeasureIfContentSizeChanged(afterLayout: true);
 
-			_scrollAnchor?.LayoutFinished(CollectionView, ItemsView as StructuredItemsView, ScrollDirection == UICollectionViewScrollDirection.Vertical);
+			ScrollLayoutFinished();
 			FinishScrollToEnd();
 		}
 
@@ -301,6 +305,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 		/// </summary>
 		/// <returns>The request, for <see cref="IsLatestScrollRequest"/>.</returns>
 		internal int StartScrollRequest() => ++_scrollRequests;
+		internal int CurrentScrollRequest => _scrollRequests;
+		internal int ScrolledNotificationDepth { get; set; }
 
 		/// <summary>
 		/// Gets whether <paramref name="request"/> is the latest scroll request. The app can make a newer one from what a
@@ -311,6 +317,28 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 
 		internal bool HasSupersededNativeScrollRequest =>
 			_executingScrollRequest != 0 && !IsLatestScrollRequest(_executingScrollRequest);
+
+		internal bool IsExecutingNativeScrollRequest => _executingScrollRequest != 0;
+
+		internal virtual void NativeScrolled(bool reenteredScrolled)
+		{
+		}
+
+		internal bool IsInScrollLayout =>
+			_scrollLayoutDepth > 0 || CollectionView is Items.MauiCollectionView { IsLayingOutSubviews: true };
+
+		internal void LayoutGroupHeaderIfNeeded(UICollectionView collectionView)
+		{
+			_scrollLayoutDepth++;
+			try
+			{
+				collectionView.LayoutIfNeeded();
+			}
+			finally
+			{
+				_scrollLayoutDepth--;
+			}
+		}
 
 		readonly struct NativeScrollRequestScope : IDisposable
 		{
@@ -358,6 +386,33 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 				&& CollectionView.ScrollAnimating;
 		}
 
+		internal void StopScrollAnimation(int request)
+		{
+			using var scrollRequest = new NativeScrollRequestScope(this, request);
+			CollectionView.SetContentOffset(CollectionView.ContentOffset, false);
+		}
+
+		internal bool ScrollToGroupHeaderOffset(CGPoint offset, bool animated, int request)
+		{
+			using var scrollRequest = new NativeScrollRequestScope(this, request);
+			var scrollAnchor = _scrollAnchor;
+			var animationsEnded = _scrollAnimationsEnded;
+			bool animating = false;
+			scrollAnchor?.ScrollRequesting();
+			try
+			{
+				CollectionView.SetContentOffset(offset, animated);
+				animating = animated && ((OperatingSystem.IsIOSVersionAtLeast(17, 4) || OperatingSystem.IsMacCatalystVersionAtLeast(17, 4))
+					? CollectionView.ScrollAnimating
+					: animationsEnded == _scrollAnimationsEnded);
+				return animating;
+			}
+			finally
+			{
+				scrollAnchor?.ScrollRequested(CollectionView, IsLatestScrollRequest(request), animating);
+			}
+		}
+
 		/// <summary>
 		/// Called once a <c>ScrollTo</c> request's scroll returned and the request isn't the latest: scrolls to the edge the app
 		/// requested meanwhile, if that's still the latest request.
@@ -400,10 +455,28 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 
 		// UIKit lays the view out for a change in the items as the items source has it update the view, and can move the
 		// content offset before it updates the content size: that's UIKit laying out, not a scroll.
-		void IItemsUpdateObserver.ItemsUpdating() => _scrollAnchor?.LayoutStarting(CollectionView);
+		void IItemsUpdateObserver.ItemsUpdating() => ScrollLayoutStarting();
 
-		void IItemsUpdateObserver.ItemsUpdated() =>
-			_scrollAnchor?.LayoutFinished(CollectionView, ItemsView as StructuredItemsView, ScrollDirection == UICollectionViewScrollDirection.Vertical);
+		void IItemsUpdateObserver.ItemsUpdated() => ScrollLayoutFinished();
+
+		void ScrollLayoutStarting()
+		{
+			_scrollLayoutDepth++;
+			_scrollAnchor?.LayoutStarting(CollectionView);
+		}
+
+		void ScrollLayoutFinished()
+		{
+			try
+			{
+				_scrollAnchor?.LayoutFinished(CollectionView, ItemsView as StructuredItemsView, ScrollDirection == UICollectionViewScrollDirection.Vertical);
+			}
+			finally
+			{
+				if (_scrollLayoutDepth > 0)
+					_scrollLayoutDepth--;
+			}
+		}
 
 		internal void UpdateAnchorMode()
 		{
@@ -838,6 +911,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 
 		internal void ReloadData()
 		{
+			(ItemsSource as Items.ObservableGroupedSource)?.ReconcileDeferredGroups();
 			// Reset cached first item size when reloading data
 			if (ItemsView.Handler is CollectionViewHandler2 handler)
 			{
@@ -880,7 +954,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 			CollectionView.Delegate = Delegator;
 
 			// UIKit lays the view out for the new layout, and can move the content offset before it updates the content size.
-			_scrollAnchor?.LayoutStarting(CollectionView);
+			ScrollLayoutStarting();
 			try
 			{
 				var contentOffset = CollectionView.ContentOffset;
@@ -897,7 +971,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 			}
 			finally
 			{
-				_scrollAnchor?.LayoutFinished(CollectionView, ItemsView as StructuredItemsView, ScrollDirection == UICollectionViewScrollDirection.Vertical);
+				ScrollLayoutFinished();
 			}
 
 			UpdateEmptyView();
@@ -910,7 +984,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 
 		protected virtual Items.IItemsViewSource CreateItemsViewSource()
 		{
-			return Items.ItemsSourceFactory.Create(ItemsView.ItemsSource, this);
+			return Items.ItemsSourceFactory.Create(ItemsView.ItemsSource, this, ItemsView is SelectableItemsView { IsItemTapEnabled: true });
 		}
 
 		public virtual void UpdateItemsSource()
@@ -1353,6 +1427,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 			{
 				if (CollectionView.Hidden)
 				{
+					(ItemsSource as Items.ObservableGroupedSource)?.ReconcileDeferredGroups();
 					CollectionView.ReloadData();
 					CollectionView.Hidden = false;
 					Layout.InvalidateLayout();

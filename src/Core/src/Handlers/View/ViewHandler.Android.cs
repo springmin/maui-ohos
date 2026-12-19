@@ -1,6 +1,5 @@
 ﻿using System;
 using Android.Views;
-using AndroidX.Core.View;
 using Microsoft.Maui.Platform;
 using PlatformView = Android.Views.View;
 
@@ -12,7 +11,10 @@ namespace Microsoft.Maui.Handlers
 		{
 			// An app-supplied view can already be attached when an initial mapper requests focus.
 			if (platformView is not null)
+			{
+				PlatformFocusTracker.StartTracking(platformView, this);
 				RememberAttachedForFocusTracking(platformView);
+			}
 		}
 
 		partial void ConnectedHandler(PlatformView platformView)
@@ -37,6 +39,7 @@ namespace Microsoft.Maui.Handlers
 			{
 				PlatformFocusTracker.Remember(platformView, handler);
 				PlatformFocusTracker.Observe(platformView);
+				PlatformFocusTracker.SubscribeToFocusChangesIfNeeded(platformView);
 			}
 		}
 
@@ -48,17 +51,13 @@ namespace Microsoft.Maui.Handlers
 
 		partial void DisconnectingHandler(PlatformView platformView)
 		{
-			PlatformFocusTracker.Forget(platformView, this);
+			PlatformFocusTracker.StopTracking(platformView, this);
 
 			if (platformView.IsAlive())
 			{
 				MauiContextMenu.Remove(platformView);
 
-				if (ViewCompat.GetAccessibilityDelegate(platformView) is MauiAccessibilityDelegateCompat ad)
-				{
-					ad.Handler = null;
-					ViewCompat.SetAccessibilityDelegate(platformView, null);
-				}
+				SemanticAccessibilityDelegate.Remove(platformView.GetSemanticPlatformElement());
 			}
 
 			if (VirtualView is IToolbarElement te)
@@ -195,51 +194,29 @@ namespace Microsoft.Maui.Handlers
 
 		static partial void MappingSemantics(IViewHandler handler, IView view)
 		{
-			if (handler.PlatformView == null)
-				return;
-
-			AccessibilityDelegateCompat? accessibilityDelegate = null;
-			if (handler.PlatformView is View viewPlatform)
-				accessibilityDelegate = ViewCompat.GetAccessibilityDelegate(viewPlatform) as MauiAccessibilityDelegateCompat;
-
 			if (handler.PlatformView is not PlatformView platformView)
 				return;
 
 			platformView = platformView.GetSemanticPlatformElement();
 
-			var desc = view.Semantics?.Description;
-			var hint = view.Semantics?.Hint;
+			var hasDescriptionOrHint =
+				!string.IsNullOrWhiteSpace(view.Semantics?.Description) ||
+				!string.IsNullOrWhiteSpace(view.Semantics?.Hint);
 
-			// We use MauiAccessibilityDelegateCompat to fix the issue of AutomationId breaking accessibility
-			// Because AutomationId gets set on the contentDesc we have to clear that out on the accessibility node via
-			// the use of our MauiAccessibilityDelegateCompat
-			if (!string.IsNullOrWhiteSpace(hint) ||
-				!string.IsNullOrWhiteSpace(desc) ||
-				!string.IsNullOrWhiteSpace(view.AutomationId))
+			// AutomationId is written to the ContentDescription for UI testing, so the delegate is
+			// also needed to remove it from the accessibility node.
+			if (hasDescriptionOrHint ||
+				!string.IsNullOrWhiteSpace(view.AutomationId) ||
+				view is IButton { Menu: not null })
 			{
-				if (accessibilityDelegate == null)
-				{
-					var currentDelegate = ViewCompat.GetAccessibilityDelegate(platformView);
-					if (currentDelegate is MauiAccessibilityDelegateCompat)
-						currentDelegate = null;
+				SemanticAccessibilityDelegate.Install(platformView, handler);
 
-					accessibilityDelegate = new MauiAccessibilityDelegateCompat(currentDelegate)
-					{
-						Handler = handler
-					};
-
-					ViewCompat.SetAccessibilityDelegate(platformView, accessibilityDelegate);
-				}
-
-				if (!string.IsNullOrWhiteSpace(hint) ||
-					!string.IsNullOrWhiteSpace(desc))
-				{
+				if (hasDescriptionOrHint)
 					platformView.ImportantForAccessibility = ImportantForAccessibility.Yes;
-				}
 			}
-			else if (accessibilityDelegate != null)
+			else
 			{
-				ViewCompat.SetAccessibilityDelegate(platformView, null);
+				SemanticAccessibilityDelegate.Remove(platformView);
 			}
 		}
 

@@ -34,6 +34,7 @@ namespace Microsoft.Maui.Controls
 			if (newHandler is null ||
 				!ReferenceEquals(oldHandler?.PlatformView, newHandler.PlatformView))
 			{
+				StopTrackingToolbarItems(OnTrackedToolbarItemPropertyChanged);
 				_nativeMenuRegistrations.Clear();
 			}
 
@@ -54,7 +55,7 @@ namespace Microsoft.Maui.Controls
 
 				Controls.Platform.ToolbarExtensions.DisposeMenuItems(
 					oldHandler?.PlatformView as AToolbar,
-					ToolbarItems,
+					_currentToolbarItems,
 					OnToolbarItemPropertyChanged);
 			}
 			else if (newHandler.MauiContext?.Context != oldHandler?.MauiContext?.Context)
@@ -66,16 +67,11 @@ namespace Microsoft.Maui.Controls
 
 		void OnToolbarItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
-			var toolbarItems = ToolbarItems;
-			List<ToolbarItem> newToolBarItems = new List<ToolbarItem>();
-			if (toolbarItems != null)
-				newToolBarItems.AddRange(toolbarItems);
-
-			if (sender is ToolbarItem ti)
+			if (e.PropertyName != nameof(ToolbarItem.IsVisible) && sender is ToolbarItem ti)
 				PlatformView.OnToolbarItemPropertyChanged(
 					e,
 					ti,
-					newToolBarItems,
+					_currentToolbarItems,
 					MauiContext!,
 					BarTextColor,
 					OnToolbarItemPropertyChanged,
@@ -84,6 +80,16 @@ namespace Microsoft.Maui.Controls
 					updateMenuItemIcon: UpdateMenuItemIcon,
 					nativeElementRegistrations: _nativeMenuRegistrations,
 					nativeToolbarOwner: Parent);
+		}
+
+		void OnTrackedToolbarItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+		{
+			if (sender is ToolbarItem item &&
+				(e.PropertyName == nameof(ToolbarItem.IsVisible) ||
+					(e.PropertyName == nameof(ToolbarItem.Group) && item is { IsVisible: true, Order: ToolbarItemOrder.Secondary })))
+			{
+				RefreshToolbarItems(item);
+			}
 		}
 
 		void UpdateMenuItemIcon(Context context, IMenuItem menuItem, ToolbarItem toolBarItem)
@@ -100,7 +106,7 @@ namespace Microsoft.Maui.Controls
 				return;
 
 			PlatformView.UpdateMenuItems(
-				ToolbarItems,
+				GetVisibleToolbarItems(OnTrackedToolbarItemPropertyChanged),
 				MauiContext,
 				BarTextColor,
 				OnToolbarItemPropertyChanged,

@@ -5,6 +5,8 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
 using Microsoft.Maui.Controls.Internals;
+using Microsoft.Maui.Platform;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
@@ -14,6 +16,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
 using Windows.UI.Input;
+using WBinding = Microsoft.UI.Xaml.Data.Binding;
 using WBrush = Microsoft.UI.Xaml.Media.Brush;
 using WFlyoutBase = Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase;
 using WMenuFlyout = Microsoft.UI.Xaml.Controls.MenuFlyout;
@@ -39,6 +42,9 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 		readonly Lazy<ListView> _listView;
 #pragma warning restore CS0618 // Type or member is obsolete
 		readonly PropertyChangedEventHandler _propertyChangedHandler;
+		readonly DispatcherQueue _dispatcher;
+		bool _renderHeightOverridden;
+		WBinding _renderHeightBinding;
 		WBrush _defaultOnColor;
 
 		IList<MenuItem> _contextActions;
@@ -48,6 +54,7 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 
 		public CellControl()
 		{
+			_dispatcher = DispatcherQueue;
 #pragma warning disable CS0618 // Type or member is obsolete
 			_listView = new Lazy<ListView>(GetListView);
 #pragma warning restore CS0618 // Type or member is obsolete
@@ -69,11 +76,12 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 			// make sure we do not subscribe twice (because this could happen in SetSource(Cell oldCell, Cell newCell))
 			Cell.PropertyChanged -= _propertyChangedHandler;
 			Cell.PropertyChanged += _propertyChangedHandler;
+			UpdateHeight();
 		}
 
 		void OnUnloaded(object sender, RoutedEventArgs e)
 		{
-			if (Cell == null)
+			if (IsLoaded || Cell == null)
 				return;
 
 			Cell.SendDisappearing();
@@ -102,6 +110,10 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 			get { return (bool)GetValue(IsGroupHeaderProperty); }
 			set { SetValue(IsGroupHeaderProperty, value); }
 		}
+
+		// The default CellTemplate names its root instead of setting an attached property:
+		// WinUI XAML fails to assign literal values to MAUI's internal attached properties.
+		bool UsesRenderHeight => Name == "RenderHeightCell";
 
 		protected FrameworkElement CellContent
 		{
@@ -187,6 +199,19 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 			if (e.PropertyName == "HasContextActions")
 			{
 				SetupContextMenu();
+			}
+			else if (e.PropertyName == nameof(Cell.RenderHeight))
+			{
+				if (_dispatcher.HasThreadAccess)
+					UpdateCurrentHeight();
+				else
+					_dispatcher.TryEnqueue(UpdateCurrentHeight);
+
+				void UpdateCurrentHeight()
+				{
+					if (IsLoaded && ReferenceEquals(sender, Cell))
+						UpdateHeight();
+				}
 			}
 #pragma warning disable CS0618 // Type or member is obsolete
 			else if (e.PropertyName == VisualElement.FlowDirectionProperty.PropertyName)
@@ -478,6 +503,8 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 				newCell.PropertyChanged -= _propertyChangedHandler;
 				newCell.PropertyChanged += _propertyChangedHandler;
 			}
+
+			UpdateHeight();
 		}
 
 
@@ -533,6 +560,30 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 		protected override AutomationPeer OnCreateAutomationPeer()
 		{
 			return new FrameworkElementAutomationPeer(this);
+		}
+
+		void UpdateHeight()
+		{
+			if (!UsesRenderHeight || IsGroupHeader || _renderHeightOverridden)
+				return;
+
+			var currentBinding = GetBindingExpression(HeightProperty)?.ParentBinding;
+			if (!ReferenceEquals(currentBinding, _renderHeightBinding) ||
+				(currentBinding is null && ReadLocalValue(HeightProperty) != DependencyProperty.UnsetValue))
+			{
+				_renderHeightOverridden = true;
+				_renderHeightBinding = null;
+				return;
+			}
+
+			var renderHeight = Cell?.RenderHeight ?? 0;
+			var height = renderHeight > 0 ? renderHeight : double.NaN;
+			if (_renderHeightBinding?.Source is double previousHeight && previousHeight.Equals(height))
+				return;
+
+			// A local assignment replaces the binding even when it writes the same height.
+			_renderHeightBinding = new WBinding { Source = height, Mode = Microsoft.UI.Xaml.Data.BindingMode.OneWay };
+			SetBinding(HeightProperty, _renderHeightBinding);
 		}
 
 #pragma warning disable CS0618 // Type or member is obsolete

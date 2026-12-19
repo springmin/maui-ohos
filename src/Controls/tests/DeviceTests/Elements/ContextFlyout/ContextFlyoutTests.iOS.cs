@@ -2,8 +2,12 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Hosting;
+using Microsoft.Maui.Controls.Internals;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Hosting;
 using Microsoft.Maui.Platform;
 using UIKit;
 using Xunit;
@@ -29,6 +33,38 @@ namespace Microsoft.Maui.DeviceTests
 
 				FlyoutBase.SetContextFlyout(label, null);
 				Assert.Null(GetInteraction(handler.PlatformView));
+			});
+		}
+
+		[Fact(DisplayName = "Disconnecting the view's handler removes the context menu interaction and disconnects the flyout; reconnecting restores them")]
+		public async Task DisconnectingHandlerRemovesInteraction()
+		{
+			SetupBuilder();
+
+			await InvokeOnMainThreadAsync(() =>
+			{
+				var flyout = CreateFlyout(out _);
+				var label = new Label { Text = "Target" };
+				FlyoutBase.SetContextFlyout(label, flyout);
+				var handler = CreateHandler<LabelHandler>(label);
+				var platformView = handler.PlatformView;
+
+				Assert.NotNull(GetInteraction(platformView)!.CreateMenu());
+				Assert.NotNull(flyout.Handler);
+
+				// The flyout stays set while the view's handler goes away
+				label.Handler = null;
+				Assert.Null(GetInteraction(platformView));
+				Assert.Null(flyout.Handler);
+				Assert.Same(flyout, FlyoutBase.GetContextFlyout(label));
+
+				var newHandler = CreateHandler<LabelHandler>(label);
+				var interaction = GetInteraction(newHandler.PlatformView);
+				Assert.NotNull(interaction);
+				var titles = GetAllTitles(interaction!.CreateMenu()!);
+				Assert.Contains("Copy", titles);
+				Assert.Contains("Nested", titles);
+				Assert.NotNull(flyout.Handler);
 			});
 		}
 
@@ -219,6 +255,15 @@ namespace Microsoft.Maui.DeviceTests
 				else
 					Assert.Null(configuration);
 
+				// On iPad a pointer's secondary click, which shows a compact menu, opens the menu too
+				if (OperatingSystem.IsIOSVersionAtLeast(14))
+				{
+					using var secondaryClick = new CompactMenuInteraction(handler);
+					handler.PlatformView.AddInteraction(secondaryClick);
+					Assert.NotNull(secondaryClick.GetConfigurationForMenu(CoreGraphics.CGPoint.Empty));
+					handler.PlatformView.RemoveInteraction(secondaryClick);
+				}
+
 				handler.PlatformView.RemoveFromSuperview();
 			});
 		}
@@ -310,6 +355,115 @@ namespace Microsoft.Maui.DeviceTests
 				var bounds = interaction.View!.Bounds;
 				return interaction.GetConfigurationForMenu(new CoreGraphics.CGPoint(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2));
 			}
+		}
+
+		[Fact(DisplayName = "Destructive items use the destructive style and follow IsDestructive and IsEnabled")]
+		public async Task DestructiveItemsUseDestructiveAttribute()
+		{
+			SetupBuilder();
+
+			await InvokeOnMainThreadAsync(() =>
+			{
+				var state = new DestructiveState();
+				var delete = new MenuFlyoutItem { Text = "Delete", IsDestructive = true };
+				var disabledDelete = new MenuFlyoutItem { Text = "Disabled delete", IsDestructive = true, IsEnabled = false };
+				var bound = new MenuFlyoutItem { Text = "Bound" };
+				bound.SetBinding(MenuItem.IsDestructiveProperty, TypedBinding.ForSingleNestingLevel(
+					nameof(DestructiveState.IsDestructive), static (DestructiveState source) => source.IsDestructive, source: state));
+				var flyout = new MenuFlyout { new MenuFlyoutItem { Text = "Copy" }, delete, disabledDelete, bound };
+				var label = new Label { Text = "Target" };
+				FlyoutBase.SetContextFlyout(label, flyout);
+				var handler = CreateHandler<LabelHandler>(label);
+				var interaction = GetInteraction(handler.PlatformView)!;
+
+				var menu = Assert.IsType<UIMenu>(interaction.CreateMenu());
+				Assert.Equal((UIMenuElementAttributes)0, FindAction(menu, "Copy").Attributes);
+				Assert.Equal(UIMenuElementAttributes.Destructive, FindAction(menu, "Delete").Attributes);
+				Assert.Equal(UIMenuElementAttributes.Destructive | UIMenuElementAttributes.Disabled, FindAction(menu, "Disabled delete").Attributes);
+				Assert.Equal((UIMenuElementAttributes)0, FindAction(menu, "Bound").Attributes);
+
+				// The actions of a menu that is already built follow property changes
+				var boundAction = Assert.IsType<UIAction>(bound.Handler!.PlatformView);
+				state.IsDestructive = true;
+				Assert.Equal(UIMenuElementAttributes.Destructive, boundAction.Attributes);
+
+				var deleteAction = Assert.IsType<UIAction>(delete.Handler!.PlatformView);
+				delete.IsEnabled = false;
+				Assert.Equal(UIMenuElementAttributes.Destructive | UIMenuElementAttributes.Disabled, deleteAction.Attributes);
+				delete.IsDestructive = false;
+				Assert.Equal(UIMenuElementAttributes.Disabled, deleteAction.Attributes);
+				delete.IsEnabled = true;
+				Assert.Equal((UIMenuElementAttributes)0, deleteAction.Attributes);
+
+				// Changing IsDestructive keeps attributes set by other mappings
+				boundAction.Attributes |= UIMenuElementAttributes.KeepsMenuPresented;
+				state.IsDestructive = false;
+				Assert.Equal(UIMenuElementAttributes.KeepsMenuPresented, boundAction.Attributes);
+
+				// A rebuilt menu has the current state
+				disabledDelete.IsEnabled = true;
+				menu = Assert.IsType<UIMenu>(interaction.CreateMenu());
+				Assert.Equal((UIMenuElementAttributes)0, FindAction(menu, "Delete").Attributes);
+				Assert.Equal(UIMenuElementAttributes.Destructive, FindAction(menu, "Disabled delete").Attributes);
+				Assert.Equal((UIMenuElementAttributes)0, FindAction(menu, "Bound").Attributes);
+
+				// The interaction only references the handler weakly
+				GC.KeepAlive(label);
+			});
+		}
+
+		[Fact(DisplayName = "Menu bar items validated by the system keep their destructive style")]
+		public async Task MenuBarCommandsKeepDestructiveAttribute()
+		{
+			try
+			{
+				await InvokeOnMainThreadAsync(() =>
+				{
+					var item = new MenuFlyoutItem { Text = "Delete", IsDestructive = true };
+					var handler = CreateHandler<MenuFlyoutItemHandler>(item);
+					var handlerCommand = Assert.IsAssignableFrom<UICommand>(handler.PlatformView);
+					Assert.Equal(UIMenuElementAttributes.Destructive, handlerCommand.Attributes);
+
+					// The menu bar validates a separate command that only shares the PropertyList index
+					var validated = UICommand.Create(item.Text, null,
+						new ObjCRuntime.Selector(KeyboardAcceleratorExtensions.MenuItemSelectedSelector), handlerCommand.PropertyList);
+					var appDelegate = (MauiUIApplicationDelegate.Current as MauiUIApplicationDelegate) ?? new MenuTestApplicationDelegate();
+
+					appDelegate.ValidateCommand(validated);
+					Assert.Equal(UIMenuElementAttributes.Destructive, validated.Attributes);
+
+					item.IsEnabled = false;
+					appDelegate.ValidateCommand(validated);
+					Assert.Equal(UIMenuElementAttributes.Destructive | UIMenuElementAttributes.Disabled, validated.Attributes);
+					Assert.Equal(UIMenuElementAttributes.Destructive | UIMenuElementAttributes.Disabled, handlerCommand.Attributes);
+
+					item.IsDestructive = false;
+					appDelegate.ValidateCommand(validated);
+					Assert.Equal(UIMenuElementAttributes.Disabled, validated.Attributes);
+					Assert.Equal(UIMenuElementAttributes.Disabled, handlerCommand.Attributes);
+				});
+			}
+			finally
+			{
+				MenuFlyoutItemHandler.Reset();
+			}
+		}
+
+		sealed class DestructiveState : BindableObject
+		{
+			public static readonly BindableProperty IsDestructiveProperty =
+				BindableProperty.Create(nameof(IsDestructive), typeof(bool), typeof(DestructiveState), false);
+
+			public bool IsDestructive
+			{
+				get => (bool)GetValue(IsDestructiveProperty);
+				set => SetValue(IsDestructiveProperty, value);
+			}
+		}
+
+		sealed class MenuTestApplicationDelegate : MauiUIApplicationDelegate
+		{
+			protected override MauiApp CreateMauiApp() => throw new NotImplementedException();
 		}
 
 		// The text input itself, or a text input inside a layout with the flyout
@@ -418,6 +572,61 @@ namespace Microsoft.Maui.DeviceTests
 				var menu = GetEditMenu(textField, suggested);
 				Assert.True(menu is null || menu.Children.All(e => e.Title == "System"));
 			}));
+		}
+
+		[Fact(DisplayName = "MenuFlyout only has a default handler on iOS with mobile context flyouts; otherwise an app's TryAddHandler applies")]
+		public async Task MenuFlyoutHandlerFollowsMobileContextFlyoutsSwitch()
+		{
+			static IMauiHandlersFactory CreateHandlersFactory(bool withAppHandler) =>
+				MauiApp.CreateBuilder()
+					.UseMauiApp<Application>()
+					.ConfigureMauiHandlers(handlers =>
+					{
+						if (withAppHandler)
+							handlers.TryAddHandler(typeof(MenuFlyout), typeof(AppMenuFlyoutHandler));
+					})
+					.Build()
+					.Services.GetRequiredService<IMauiHandlersFactory>();
+
+			// The default handler keeps priority over TryAddHandler, like on Windows and Mac Catalyst
+			Assert.Equal(typeof(MenuFlyoutHandler), CreateHandlersFactory(withAppHandler: false).GetHandlerType(typeof(MenuFlyout)));
+			Assert.Equal(typeof(MenuFlyoutHandler), CreateHandlersFactory(withAppHandler: true).GetHandlerType(typeof(MenuFlyout)));
+
+			await WithMobileContextFlyoutsDisabled(() =>
+			{
+				var withoutAppHandler = CreateHandlersFactory(withAppHandler: false);
+				var withAppHandler = CreateHandlersFactory(withAppHandler: true);
+
+				if (OperatingSystem.IsMacCatalyst())
+				{
+					// Mac Catalyst had context flyouts before, so nothing changes there
+					Assert.Equal(typeof(MenuFlyoutHandler), withoutAppHandler.GetHandlerType(typeof(MenuFlyout)));
+					Assert.Equal(typeof(MenuFlyoutHandler), withAppHandler.GetHandlerType(typeof(MenuFlyout)));
+				}
+				else
+				{
+					// Like before context flyouts on iOS: no default, so the app's own handler is used
+					Assert.Null(withoutAppHandler.GetHandlerType(typeof(MenuFlyout)));
+					Assert.Equal(typeof(AppMenuFlyoutHandler), withAppHandler.GetHandlerType(typeof(MenuFlyout)));
+					Assert.IsType<AppMenuFlyoutHandler>(withAppHandler.GetHandler(typeof(MenuFlyout)));
+				}
+
+				return Task.CompletedTask;
+			});
+		}
+
+		sealed class AppMenuFlyoutHandler : MenuFlyoutHandler
+		{
+		}
+
+		// Like UIKit reports for a menu requested by a pointer's secondary click
+		sealed class CompactMenuInteraction : MauiUIContextMenuInteraction
+		{
+			public CompactMenuInteraction(IElementHandler handler) : base(handler)
+			{
+			}
+
+			public override UIContextMenuInteractionAppearance MenuAppearance => UIContextMenuInteractionAppearance.Compact;
 		}
 
 		[Fact(DisplayName = "Actions of an edit menu keep working after the menu was requested again")]

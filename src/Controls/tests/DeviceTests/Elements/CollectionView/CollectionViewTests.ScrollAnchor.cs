@@ -1176,19 +1176,27 @@ namespace Microsoft.Maui.DeviceTests
 
 			public override void LoadView()
 			{
-				base.LoadView();
-				var original = CollectionView;
+				// This fixture supplies the root view. Calling UIKit's LoadView through
+				// the managed superclass crashes on Mac Catalyst before it can be replaced.
 				CollectionView = new DetachingScrollCollectionView(CoreGraphics.CGRect.Empty, ItemsViewLayout);
-				original.Dispose();
 			}
 		}
 
 		class DetachingScrollCollectionView : Microsoft.Maui.Controls.Handlers.Items.MauiCollectionView
 		{
 			public bool DetachOnNextAnimatedScroll { get; set; }
+			public Action AfterNextLayout { get; set; }
 
 			public DetachingScrollCollectionView(CoreGraphics.CGRect frame, UIKit.UICollectionViewLayout layout) : base(frame, layout)
 			{
+			}
+
+			public override void LayoutSubviews()
+			{
+				var callback = AfterNextLayout;
+				AfterNextLayout = null;
+				base.LayoutSubviews();
+				callback?.Invoke();
 			}
 
 			public override void SetContentOffset(CoreGraphics.CGPoint contentOffset, bool animated)

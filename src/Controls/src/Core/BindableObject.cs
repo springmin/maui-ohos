@@ -153,7 +153,7 @@ namespace Microsoft.Maui.Controls
 			if (bpcontext == null)
 				return;
 
-			if (bpcontext.IsTyped)
+			if (bpcontext.IsTyped && !property.RecoerceAfterPropertyChanging)
 			{
 				property.ClearTypedValue(this, bpcontext, specificity);
 				return;
@@ -167,19 +167,34 @@ namespace Microsoft.Maui.Controls
 
 			var newValue = bpcontext.Values.GetClearedValue(specificity);
 			var changed = !IsSameValue(property, original.Value, newValue);
+			var oldValue = original.Value;
 			if (changed)
 			{
+				var beforeChanging = property.RecoerceAfterPropertyChanging ? bpcontext.Values.GetValue() : null;
 				property.PropertyChanging?.Invoke(this, original.Value, newValue);
 				NotifyPropertyChanging(property);
+
+				if (property.RecoerceAfterPropertyChanging)
+				{
+					var afterChanging = bpcontext.Values.GetValue();
+					if (!IsSameValue(property, beforeChanging, afterChanging))
+						oldValue = afterChanging;
+				}
 			}
 
 			bpcontext.Values.Remove(specificity);
+
+			if (property.RecoerceAfterPropertyChanging)
+			{
+				newValue = bpcontext.Values.GetValue();
+				changed = !IsSameValue(property, oldValue, newValue);
+			}
 
 			//there's some side effect implemented in CoerceValue (see IsEnabled) that we need to trigger here
 			if (property.CoerceValue != null)
 				property.CoerceValue(this, newValue);
 
-			OnBindablePropertySet(property, original.Value, newValue, changed, changed);
+			OnBindablePropertySet(property, oldValue, newValue, changed, changed);
 		}
 
 		// BindingContext and VisualStateGroups are compared by reference: VisualStateGroupList has value
@@ -709,7 +724,7 @@ namespace Microsoft.Maui.Controls
 			SetValueCore(propertyKey.BindableProperty, value, SetValueFlags.ClearOneWayBindings | SetValueFlags.ClearDynamicResource, SetValuePrivateFlags.Default, SetterSpecificity.ManualValueSetter);
 		}
 
-		internal void SetValue(BindableProperty property, object value, SetterSpecificity specificity)
+		internal void SetValue(BindableProperty property, object value, SetterSpecificity specificity, SetValuePrivateFlags privateAttributes = SetValuePrivateFlags.Default)
 		{
 			if (property == null)
 				throw new ArgumentNullException(nameof(property));
@@ -720,7 +735,7 @@ namespace Microsoft.Maui.Controls
 				return;
 			}
 
-			SetValueCore(property, value, SetValueFlags.ClearOneWayBindings | SetValueFlags.ClearDynamicResource, SetValuePrivateFlags.Default, specificity);
+			SetValueCore(property, value, SetValueFlags.ClearOneWayBindings | SetValueFlags.ClearDynamicResource, privateAttributes, specificity);
 		}
 
 		internal void SetValue(BindablePropertyKey propertyKey, object value, SetterSpecificity specificity)
@@ -784,11 +799,8 @@ namespace Microsoft.Maui.Controls
 				return;
 			}
 
-			if (property.ValidateValue != null && !property.ValidateValue(this, value))
-			{
-				MauiLogger<BindableObject>.Log(LogLevel.Warning, $"Value is an invalid value for {property.PropertyName}");
+			if ((privateAttributes & SetValuePrivateFlags.Validated) == 0 && !ValidateValue(property, value))
 				return;
-			}
 
 			if (property.CoerceValue != null)
 				value = property.CoerceValue(this, value);
@@ -801,6 +813,16 @@ namespace Microsoft.Maui.Controls
 				SetTypedValue(property, (TypedBindablePropertyContext)context, value, attributes, privateAttributes, specificity);
 			else
 				SetValueCoreAfterCoerce(property, context, value, attributes, privateAttributes, specificity);
+		}
+
+		internal bool ValidateValue(BindableProperty property, object value)
+		{
+			if (property.ValidateValue != null && !property.ValidateValue(this, value))
+			{
+				MauiLogger<BindableObject>.Log(LogLevel.Warning, $"Value is an invalid value for {property.PropertyName}");
+				return false;
+			}
+			return true;
 		}
 
 		// Out of line so the untyped object path keeps its inlining.
@@ -825,6 +847,7 @@ namespace Microsoft.Maui.Controls
 		void SetSameTypedValue(BindableProperty property, BindablePropertyContext context)
 		{
 			bool currentlyApplying = _applying;
+			bool notifyAfterSet;
 			context.Attributes |= BindableContextAttributes.IsBeingSet;
 			try
 			{
@@ -840,12 +863,14 @@ namespace Microsoft.Maui.Controls
 			{
 				_applying = currentlyApplying;
 				context.DelayedSetters = null;
-				context.Attributes &= ~BindableContextAttributes.IsBeingSet;
+				notifyAfterSet = EndPropertySet(context);
 			}
+			if (notifyAfterSet)
+				OnPropertySetSettled(property);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal void SetValueCoreAfterCoerce(BindableProperty property, BindablePropertyContext context, object value, SetValueFlags attributes, SetValuePrivateFlags privateAttributes, SetterSpecificity specificity)
+		internal void SetValueCoreAfterCoerce(BindableProperty property, BindablePropertyContext context, object value, SetValueFlags attributes, SetValuePrivateFlags privateAttributes, SetterSpecificity specificity, bool onlyIfNull = false)
 		{
 			bool currentlyApplying = _applying;
 
@@ -855,41 +880,87 @@ namespace Microsoft.Maui.Controls
 				if (delayQueue == null)
 					context.DelayedSetters = delayQueue = new Queue<SetValueArgs>();
 
-				delayQueue.Enqueue(new SetValueArgs(property, context, value, currentlyApplying, attributes, specificity));
+				delayQueue.Enqueue(new SetValueArgs(property, context, value, currentlyApplying, attributes, specificity, onlyIfNull));
 			}
 			else
 			{
 				var silent = (privateAttributes & SetValuePrivateFlags.Silent) != 0;
-				context.Attributes |= BindableContextAttributes.IsBeingSet;
-				SetValueActual(property, context, value, currentlyApplying, attributes, specificity, silent);
-
-				Queue<SetValueArgs> delayQueue = context.DelayedSetters;
-				if (delayQueue != null)
-				{
-					while (delayQueue.Count > 0)
-					{
-						SetValueArgs s = delayQueue.Dequeue();
-						if (s != null)
-							SetValueActual(s.Property, s.Context, s.Value, s.CurrentlyApplying, s.Attributes, s.Specificity, silent);
-					}
-
-					context.DelayedSetters = null;
-				}
-
-				context.Attributes &= ~BindableContextAttributes.IsBeingSet;
+				SetValueCoreGuarded(property, context, value, currentlyApplying, attributes, specificity, silent, onlyIfNull);
 			}
 		}
 
-		void SetValueActual(BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool silent = false)
+		void SetValueCoreGuarded(BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool silent, bool onlyIfNull)
+		{
+			bool notifyAfterSet;
+			context.Attributes |= BindableContextAttributes.IsBeingSet;
+			try
+			{
+				SetValueAndApplyDelayedSetters(property, context, value, currentlyApplying, attributes, specificity, silent, onlyIfNull);
+			}
+			finally
+			{
+				_applying = currentlyApplying;
+				context.DelayedSetters = null;
+				notifyAfterSet = EndPropertySet(context);
+			}
+
+			if (notifyAfterSet)
+				OnPropertySetSettled(property);
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		void SetValueAndApplyDelayedSetters(BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool silent, bool onlyIfNull)
+		{
+			SetValueActual(property, context, value, currentlyApplying, attributes, specificity, silent, onlyIfNull);
+			if (context.DelayedSetters is not { } delayQueue)
+				return;
+
+			while (delayQueue.Count > 0)
+			{
+				SetValueArgs s = delayQueue.Dequeue();
+				if (s != null && s.TryPrepareWrite())
+					SetValueActual(s.Property, s.Context, s.Value, s.CurrentlyApplying, s.Attributes, s.Specificity, silent, s.OnlyIfNull);
+			}
+		}
+
+		private protected void NotifyWhenPropertySetSettles(BindableProperty property)
+		{
+			if (!TryDeferUntilPropertySetSettles(property))
+				OnPropertySetSettled(property);
+		}
+
+		private protected bool TryDeferUntilPropertySetSettles(BindableProperty property)
+		{
+			if (GetContext(property) is { } context && (context.Attributes & BindableContextAttributes.IsBeingSet) != 0)
+			{
+				context.Attributes |= BindableContextAttributes.NotifyWhenSetSettles;
+				return true;
+			}
+
+			return false;
+		}
+
+		static bool EndPropertySet(BindablePropertyContext context)
+		{
+			var attributes = context.Attributes;
+			context.Attributes = attributes & ~(BindableContextAttributes.IsBeingSet | BindableContextAttributes.NotifyWhenSetSettles);
+			return (attributes & BindableContextAttributes.NotifyWhenSetSettles) != 0;
+		}
+
+		private protected virtual void OnPropertySetSettled(BindableProperty property)
+		{
+		}
+
+		void SetValueActual(BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool silent = false, bool onlyIfNull = false)
 		{
 			// One body, specialized per store: untyped contexts touch ObjectValues directly, with no per-operation IsTyped branch.
 			if (context.IsTyped)
-				SetValueActual(new ValuesViewStore(context.Values), property, context, value, currentlyApplying, attributes, specificity, silent);
+				SetValueActual(new ValuesViewStore(context.Values), property, context, value, currentlyApplying, attributes, specificity, silent, onlyIfNull);
 			else
-				SetValueActual(new ObjectValuesStore(context), property, context, value, currentlyApplying, attributes, specificity, silent);
+				SetValueActual(new ObjectValuesStore(context), property, context, value, currentlyApplying, attributes, specificity, silent, onlyIfNull);
 		}
 
-		void SetValueActual<TStore>(TStore values, BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool silent)
+		void SetValueActual<TStore>(TStore values, BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool silent, bool onlyIfNull)
 			where TStore : struct, IValueStore
 		{
 			var specificityAndValue = values.GetSpecificityAndValue();
@@ -900,6 +971,10 @@ namespace Microsoft.Maui.Controls
 			}
 			var original = specificityAndValue.Value;
 			var originalSpecificity = specificityAndValue.Key;
+			bool normalizingAnimation = specificity == SetterSpecificity.Animation;
+			var animationVersion = normalizingAnimation ? context.AnimationVersion : 0;
+			if (normalizingAnimation && !context.StillHoldsAnimationFrame(animationVersion))
+				return;
 
 			// Guarded: only while an animation holds this property (see BindableObject.Animations.cs).
 			bool holdLostToHandler = false;
@@ -962,6 +1037,10 @@ namespace Microsoft.Maui.Controls
 			// bool clearTwoWayBindings = (attributes & SetValueFlags.ClearTwoWayBindings) != 0 && specificity != SetterSpecificity.FromHandler;
 
 			bool sameValue = IsSameValue(context.Property, value, original);
+			bool notifyChanging = !silent && (!sameValue || raiseOnEqual);
+			bool trackChangingValue = notifyChanging && property.RecoerceAfterPropertyChanging;
+			var beforeChanging = trackChangingValue ? values.GetSpecificityAndValue().Value : null;
+			var afterChanging = beforeChanging;
 			if (holdLostToHandler)
 			{
 				// Guarded: only for a handler write that ends an animation hold or claim. Ownership ends first, so nothing
@@ -972,10 +1051,12 @@ namespace Microsoft.Maui.Controls
 				context.AnimationOwner = null;
 				try
 				{
-					if (!silent && (!sameValue || raiseOnEqual))
+					if (notifyChanging)
 					{
 						property.PropertyChanging?.Invoke(this, original, value);
 						NotifyPropertyChanging(property);
+						if (trackChangingValue)
+							afterChanging = values.GetSpecificityAndValue().Value;
 					}
 				}
 				finally
@@ -984,11 +1065,29 @@ namespace Microsoft.Maui.Controls
 					formerOwner?.OnHoldLost(this, property, Microsoft.Maui.Controls.Animations.AnimationHoldLossReason.HandlerWrite);
 				}
 			}
-			else if (!silent && (!sameValue || raiseOnEqual))
+			else if (notifyChanging)
 			{
 				property.PropertyChanging?.Invoke(this, original, value);
 
 				NotifyPropertyChanging(property);
+				if (trackChangingValue)
+					afterChanging = values.GetSpecificityAndValue().Value;
+			}
+
+			if (normalizingAnimation && !context.StillHoldsAnimationFrame(animationVersion))
+				return;
+
+			// PropertyChanging can clear or hide the slot while a conditional write is in progress.
+			if (onlyIfNull && !PrepareNullSlotWrite(context, specificity, value))
+				return;
+
+			if (property.RecoerceAfterPropertyChanging && (!sameValue || notifyChanging))
+			{
+				value = property.CoerceValue(this, value);
+				// A reentrant ClearValue may already have published the new effective value.
+				if (trackChangingValue && !IsSameValue(property, beforeChanging, afterChanging))
+					original = afterChanging;
+				sameValue = IsSameValue(property, value, original);
 			}
 
 			values.SetValue(specificity, value);
@@ -1009,8 +1108,14 @@ namespace Microsoft.Maui.Controls
 				if (binding != null && !currentlyApplying && specificity != SetterSpecificity.Animation)
 				{
 					_applying = true;
-					binding.Apply(true);
-					_applying = false;
+					try
+					{
+						binding.Apply(true);
+					}
+					finally
+					{
+						_applying = currentlyApplying;
+					}
 				}
 
 				OnBindablePropertySet(property, original, value, !sameValue, true);
@@ -1168,9 +1273,10 @@ namespace Microsoft.Maui.Controls
 
 		// A context was created for a property whose value the object held itself (BindableProperty<T>.InstanceDefault):
 		// from now on the stored value is the property's value.
-		internal void OnInstanceDefaultContextCreatedCore(BindableProperty property) => OnInstanceDefaultContextCreated(property);
+		internal void OnInstanceDefaultContextCreatedCore(BindableProperty property, BindablePropertyContext context)
+			=> OnInstanceDefaultContextCreated(property, context);
 
-		private protected virtual void OnInstanceDefaultContextCreated(BindableProperty property)
+		private protected virtual void OnInstanceDefaultContextCreated(BindableProperty property, BindablePropertyContext context)
 		{
 		}
 
@@ -1375,7 +1481,11 @@ namespace Microsoft.Maui.Controls
 		// Elements typically hold between five and twenty contexts; other bindable objects (definitions, brushes, gradient
 		// stops) one or two.
 		void StoreContext(BindableProperty property, BindablePropertyContext context)
-			=> _properties.Set(property.InternalId, context, _tracksPropertySets ? 8 : 2);
+		{
+			_properties.Set(property.InternalId, context, _tracksPropertySets ? 8 : 2);
+			if (property.HasInstanceDefault)
+				OnInstanceDefaultContextCreatedCore(property, context);
+		}
 
 		/// <summary>
 		/// The contexts of the properties read or stored on an object, in insertion order, keyed by
@@ -1712,6 +1822,15 @@ namespace Microsoft.Maui.Controls
 			public SetterSpecificity GetSpecificity() => Count >= 1 ? TopSpecificity : default;
 			public SetterSpecificity GetClearedSpecificity() => Count >= 2 ? SecondSpecificity : default;
 
+			public KeyValuePair<SetterSpecificity, object> GetEntryAt(int index)
+			{
+				if (index == Count - 1)
+					return new(TopSpecificity, GetBoxedValue());
+				if (index == Count - 2)
+					return new(SecondSpecificity, GetBoxedSlot(1));
+				return new(Rare.Overflow.GetSpecificityAt(index), Rare.Overflow.GetValueAt(index));
+			}
+
 			// The only per-T members of the object view. slot: 0 is the highest value, 1 the second one, anything else default(T).
 			private protected abstract object GetBoxedSlot(int slot);
 			private protected abstract void SetBoxedValueCore(SetterSpecificity specificity, object value);
@@ -1770,6 +1889,15 @@ namespace Microsoft.Maui.Controls
 			// Removing a lower or absent specificity leaves the effective value unchanged.
 			public object GetBoxedClearedValue(SetterSpecificity specificity)
 				=> Count == 0 || specificity == TopSpecificity ? GetBoxedClearedValue() : GetBoxedValue();
+
+			public object GetValueBelow(SetterSpecificity upper, SetterSpecificity excluded)
+			{
+				if (Count >= 1 && TopSpecificity < upper && TopSpecificity != excluded)
+					return GetBoxedValue();
+				if (Count >= 2 && SecondSpecificity < upper && SecondSpecificity != excluded)
+					return GetBoxedSlot(1);
+				return Count >= 3 ? Rare.Overflow.GetValueBelow(upper, excluded) : null;
+			}
 
 			public object GetBoxedValue(SetterSpecificity specificity)
 			{
@@ -1856,6 +1984,7 @@ namespace Microsoft.Maui.Controls
 			// The default slot holds the property's DefaultValue as a placeholder: DefaultValueCreator hasn't run yet
 			// (see BindableProperty.DefersDefaultValueCreation).
 			IsDefaultValueDeferred = 1 << 6,
+			NotifyWhenSetSettles = 1 << 7,
 		}
 
 		internal abstract class BindablePropertyContext
@@ -1933,6 +2062,9 @@ namespace Microsoft.Maui.Controls
 			// release can tell whether the value it read is still the one stored. A typed context returns a new box on every
 			// object read, so box identity can't tell.
 			public int AnimationVersion => _rare?.AnimationVersion ?? 0;
+
+			public bool StillHoldsAnimationFrame(int version) =>
+				AnimationOwner is not null && AnimationVersion == version && Values.GetSpecificity() == SetterSpecificity.Animation;
 
 			public void IncrementAnimationVersion() => Rare.AnimationVersion++;
 
@@ -2030,8 +2162,12 @@ namespace Microsoft.Maui.Controls
 				public object GetValue(SetterSpecificity specificity) => _context.IsTyped ? Typed.GetBoxedValue(specificity) : _context.ObjectValues.GetValue(specificity);
 				public object GetClearedValue() => _context.IsTyped ? Typed.GetBoxedClearedValue() : _context.ObjectValues.GetClearedValue();
 				public object GetClearedValue(SetterSpecificity specificity) => _context.IsTyped ? Typed.GetBoxedClearedValue(specificity) : _context.ObjectValues.GetClearedValue(specificity);
+				public object GetValueBelow(SetterSpecificity upper, SetterSpecificity excluded)
+					=> _context.IsTyped ? Typed.GetValueBelow(upper, excluded) : _context.ObjectValues.GetValueBelow(upper, excluded);
 				public KeyValuePair<SetterSpecificity, object> GetSpecificityAndValue()
 					=> _context.IsTyped ? new KeyValuePair<SetterSpecificity, object>(Typed.GetSpecificity(), Typed.GetBoxedValue()) : _context.ObjectValues.GetSpecificityAndValue();
+				public KeyValuePair<SetterSpecificity, object> GetEntryAt(int index)
+					=> _context.IsTyped ? Typed.GetEntryAt(index) : new(_context.ObjectValues.GetSpecificityAt(index), _context.ObjectValues.GetValueAt(index));
 
 				public void SetValue(SetterSpecificity specificity, object value)
 				{
@@ -2085,19 +2221,47 @@ namespace Microsoft.Maui.Controls
 			Silent = 1 << 1,
 			FromStyle = 1 << 3,
 			Converted = 1 << 4,
+			Validated = 1 << 5,
 			Default = None
+		}
+
+		static bool PrepareNullSlotWrite(BindablePropertyContext context, SetterSpecificity specificity, object value)
+		{
+			var values = context.Values;
+			for (int i = values.Count - 1; i >= 0; i--)
+			{
+				var entry = values.GetEntryAt(i);
+				if (entry.Key != specificity)
+					continue;
+				if (entry.Value is not null)
+					return false;
+				if (i == values.Count - 1)
+					return true;
+
+				// Normalize the hidden value without evicting the effective value.
+				values.SetValue(specificity, value);
+				return false;
+			}
+
+			return false;
 		}
 
 		internal sealed class SetValueArgs
 		{
+			readonly int _animationVersion;
+			public readonly bool OnlyIfNull;
 			public readonly SetValueFlags Attributes;
 			public readonly BindablePropertyContext Context;
 			public readonly bool CurrentlyApplying;
 			public readonly BindableProperty Property;
-			public readonly object Value;
+			public object Value { get; set; }
 			public readonly SetterSpecificity Specificity;
 
-			public SetValueArgs(BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity)
+			public bool TryPrepareWrite() =>
+				(Specificity != SetterSpecificity.Animation || Context.StillHoldsAnimationFrame(_animationVersion))
+				&& (!OnlyIfNull || PrepareNullSlotWrite(Context, Specificity, Value));
+
+			public SetValueArgs(BindableProperty property, BindablePropertyContext context, object value, bool currentlyApplying, SetValueFlags attributes, SetterSpecificity specificity, bool onlyIfNull = false)
 			{
 				Property = property;
 				Context = context;
@@ -2105,6 +2269,9 @@ namespace Microsoft.Maui.Controls
 				CurrentlyApplying = currentlyApplying;
 				Attributes = attributes;
 				Specificity = specificity;
+				OnlyIfNull = onlyIfNull;
+				if (specificity == SetterSpecificity.Animation)
+					_animationVersion = context.AnimationVersion;
 			}
 		}
 	}

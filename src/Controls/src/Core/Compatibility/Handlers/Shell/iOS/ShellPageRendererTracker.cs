@@ -462,18 +462,20 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 
 			var shellToolbarItems = _context?.Shell?.ToolbarItems;
 			List<UIBarButtonItem>? primaries = null;
-			List<UIMenuElement>? secondaries = null;
+			List<(ToolbarItem Item, UIMenuElement Action)>? secondaries = null;
 
 			if (Page.ToolbarItems.Count > 0) // Display toolbar items defined on the current page
 			{
 				foreach (var item in System.Linq.Enumerable.OrderBy(Page.ToolbarItems, x => x.Priority))
 				{
 					TrackToolbarItem(item);
+					if (!item.IsVisible)
+						continue;
 
 					if (item.Order == ToolbarItemOrder.Secondary)
 					{
 						var secondaryItem = item.ToSecondarySubToolbarItem().PlatformAction;
-						(secondaries ??= []).Add(secondaryItem);
+						(secondaries ??= []).Add((item, secondaryItem));
 						_nativeRightToolbarRegistrations.Register(
 							item,
 							secondaryItem,
@@ -497,11 +499,13 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 				foreach (var item in System.Linq.Enumerable.OrderBy(shellToolbarItems, x => x.Priority))
 				{
 					TrackToolbarItem(item);
+					if (!item.IsVisible)
+						continue;
 
 					if (item.Order == ToolbarItemOrder.Secondary)
 					{
 						var secondaryItem = item.ToSecondarySubToolbarItem().PlatformAction;
-						(secondaries ??= []).Add(secondaryItem);
+						(secondaries ??= []).Add((item, secondaryItem));
 						_nativeRightToolbarRegistrations.Register(
 							item,
 							secondaryItem,
@@ -541,7 +545,7 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 					secondaryIcon = UIImage.GetSystemImage("ellipsis.circle");
 				}
 
-				var menu = UIMenu.Create(string.Empty, null, UIMenuIdentifier.Edit, UIMenuOptions.DisplayInline, secondaries.ToArray());
+				var menu = CreateSecondaryMenu(secondaries);
 				var menuControl = UIButton.FromType(UIButtonType.System);
 				menuControl.SetImage(secondaryIcon, UIControlState.Normal);
 				menuControl.Menu = menu;
@@ -593,12 +597,12 @@ namespace Microsoft.Maui.Controls.Platform.Compatibility
 		[UnconditionalSuppressMessage("Memory", "MEM0003", Justification = "ToolbarItem PropertyChanged subscriptions are removed before replacement and in Dispose.")]
 		void OnToolbarItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
-			if (sender is not ToolbarItem { Order: ToolbarItemOrder.Secondary })
-				return;
-
-			if (e.PropertyName != MenuItem.IsEnabledProperty.PropertyName &&
-				e.PropertyName != MenuItem.TextProperty.PropertyName &&
-				e.PropertyName != MenuItem.IconImageSourceProperty.PropertyName)
+			if (e.PropertyName != ToolbarItem.IsVisibleProperty.PropertyName &&
+				(sender is not ToolbarItem { IsVisible: true, Order: ToolbarItemOrder.Secondary } ||
+					(e.PropertyName != MenuItem.IsEnabledProperty.PropertyName &&
+					 e.PropertyName != MenuItem.TextProperty.PropertyName &&
+					 e.PropertyName != MenuItem.IconImageSourceProperty.PropertyName &&
+					 e.PropertyName != ToolbarItem.GroupProperty.PropertyName)))
 			{
 				return;
 			}

@@ -12,6 +12,7 @@ public class MauiCollectionView : UICollectionView, IUIViewLifeCycleEvents, IPla
 	bool _invalidateParentWhenMovedToWindow;
 	bool? _isSwipeEnabled;
 	bool? _isBounceEnabled;
+	internal bool IsLayingOutSubviews { get; private set; }
 
 	readonly WeakEventManager _movedToWindowEventManager = new();
 
@@ -261,7 +262,16 @@ public class MauiCollectionView : UICollectionView, IUIViewLifeCycleEvents, IPla
 	// default (true) after UIKit reconfigures the embedded scroller.
 	public override void LayoutSubviews()
 	{
-		base.LayoutSubviews();
+		var wasLayingOutSubviews = IsLayingOutSubviews;
+		IsLayingOutSubviews = true;
+		try
+		{
+			base.LayoutSubviews();
+		}
+		finally
+		{
+			IsLayingOutSubviews = wasLayingOutSubviews;
+		}
 
 		if (_isSwipeEnabled.HasValue)
 		{
@@ -385,5 +395,18 @@ public class MauiCollectionView : UICollectionView, IUIViewLifeCycleEvents, IPla
 			ClearPendingScrollRestore();
 		}
 #endif
+	}
+}
+
+internal sealed class ReloadAwareCollectionView(CGRect frame, UICollectionViewLayout layout) : MauiCollectionView(frame, layout)
+{
+	internal WeakReference<ObservableGroupedSource>? GroupedSource { get; set; }
+
+	public override void ReloadData()
+	{
+		if (GroupedSource?.TryGetTarget(out var source) == true)
+			source.ReconcileOuterGroupsForReload();
+
+		base.ReloadData();
 	}
 }

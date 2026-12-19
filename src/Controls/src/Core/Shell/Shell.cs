@@ -758,6 +758,7 @@ namespace Microsoft.Maui.Controls
 				defaultValueCreator: bo => new ShellItemCollection { Inner = new ElementCollection<ShellItem>(((Shell)bo).InternalChildren) });
 
 		List<AppearanceObserverRegistration> _appearanceObservers = new List<AppearanceObserverRegistration>();
+		int _appearanceObserversVersion;
 		List<IFlyoutBehaviorObserver> _flyoutBehaviorObservers = new List<IFlyoutBehaviorObserver>();
 
 		sealed class AppearanceObserverRegistration
@@ -890,12 +891,15 @@ namespace Microsoft.Maui.Controls
 		{
 			var registration = new AppearanceObserverRegistration(observer, pivot);
 			_appearanceObservers.Add(registration);
+			_appearanceObserversVersion++;
 			UpdateAppearanceObserver(registration);
 		}
 
-		void UpdateAppearanceObserver(AppearanceObserverRegistration registration)
+		void UpdateAppearanceObserver(AppearanceObserverRegistration registration, Brush changedBrush = null)
 		{
 			var appearance = GetAppearanceForPivot(registration.Pivot);
+			if (changedBrush is not null && appearance?.UsesBackgroundForTabBar == true)
+				appearance.TabBarBackgroundBrushChanged = ReferenceEquals(appearance.Background, changedBrush);
 			UpdateAppearanceObserverBrush(registration, appearance);
 			UpdateToolbarAppearanceFeatures(registration.Pivot, appearance);
 			registration.Observer.OnAppearanceChanged(appearance);
@@ -919,7 +923,7 @@ namespace Microsoft.Maui.Controls
 
 			if (brushes is { Count: > 0 })
 			{
-				registration.BrushChanged = (_, _) => UpdateAppearanceObserver(registration);
+				registration.BrushChanged = (sender, _) => UpdateAppearanceObserver(registration, sender as Brush);
 				proxies = new List<WeakBrushChangedProxy>(brushes.Count);
 				for (int i = 0; i < brushes.Count; i++)
 				{
@@ -1021,8 +1025,11 @@ namespace Microsoft.Maui.Controls
 			// need walk up from the source to look for the pivot as items below the change
 			// can't be affected by it
 
-			foreach (var registration in _appearanceObservers)
+			// An observer callback can add or remove observers (e.g. by disconnecting a handler),
+			// so iterate by index and resynchronize when the list changes.
+			for (int i = 0; i < _appearanceObservers.Count; i++)
 			{
+				var registration = _appearanceObservers[i];
 				var pivot = registration.Pivot;
 
 				Element target;
@@ -1042,7 +1049,14 @@ namespace Microsoft.Maui.Controls
 				{
 					if (leaf == target)
 					{
+						var version = _appearanceObserversVersion;
 						UpdateAppearanceObserver(registration);
+						if (version != _appearanceObserversVersion)
+						{
+							// Continue after this registration, or at the same slot if it was removed.
+							int index = _appearanceObservers.IndexOf(registration);
+							i = index >= 0 ? index : i - 1;
+						}
 						break;
 					}
 
@@ -1177,6 +1191,7 @@ namespace Microsoft.Maui.Controls
 				{
 					RemoveAppearanceObserverBrush(_appearanceObservers[i]);
 					_appearanceObservers.RemoveAt(i);
+					_appearanceObserversVersion++;
 					return true;
 				}
 			}
@@ -1475,7 +1490,7 @@ namespace Microsoft.Maui.Controls
 			_navigationManager.Navigated += (_, args) => SendNavigated(args);
 			_navigationManager.Navigating += (_, args) => SendNavigating(args);
 
-			_flyoutManager = new ShellFlyoutItemsManager(this);
+			_flyoutManager = new ShellFlyoutItemsManager(this, () => Handler?.UpdateValue(nameof(FlyoutItems)));
 			Navigation = new NavigationImpl(this);
 			Route = Routing.GenerateImplicitRoute("shell");
 			Initialize();
@@ -1494,7 +1509,6 @@ namespace Microsoft.Maui.Controls
 					new SetterSpecificity());
 			}
 
-			ShellController.FlyoutItemsChanged += (_, __) => Handler?.UpdateValue(nameof(FlyoutItems));
 			ShellController.ItemsCollectionChanged += (_, __) => Handler?.UpdateValue(nameof(Items));
 		}
 

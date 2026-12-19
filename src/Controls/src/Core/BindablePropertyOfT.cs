@@ -164,7 +164,6 @@ namespace Microsoft.Maui.Controls
 				context.SetValue(SetterSpecificity.DefaultValue, instanceDefault(bindable));
 				if (IsInstanceDefaultSet(bindable))
 					context.Attributes = BindableObject.BindableContextAttributes.IsDefaultValueCreated;
-				bindable.OnInstanceDefaultContextCreatedCore(this);
 			}
 			else
 			{
@@ -222,7 +221,7 @@ namespace Microsoft.Maui.Controls
 
 			// The common case: a plain property, set manually, nothing above the manual value (trigger, animation,
 			// handler), no binding argument and no set in progress. Everything else goes to SetValueTypedSlow.
-			if (property.IsPlainTypedSet && (typeof(T).IsValueType || value is not BindingBase))
+			if (property.IsPlainTypedSet && !property.RecoerceAfterPropertyChanging && (typeof(T).IsValueType || value is not BindingBase))
 			{
 				var context = (BindablePropertyContext<T>)(_properties.TryGetValue(property.InternalId, out var existing) ? existing : CreateContextForWrite(property));
 				var originalSpecificity = context.GetSpecificity();
@@ -304,6 +303,7 @@ namespace Microsoft.Maui.Controls
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		static bool RequiresObjectPipeline(BindablePropertyContext context, SetterSpecificity specificity, SetterSpecificity originalSpecificity)
 			=> (context.Attributes & (BindableContextAttributes.IsBeingSet | BindableContextAttributes.IsDynamicResource)) != 0
+				|| context.Property.RecoerceAfterPropertyChanging
 				|| context.AnimationOwner is not null
 				|| specificity == SetterSpecificity.Animation
 				|| specificity == SetterSpecificity.FromHandler
@@ -344,13 +344,14 @@ namespace Microsoft.Maui.Controls
 				OnBindablePropertySetCompleted(property, false);
 		}
 
-		// Unlike SetValueCoreAfterCoerce, a throwing notification must not leave the property stuck in IsBeingSet
+		// Unlike the legacy object path, a throwing notification must not leave the property stuck in IsBeingSet
 		// (every later set would be queued forever) or the object stuck applying a binding. Typed properties are new
 		// API, so they start exception-safe.
 		// box: the object the value of an object write came in, kept for object reads if it becomes the highest value.
 		internal void SetValueTypedGuarded<T>(BindableProperty<T> property, BindablePropertyContext<T> context, T value, SetValueFlags flags, SetterSpecificity specificity, SetterSpecificity originalSpecificity, object box = null)
 		{
 			bool currentlyApplying = _applying;
+			bool notifyAfterSet;
 			context.Attributes |= BindableContextAttributes.IsBeingSet;
 			try
 			{
@@ -364,8 +365,10 @@ namespace Microsoft.Maui.Controls
 			{
 				_applying = currentlyApplying;
 				context.DelayedSetters = null;
-				context.Attributes &= ~BindableContextAttributes.IsBeingSet;
+				notifyAfterSet = EndPropertySet(context);
 			}
+			if (notifyAfterSet)
+				OnPropertySetSettled(property);
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining)]
@@ -458,13 +461,16 @@ namespace Microsoft.Maui.Controls
 		}
 
 		internal void OnUnstoredPropertyChanged<T>(BindableProperty<T> property, T original, T value)
+			=> OnUnstoredPropertyChanged(property, original, value, _applying);
+
+		internal void OnUnstoredPropertyChanged<T>(BindableProperty<T> property, T original, T value, bool currentlyApplying)
 		{
-			if (GetContext(property) is { } context)
+			if (!currentlyApplying && GetContext(property) is { } context)
 			{
 				BindingBase binding = context.Bindings.GetValue();
-				if (binding is not null && !_applying)
+				if (binding is not null)
 				{
-					bool currentlyApplying = _applying;
+					bool wasApplying = _applying;
 					_applying = true;
 					try
 					{
@@ -472,12 +478,34 @@ namespace Microsoft.Maui.Controls
 					}
 					finally
 					{
-						_applying = currentlyApplying;
+						_applying = wasApplying;
 					}
 				}
 			}
 
 			OnBindablePropertySet(property, original, value);
+		}
+
+		internal bool IsApplyingBinding => _applying;
+
+		// A context created mid-notification inherits the unstored write's guard until the set completes.
+		internal void FinishUnstoredPropertySet(BindablePropertyContext context, bool published)
+		{
+			bool currentlyApplying = _applying;
+			bool notifyAfterSet;
+			try
+			{
+				if (published && context.DelayedSetters is { } delayQueue)
+					ApplyDelayedSetters(delayQueue);
+			}
+			finally
+			{
+				_applying = currentlyApplying;
+				context.DelayedSetters = null;
+				notifyAfterSet = EndPropertySet(context);
+			}
+			if (notifyAfterSet && published)
+				OnPropertySetSettled(context.Property);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -510,7 +538,7 @@ namespace Microsoft.Maui.Controls
 
 			[MethodImpl(MethodImplOptions.AggressiveInlining)]
 			internal static object Box(T value)
-				=> typeof(T) == typeof(bool) && value is bool b ? BooleanBoxes.Box(b) : value;
+				=> (typeof(T) == typeof(bool) || typeof(T) == typeof(bool?)) && value is bool b ? BooleanBoxes.Box(b) : value;
 
 			// _top is default(T) while Count is 0 (Remove clears it), so reads need no count check.
 			public T GetValue() => _top;

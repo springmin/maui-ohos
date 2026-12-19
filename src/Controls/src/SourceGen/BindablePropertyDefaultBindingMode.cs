@@ -22,6 +22,7 @@ static class BindablePropertyDefaultBindingMode
 	{
 		{ "Microsoft.Maui.Controls.BaseShellItem.IsCheckedProperty", "OneWayToSource" },
 		{ "Microsoft.Maui.Controls.BaseShellItem.WindowProperty", "OneWayToSource" },
+		{ "Microsoft.Maui.Controls.BottomSheet.SelectedDetentProperty", "TwoWay" },
 		{ "Microsoft.Maui.Controls.Button.IsPressedProperty", "OneWayToSource" },
 		{ "Microsoft.Maui.Controls.CarouselView.CurrentItemProperty", "TwoWay" },
 		{ "Microsoft.Maui.Controls.CarouselView.IsDraggingProperty", "OneWayToSource" },
@@ -79,6 +80,7 @@ static class BindablePropertyDefaultBindingMode
 		{ "Microsoft.Maui.Controls.SwitchCell.OnProperty", "TwoWay" },
 		{ "Microsoft.Maui.Controls.TimePicker.IsOpenProperty", "TwoWay" },
 		{ "Microsoft.Maui.Controls.TimePicker.TimeProperty", "TwoWay" },
+		{ "Microsoft.Maui.Controls.TriStateCheckbox.IsCheckedProperty", "TwoWay" },
 		{ "Microsoft.Maui.Controls.VisualElement.BehaviorsProperty", "OneWayToSource" },
 		{ "Microsoft.Maui.Controls.VisualElement.HeightProperty", "OneWayToSource" },
 		{ "Microsoft.Maui.Controls.VisualElement.IsFocusedProperty", "OneWayToSource" },

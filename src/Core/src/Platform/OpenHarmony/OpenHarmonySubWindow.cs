@@ -181,15 +181,15 @@ public static partial class OpenHarmonySubWindow
     private const int ProbeCommand = 99;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_sub_window_event_listener")]
-    private static partial void SubWindowEventListener(IntPtr callback);
+    private static safe partial void SubWindowEventListener(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_sub_window_command", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int SubWindowCommandNative(int op, string payload);
+    private static safe partial int SubWindowCommandNative(int op, string payload);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void SubWindowEventCallback(int op, IntPtr payloadUtf8);
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, void>)&OnNativeEvent;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, void>)&OnNativeEvent;
 
     private static readonly object s_sync = new();
     private static bool s_registered;
@@ -1020,7 +1020,7 @@ public static partial class OpenHarmonySubWindow
         // A reverse P/Invoke entry: an exception must not unwind into the native frame.
         try
         {
-            HandleNativeEvent(op, Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty);
+            HandleNativeEvent(op, OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty);
         }
         catch (Exception ex)
         {

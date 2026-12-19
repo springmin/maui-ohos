@@ -45,17 +45,17 @@ internal static partial class OpenHarmonyPermissionBridge
     internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_request_permission", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void RequestPermissionNative(string permission, int requestId);
+    private static safe partial void RequestPermissionNative(string permission, int requestId);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_register_permission_result")]
-    private static partial void RegisterPermissionResultNative(IntPtr callback);
+    private static safe partial void RegisterPermissionResultNative(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void PermissionResultCallback(int requestId, int granted);
 
     private static readonly object s_sync = new();
     private static readonly Dictionary<int, TaskCompletionSource<bool>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnNativePermissionResult;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, void>)&OnNativePermissionResult;
     private static bool s_registered;
     private static bool s_unavailable;
     private static int s_nextRequestId;
@@ -165,13 +165,13 @@ internal static partial class OpenHarmonyClipboardBridge
     internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_clipboard_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void RequestNative(int requestId, int op, string text);
+    private static safe partial void RequestNative(int requestId, int op, string text);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_clipboard_register_result")]
-    private static partial void RegisterResultNative(IntPtr callback);
+    private static safe partial void RegisterResultNative(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_clipboard_register_changed")]
-    private static partial void RegisterChangedNative(IntPtr callback);
+    private static safe partial void RegisterChangedNative(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ClipboardResultCallback(int requestId, int rc, IntPtr textUtf8);
@@ -181,8 +181,8 @@ internal static partial class OpenHarmonyClipboardBridge
 
     private static readonly object s_sync = new();
     private static readonly Dictionary<int, TaskCompletionSource<(int Rc, string Text)>> s_pending = new();
-    private static unsafe IntPtr s_resultCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnNativeClipboardResult;
-    private static unsafe IntPtr s_changedCallback = (IntPtr)(delegate* unmanaged[Cdecl]<void>)&OnNativeClipboardChanged;
+    private static IntPtr s_resultCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnNativeClipboardResult;
+    private static IntPtr s_changedCallback = (IntPtr)(delegate* unmanaged[Cdecl]<void>)&OnNativeClipboardChanged;
     private static bool s_registered;
     private static bool s_unavailable;
     private static int s_nextRequestId;
@@ -277,7 +277,7 @@ internal static partial class OpenHarmonyClipboardBridge
         }
         string text = textUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(textUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(textUtf8) ?? string.Empty;
         completion?.TrySetResult((rc, text));
     }
 
@@ -309,15 +309,15 @@ internal static partial class OpenHarmonyConnectivityBridge
     internal const int Unavailable = -1;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_network_access")]
-    private static partial int NetworkAccessNative();
+    private static safe partial int NetworkAccessNative();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_network_access_register")]
-    private static partial void NetworkAccessRegisterNative(IntPtr callback);
+    private static safe partial void NetworkAccessRegisterNative(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void NetworkAccessCallback(int level);
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnNativeNetworkAccess;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, void>)&OnNativeNetworkAccess;
     private static bool s_registered;
     private static bool s_unavailable;
 

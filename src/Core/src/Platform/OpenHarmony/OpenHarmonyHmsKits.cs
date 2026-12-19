@@ -45,7 +45,7 @@ internal static partial class OpenHarmonyShareKitBridge
     private const string HostLibrary = "libopenharmonyhost.so";
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_share_kit_share", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ShareKitShare(string uris, string title);
+    private static safe partial int ShareKitShare(string uris, string title);
 
     private static bool s_unavailable;
 
@@ -93,19 +93,19 @@ internal partial class OpenHarmonyScan
     private static readonly TimeSpan s_timeout = TimeSpan.FromMinutes(2);
 
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Value)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_scan_available", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ScanAvailable();
+    private static safe partial int ScanAvailable();
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_scan_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ScanRequest(int requestId);
+    private static safe partial int ScanRequest(int requestId);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_scan_register_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void ScanRegisterResult(IntPtr callback);
+    private static safe partial void ScanRegisterResult(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ScanResultCallback(int requestId, int code, IntPtr valueUtf8);
@@ -225,7 +225,7 @@ internal partial class OpenHarmonyScan
             return;
         }
         string value = valueUtf8 != IntPtr.Zero
-            ? Marshal.PtrToStringAnsi(valueUtf8) ?? string.Empty
+            ? OpenHarmonyInterop.PtrToStringAnsi(valueUtf8) ?? string.Empty
             : string.Empty;
         source.TrySetResult((code, value));
     }

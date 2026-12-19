@@ -84,10 +84,10 @@ internal static partial class OpenHarmonyAbilityBridge
     private const int FlagReadUriPermission = 0x1;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_ability_start", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AbilityStart(int kind, string uri, string text);
+    private static safe partial int AbilityStart(int kind, string uri, string text);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_ability_start_ex", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int AbilityStartEx(int kind, string uri, string text, string title, int flags);
+    private static safe partial int AbilityStartEx(int kind, string uri, string text, string title, int flags);
 
     private static bool s_available = true;
     private static bool s_exAvailable = true;

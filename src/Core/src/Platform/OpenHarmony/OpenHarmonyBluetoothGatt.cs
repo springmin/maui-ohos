@@ -235,8 +235,8 @@ internal partial class OpenHarmonyBluetoothGatt
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
     private static readonly char[] s_fieldSeparators = { '\t', '\n', '\r' };
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
-    private static unsafe IntPtr s_eventCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnEventNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_eventCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnEventNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_eventRegistered;
@@ -244,13 +244,13 @@ internal partial class OpenHarmonyBluetoothGatt
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_bluetooth_gatt_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int BluetoothGattRequest(int requestId, int op, string payload);
+    private static safe partial int BluetoothGattRequest(int requestId, int op, string payload);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_bluetooth_gatt_register_result")]
-    private static partial void BluetoothGattRegisterResult(IntPtr callback);
+    private static safe partial void BluetoothGattRegisterResult(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_bluetooth_gatt_register_event")]
-    private static partial void BluetoothGattRegisterEvent(IntPtr callback);
+    private static safe partial void BluetoothGattRegisterEvent(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void GattResultCallback(int requestId, int code, IntPtr payloadUtf8);
@@ -789,7 +789,7 @@ internal partial class OpenHarmonyBluetoothGatt
     {
         string payload = payloadUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
         if (s_pending.TryRemove(requestId, out TaskCompletionSource<(int Code, string Payload)>? source))
         {
             source.TrySetResult((code, payload));
@@ -806,7 +806,7 @@ internal partial class OpenHarmonyBluetoothGatt
         {
             string payload = payloadUtf8 == IntPtr.Zero
                 ? string.Empty
-                : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+                : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
             OnEventPayload(payload);
         }
         catch (Exception ex)

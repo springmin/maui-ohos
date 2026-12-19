@@ -60,16 +60,16 @@ internal partial class OpenHarmonyContacts
 
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(15);
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_contacts_query", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ContactsQuery(int requestId, string namePrefix, int limit);
+    private static safe partial int ContactsQuery(int requestId, string namePrefix, int limit);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_contacts_register_result")]
-    private static partial void ContactsRegisterResult(IntPtr callback);
+    private static safe partial void ContactsRegisterResult(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ContactsResultCallback(int requestId, int code, IntPtr payloadUtf8);
@@ -197,7 +197,7 @@ internal partial class OpenHarmonyContacts
     {
         string payload = payloadUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
         if (s_pending.TryRemove(requestId, out TaskCompletionSource<(int Code, string Payload)>? source))
         {
             source.TrySetResult((code, payload));
@@ -212,19 +212,19 @@ internal partial class OpenHarmonyCalendar
 
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(15);
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_calendar_list", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int CalendarList(int requestId, int days);
+    private static safe partial int CalendarList(int requestId, int days);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_calendar_add", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int CalendarAdd(int requestId, string title, string startIso, string endIso);
+    private static safe partial int CalendarAdd(int requestId, string title, string startIso, string endIso);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_calendar_register_result")]
-    private static partial void CalendarRegisterResult(IntPtr callback);
+    private static safe partial void CalendarRegisterResult(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void CalendarResultCallback(int requestId, int code, IntPtr payloadUtf8);
@@ -386,7 +386,7 @@ internal partial class OpenHarmonyCalendar
     {
         string payload = payloadUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
         if (s_pending.TryRemove(requestId, out TaskCompletionSource<(int Code, string Payload)>? source))
         {
             source.TrySetResult((code, payload));

@@ -31,7 +31,7 @@ internal static partial class OpenHarmonyHaptics
 
     /// <summary>Direct NDK call: OH_Vibrator_PlayVibration(durationMs, default attribute).</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_vibrate")]
-    private static partial int VibrateNative(int durationMs);
+    private static safe partial int VibrateNative(int durationMs);
 
     private static bool s_available = true;
 

@@ -83,15 +83,15 @@ public partial class OpenHarmonyTextToSpeech : ITextToSpeech
 
     /// <summary>Forwards one operation to the ArkTS sink; returns 0 when it was queued.</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_tts_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int TtsRequest(int requestId, int op, string args);
+    private static safe partial int TtsRequest(int requestId, int op, string args);
 
     /// <summary>1 when the shell registered the CoreSpeechKit sink (never creates an engine).</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_tts_available", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int TtsAvailable();
+    private static safe partial int TtsAvailable();
 
     /// <summary>Registers the callback the host uses to complete a pending request.</summary>
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_tts_register_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial void TtsRegisterResult(IntPtr callback);
+    private static safe partial void TtsRegisterResult(IntPtr callback);
 
     // Informative declaration of the native callback shape; the pointer is taken from
     // OnResultNative below (the delegate is never instantiated).
@@ -99,7 +99,7 @@ public partial class OpenHarmonyTextToSpeech : ITextToSpeech
     private delegate void TtsResultCallback(int requestId, int op, int code, IntPtr payloadUtf8);
 
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, int, IntPtr, void>)&OnResultNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_unavailable;
@@ -145,7 +145,7 @@ public partial class OpenHarmonyTextToSpeech : ITextToSpeech
             return;
         }
         string payload = payloadUtf8 != IntPtr.Zero
-            ? Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty
+            ? OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty
             : string.Empty;
         source.TrySetResult((code, payload));
     }

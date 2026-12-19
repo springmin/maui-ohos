@@ -223,16 +223,16 @@ public sealed partial class OpenHarmonyHybridWebViewHandler : OpenHarmonyViewHan
     // The shell forwards __hwvInvokeDotNet invocations to ohos_host_hwv_register_invoke's
     // callback; the handler that last registered its assets with the shell is the page a
     // request belongs to (the shell serves one hybrid origin at a time).
-    private static unsafe IntPtr s_hybridInvokeCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, IntPtr, void>)&OnHybridInvokeNative;
+    private static IntPtr s_hybridInvokeCallback = (IntPtr)(delegate* unmanaged[Cdecl]<int, IntPtr, IntPtr, void>)&OnHybridInvokeNative;
     private static bool s_invokeRegistered;
     private static bool s_invokeUnavailable;
     private static OpenHarmonyHybridWebViewHandler? s_activeInvokeHandler;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_hwv_register_invoke")]
-    private static partial void RegisterInvokeNative(IntPtr callback);
+    private static safe partial void RegisterInvokeNative(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_hwv_invoke_result", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int InvokeResultNative(int requestId, string payloadJson);
+    private static safe partial int InvokeResultNative(int requestId, string payloadJson);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void HybridInvokeCallback(int requestId, IntPtr methodUtf8, IntPtr argsUtf8);
@@ -719,8 +719,8 @@ public sealed partial class OpenHarmonyHybridWebViewHandler : OpenHarmonyViewHan
     {
         try
         {
-            string method = methodUtf8 == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(methodUtf8) ?? string.Empty;
-            string args = argsUtf8 == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(argsUtf8) ?? string.Empty;
+            string method = methodUtf8 == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(methodUtf8) ?? string.Empty;
+            string args = argsUtf8 == IntPtr.Zero ? string.Empty : OpenHarmonyInterop.PtrToStringUtf8(argsUtf8) ?? string.Empty;
             _ = CompleteHybridInvokeAsync(requestId, method, args);
         }
         catch (Exception ex)

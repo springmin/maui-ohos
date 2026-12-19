@@ -262,8 +262,8 @@ internal partial class OpenHarmonyMediaPlayer
     private static readonly ConcurrentDictionary<int, TaskCompletionSource<(int Code, string Payload)>> s_pending = new();
     private static readonly char[] s_fieldSeparators = { '\t', '\n', '\r' };
 
-    private static unsafe IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
-    private static unsafe IntPtr s_eventCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnEventNative;
+    private static IntPtr s_callback = (IntPtr)(delegate* unmanaged[Cdecl]<int, int, IntPtr, void>)&OnResultNative;
+    private static IntPtr s_eventCallback = (IntPtr)(delegate* unmanaged[Cdecl]<IntPtr, void>)&OnEventNative;
     private static int s_nextId;
     private static bool s_registered;
     private static bool s_eventRegistered;
@@ -274,13 +274,13 @@ internal partial class OpenHarmonyMediaPlayer
     private static int s_state;
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_media_request", StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int MediaRequest(int requestId, int op, string payload);
+    private static safe partial int MediaRequest(int requestId, int op, string payload);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_media_register_result")]
-    private static partial void MediaRegisterResult(IntPtr callback);
+    private static safe partial void MediaRegisterResult(IntPtr callback);
 
     [LibraryImport(HostLibrary, EntryPoint = "ohos_host_media_register_event")]
-    private static partial void MediaRegisterEvent(IntPtr callback);
+    private static safe partial void MediaRegisterEvent(IntPtr callback);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void MediaResultCallback(int requestId, int code, IntPtr payloadUtf8);
@@ -641,7 +641,7 @@ internal partial class OpenHarmonyMediaPlayer
     {
         string payload = payloadUtf8 == IntPtr.Zero
             ? string.Empty
-            : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+            : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
         if (s_pending.TryRemove(requestId, out TaskCompletionSource<(int Code, string Payload)>? source))
         {
             source.TrySetResult((code, payload));
@@ -658,7 +658,7 @@ internal partial class OpenHarmonyMediaPlayer
         {
             string payload = payloadUtf8 == IntPtr.Zero
                 ? string.Empty
-                : Marshal.PtrToStringUTF8(payloadUtf8) ?? string.Empty;
+                : OpenHarmonyInterop.PtrToStringUtf8(payloadUtf8) ?? string.Empty;
             OnEventPayload(payload);
         }
         catch (Exception ex)

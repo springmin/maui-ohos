@@ -59,10 +59,10 @@ public sealed partial class OpenHarmonyWindowHandler : ElementHandler<IWindow, O
     public OpenHarmonyWindowHandler() : base(Mapper, CommandMapper) { }
 
     [LibraryImport(HostLibrary, EntryPoint = TitleEntryPoint, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int SetWindowTitleNative([MarshalAs(UnmanagedType.LPUTF8Str)] string title);
+    private static safe partial int SetWindowTitleNative([MarshalAs(UnmanagedType.LPUTF8Str)] string title);
 
     [LibraryImport(HostLibrary, EntryPoint = RectEntryPoint)]
-    private static partial int SetWindowRectNative(int x, int y, int w, int h);
+    private static safe partial int SetWindowRectNative(int x, int y, int w, int h);
 
     // 0 unknown, 1 the export answered a call, -1 missing (cached from the direct call; see the
     // header).

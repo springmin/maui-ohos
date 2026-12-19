@@ -59,10 +59,10 @@ internal static partial class OpenHarmonyScreenshotBridge
     internal const int FormatJpeg = 1;
 
     [LibraryImport(HostLibrary, EntryPoint = EntryPoint, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ScreenshotNative(string outPath);
+    private static safe partial int ScreenshotNative(string outPath);
 
     [LibraryImport(HostLibrary, EntryPoint = FormatEntryPoint, StringMarshalling = StringMarshalling.Utf8)]
-    private static partial int ScreenshotFormatNative(string outPath, int format, int quality);
+    private static safe partial int ScreenshotFormatNative(string outPath, int format, int quality);
 
     private static int s_available;   // 0 unknown, 1 exported, -1 missing (cached from the direct call)
 

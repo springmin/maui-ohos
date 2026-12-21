@@ -12,6 +12,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);RS0026;RS0027;RS0041</NoWarn>
     <WarningsAsErrors>CS1591</WarningsAsErrors>
+    <AllowUnsafeBlocks Condition="$(TargetFramework.Contains('-openharmony'))">true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <PropertyGroup>

@@ -294,6 +294,7 @@ Microsoft.Maui.Graphics.ShapeDrawable.UpdateRenderTransform(System.Numerics.Matr
 Microsoft.Maui.Graphics.ShapeDrawable.UpdateShapeView(Microsoft.Maui.IShapeView? shape) -> void
 Microsoft.Maui.Graphics.ShapeDrawable.UpdateWindingMode(Microsoft.Maui.Graphics.WindingMode windingMode) -> void
 Microsoft.Maui.GridLength
+Microsoft.Maui.GridLength.Equals(Microsoft.Maui.GridLength other) -> bool
 Microsoft.Maui.GridLength.GridLength() -> void
 Microsoft.Maui.GridLength.GridLength(double value) -> void
 Microsoft.Maui.GridLength.GridLength(double value, Microsoft.Maui.GridUnitType type) -> void
@@ -329,6 +330,10 @@ Microsoft.Maui.Handlers.CheckBoxHandler
 Microsoft.Maui.Handlers.CheckBoxHandler.CheckBoxHandler() -> void
 Microsoft.Maui.Handlers.CheckBoxHandler.CheckBoxHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
 Microsoft.Maui.Handlers.CheckBoxHandler.CheckBoxHandler(Microsoft.Maui.IPropertyMapper? mapper, Microsoft.Maui.CommandMapper? commandMapper) -> void
+Microsoft.Maui.Handlers.ContentButtonHandler
+Microsoft.Maui.Handlers.ContentButtonHandler.ContentButtonHandler() -> void
+Microsoft.Maui.Handlers.ContentButtonHandler.ContentButtonHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
+Microsoft.Maui.Handlers.ContentButtonHandler.ContentButtonHandler(Microsoft.Maui.IPropertyMapper? mapper, Microsoft.Maui.CommandMapper? commandMapper) -> void
 Microsoft.Maui.Handlers.ContentViewHandler
 Microsoft.Maui.Handlers.ContentViewHandler.ContentViewHandler() -> void
 Microsoft.Maui.Handlers.ContentViewHandler.ContentViewHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
@@ -390,6 +395,9 @@ Microsoft.Maui.Handlers.IButtonHandler.VirtualView.get -> Microsoft.Maui.IButton
 Microsoft.Maui.Handlers.ICheckBoxHandler
 Microsoft.Maui.Handlers.ICheckBoxHandler.PlatformView.get -> object!
 Microsoft.Maui.Handlers.ICheckBoxHandler.VirtualView.get -> Microsoft.Maui.ICheckBox!
+Microsoft.Maui.Handlers.IContentButtonHandler
+Microsoft.Maui.Handlers.IContentButtonHandler.PlatformView.get -> object!
+Microsoft.Maui.Handlers.IContentButtonHandler.VirtualView.get -> Microsoft.Maui.IContentButton!
 Microsoft.Maui.Handlers.IContentViewHandler
 Microsoft.Maui.Handlers.IContentViewHandler.PlatformView.get -> object!
 Microsoft.Maui.Handlers.IContentViewHandler.VirtualView.get -> Microsoft.Maui.IContentView!
@@ -513,6 +521,9 @@ Microsoft.Maui.Handlers.ITimePickerHandler.VirtualView.get -> Microsoft.Maui.ITi
 Microsoft.Maui.Handlers.IToolbarHandler
 Microsoft.Maui.Handlers.IToolbarHandler.PlatformView.get -> object!
 Microsoft.Maui.Handlers.IToolbarHandler.VirtualView.get -> Microsoft.Maui.IToolbar!
+Microsoft.Maui.Handlers.ITriStateCheckboxHandler
+Microsoft.Maui.Handlers.ITriStateCheckboxHandler.PlatformView.get -> object!
+Microsoft.Maui.Handlers.ITriStateCheckboxHandler.VirtualView.get -> Microsoft.Maui.ITriStateCheckbox!
 Microsoft.Maui.Handlers.IWebViewHandler
 Microsoft.Maui.Handlers.IWebViewHandler.PlatformView.get -> object!
 Microsoft.Maui.Handlers.IWebViewHandler.VirtualView.get -> Microsoft.Maui.IWebView!
@@ -688,6 +699,10 @@ Microsoft.Maui.Handlers.ToolbarHandler
 Microsoft.Maui.Handlers.ToolbarHandler.ToolbarHandler() -> void
 Microsoft.Maui.Handlers.ToolbarHandler.ToolbarHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
 Microsoft.Maui.Handlers.ToolbarHandler.ToolbarHandler(Microsoft.Maui.IPropertyMapper? mapper, Microsoft.Maui.CommandMapper? commandMapper) -> void
+Microsoft.Maui.Handlers.TriStateCheckboxHandler
+Microsoft.Maui.Handlers.TriStateCheckboxHandler.TriStateCheckboxHandler() -> void
+Microsoft.Maui.Handlers.TriStateCheckboxHandler.TriStateCheckboxHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
+Microsoft.Maui.Handlers.TriStateCheckboxHandler.TriStateCheckboxHandler(Microsoft.Maui.IPropertyMapper? mapper, Microsoft.Maui.CommandMapper? commandMapper) -> void
 Microsoft.Maui.Handlers.ViewHandler
 Microsoft.Maui.Handlers.ViewHandler.ContainerView.get -> object?
 Microsoft.Maui.Handlers.ViewHandler.HasContainer.get -> bool
@@ -808,6 +823,7 @@ Microsoft.Maui.IBorderStroke.Shape.get -> Microsoft.Maui.Graphics.IShape?
 Microsoft.Maui.IBorderView
 Microsoft.Maui.IButton
 Microsoft.Maui.IButton.Clicked() -> void
+Microsoft.Maui.IButton.Menu.get -> Microsoft.Maui.IMenuFlyout?
 Microsoft.Maui.IButton.Pressed() -> void
 Microsoft.Maui.IButton.Released() -> void
 Microsoft.Maui.IButtonStroke
@@ -825,6 +841,7 @@ Microsoft.Maui.ICommandMapper<TVirtualView, TViewHandler>
 Microsoft.Maui.ICommandMapper<TVirtualView, TViewHandler>.Add(string! key, System.Action<TViewHandler, TVirtualView, object?>! action) -> void
 Microsoft.Maui.ICommandMapper<TVirtualView, TViewHandler>.Add(string! key, System.Action<TViewHandler, TVirtualView>! action) -> void
 Microsoft.Maui.IContainer
+Microsoft.Maui.IContentButton
 Microsoft.Maui.IContentView
 Microsoft.Maui.IContentView.Content.get -> object?
 Microsoft.Maui.IContentView.CrossPlatformArrange(Microsoft.Maui.Graphics.Rect bounds) -> Microsoft.Maui.Graphics.Size
@@ -949,6 +966,9 @@ Microsoft.Maui.IImage
 Microsoft.Maui.IImage.Aspect.get -> Microsoft.Maui.Aspect
 Microsoft.Maui.IImage.IsOpaque.get -> bool
 Microsoft.Maui.IImageButton
+Microsoft.Maui.IImageCache
+Microsoft.Maui.IImageCache.ClearAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Microsoft.Maui.IImageCache.RemoveAsync(System.Uri! uri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Microsoft.Maui.IImageSource
 Microsoft.Maui.IImageSource.IsEmpty.get -> bool
 Microsoft.Maui.IImageSourcePaint
@@ -961,6 +981,10 @@ Microsoft.Maui.IImageSourcePartEvents
 Microsoft.Maui.IImageSourcePartEvents.LoadingCompleted(bool successful) -> void
 Microsoft.Maui.IImageSourcePartEvents.LoadingFailed(System.Exception! exception) -> void
 Microsoft.Maui.IImageSourcePartEvents.LoadingStarted() -> void
+Microsoft.Maui.IImageSourcePartFallbacks
+Microsoft.Maui.IImageSourcePartFallbacks.ErrorSource.get -> Microsoft.Maui.IImageSource?
+Microsoft.Maui.IImageSourcePartFallbacks.KeepPreviousImageWhileLoading.get -> bool
+Microsoft.Maui.IImageSourcePartFallbacks.PlaceholderSource.get -> Microsoft.Maui.IImageSource?
 Microsoft.Maui.IImageSourceService
 Microsoft.Maui.IImageSourceService<T>
 Microsoft.Maui.IImageSourceServiceProvider
@@ -993,6 +1017,7 @@ Microsoft.Maui.IKeyboardAccelerator
 Microsoft.Maui.IKeyboardAccelerator.Key.get -> string?
 Microsoft.Maui.IKeyboardAccelerator.Modifiers.get -> Microsoft.Maui.KeyboardAcceleratorModifiers
 Microsoft.Maui.ILabel
+Microsoft.Maui.ILabel.IsTextSelectable.get -> bool
 Microsoft.Maui.ILabel.LineHeight.get -> double
 Microsoft.Maui.ILabel.TextDecorations.get -> Microsoft.Maui.TextDecorations
 Microsoft.Maui.ILayout
@@ -1046,10 +1071,13 @@ Microsoft.Maui.IPicker
 Microsoft.Maui.IPicker.IsOpen.get -> bool
 Microsoft.Maui.IPicker.IsOpen.set -> void
 Microsoft.Maui.IPicker.Items.get -> System.Collections.Generic.IList<string!>!
+Microsoft.Maui.IPicker.PresentationMode.get -> Microsoft.Maui.PickerPresentationMode
 Microsoft.Maui.IPicker.SelectedIndex.get -> int
 Microsoft.Maui.IPicker.SelectedIndex.set -> void
 Microsoft.Maui.IPicker.Title.get -> string!
 Microsoft.Maui.IPicker.TitleColor.get -> Microsoft.Maui.Graphics.Color!
+Microsoft.Maui.IPickerClearButton
+Microsoft.Maui.IPickerClearButton.IsClearButtonVisible.get -> bool
 Microsoft.Maui.IPickerExtension
 Microsoft.Maui.IPlaceholder
 Microsoft.Maui.IPlaceholder.Placeholder.get -> string!
@@ -1239,6 +1267,13 @@ Microsoft.Maui.ITransform.ScaleX.get -> double
 Microsoft.Maui.ITransform.ScaleY.get -> double
 Microsoft.Maui.ITransform.TranslationX.get -> double
 Microsoft.Maui.ITransform.TranslationY.get -> double
+Microsoft.Maui.ITriStateCheckbox
+Microsoft.Maui.ITriStateCheckbox.Foreground.get -> Microsoft.Maui.Graphics.Paint?
+Microsoft.Maui.ITriStateCheckbox.IsChecked.get -> bool?
+Microsoft.Maui.ITriStateCheckbox.IsChecked.set -> void
+Microsoft.Maui.ITriStateCheckbox.Toggle() -> void
+Microsoft.Maui.ITriStateCheckbox.TriState.get -> bool
+Microsoft.Maui.ITriStateCheckbox.TriState.set -> void
 Microsoft.Maui.IUriImageSource
 Microsoft.Maui.IUriImageSource.CacheValidity.get -> System.TimeSpan
 Microsoft.Maui.IUriImageSource.CachingEnabled.get -> bool
@@ -1377,6 +1412,28 @@ Microsoft.Maui.IWindowOverlay.Window.get -> Microsoft.Maui.IWindow!
 Microsoft.Maui.IWindowOverlay.WindowElements.get -> System.Collections.Generic.IReadOnlyCollection<Microsoft.Maui.IWindowOverlayElement!>!
 Microsoft.Maui.IWindowOverlayElement
 Microsoft.Maui.IWindowOverlayElement.Contains(Microsoft.Maui.Graphics.Point point) -> bool
+Microsoft.Maui.ImageLoadingOptions
+Microsoft.Maui.ImageLoadingOptions.CacheDirectory.get -> string?
+Microsoft.Maui.ImageLoadingOptions.CacheDirectory.set -> void
+Microsoft.Maui.ImageLoadingOptions.ConfigureHttpClient.get -> System.Action<System.Net.Http.HttpClient!>?
+Microsoft.Maui.ImageLoadingOptions.ConfigureHttpClient.set -> void
+Microsoft.Maui.ImageLoadingOptions.DiskCacheSizeLimit.get -> long
+Microsoft.Maui.ImageLoadingOptions.DiskCacheSizeLimit.set -> void
+Microsoft.Maui.ImageLoadingOptions.HttpMessageHandlerFactory.get -> System.Func<System.Net.Http.HttpMessageHandler!>?
+Microsoft.Maui.ImageLoadingOptions.HttpMessageHandlerFactory.set -> void
+Microsoft.Maui.ImageLoadingOptions.ImageLoadingOptions() -> void
+Microsoft.Maui.ImageLoadingOptions.MaxConcurrentDownloads.get -> int
+Microsoft.Maui.ImageLoadingOptions.MaxConcurrentDownloads.set -> void
+Microsoft.Maui.ImageLoadingOptions.MaxDownloadSize.get -> long?
+Microsoft.Maui.ImageLoadingOptions.MaxDownloadSize.set -> void
+Microsoft.Maui.ImageLoadingOptions.MaxRetryCount.get -> int
+Microsoft.Maui.ImageLoadingOptions.MaxRetryCount.set -> void
+Microsoft.Maui.ImageLoadingOptions.MemoryCacheSizeLimit.get -> long
+Microsoft.Maui.ImageLoadingOptions.MemoryCacheSizeLimit.set -> void
+Microsoft.Maui.ImageLoadingOptions.RequestTimeout.get -> System.TimeSpan
+Microsoft.Maui.ImageLoadingOptions.RequestTimeout.set -> void
+Microsoft.Maui.ImageLoadingOptions.RetryDelay.get -> System.TimeSpan
+Microsoft.Maui.ImageLoadingOptions.RetryDelay.set -> void
 Microsoft.Maui.ImageSourceExtensions
 Microsoft.Maui.ImageSourceService
 Microsoft.Maui.ImageSourceService.ImageSourceService(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
@@ -1566,6 +1623,9 @@ Microsoft.Maui.PathAspect.None = 0 -> Microsoft.Maui.PathAspect
 Microsoft.Maui.PathAspect.Stretch = 2 -> Microsoft.Maui.PathAspect
 Microsoft.Maui.PersistedState
 Microsoft.Maui.PersistedState.PersistedState() -> void
+Microsoft.Maui.PickerPresentationMode
+Microsoft.Maui.PickerPresentationMode.Default = 0 -> Microsoft.Maui.PickerPresentationMode
+Microsoft.Maui.PickerPresentationMode.Menu = 1 -> Microsoft.Maui.PickerPresentationMode
 Microsoft.Maui.Platform.ElementExtensions
 Microsoft.Maui.Platform.IImageSourcePartSetter
 Microsoft.Maui.Platform.IImageSourcePartSetter.Handler.get -> Microsoft.Maui.IElementHandler?
@@ -2380,6 +2440,7 @@ Microsoft.Maui.Thickness
 Microsoft.Maui.Thickness.Bottom.get -> double
 Microsoft.Maui.Thickness.Bottom.set -> void
 Microsoft.Maui.Thickness.Deconstruct(out double left, out double top, out double right, out double bottom) -> void
+Microsoft.Maui.Thickness.Equals(Microsoft.Maui.Thickness other) -> bool
 Microsoft.Maui.Thickness.HorizontalThickness.get -> double
 Microsoft.Maui.Thickness.IsEmpty.get -> bool
 Microsoft.Maui.Thickness.IsNaN.get -> bool
@@ -2579,6 +2640,7 @@ override Microsoft.Maui.Handlers.BorderHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.BorderHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
 override Microsoft.Maui.Handlers.ButtonHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.CheckBoxHandler.CreatePlatformView() -> object!
+override Microsoft.Maui.Handlers.ContentButtonHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.ContentViewHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.ContextFlyoutItemHandlerUpdate.Equals(object? obj) -> bool
 override Microsoft.Maui.Handlers.ContextFlyoutItemHandlerUpdate.GetHashCode() -> int
@@ -2634,6 +2696,7 @@ override Microsoft.Maui.Handlers.SwitchHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.TabbedViewHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.TimePickerHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.ToolbarHandler.CreatePlatformElement() -> object!
+override Microsoft.Maui.Handlers.TriStateCheckboxHandler.CreatePlatformView() -> object!
 override Microsoft.Maui.Handlers.ViewHandler<TVirtualView, TPlatformView>.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Handlers.ViewHandler<TVirtualView, TPlatformView>.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
 override Microsoft.Maui.Handlers.ViewHandler<TVirtualView, TPlatformView>.RemoveContainer() -> void
@@ -2650,7 +2713,9 @@ override Microsoft.Maui.Layouts.HorizontalStackLayoutManager.ArrangeChildren(Mic
 override Microsoft.Maui.Layouts.HorizontalStackLayoutManager.Measure(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Layouts.VerticalStackLayoutManager.ArrangeChildren(Microsoft.Maui.Graphics.Rect bounds) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Layouts.VerticalStackLayoutManager.Measure(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+~override Microsoft.Maui.Platform.OpenHarmonyAccountResult.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyAccountResult.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyAccountResult.ToString() -> string
 override Microsoft.Maui.Platform.OpenHarmonyActivityIndicatorHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Platform.OpenHarmonyBorderHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Platform.OpenHarmonyBorderHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect frame) -> void
@@ -2658,17 +2723,29 @@ override Microsoft.Maui.Platform.OpenHarmonyCheckBoxHandler.GetDesiredSize(doubl
 override Microsoft.Maui.Platform.OpenHarmonyDatePickerHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Platform.OpenHarmonyGraphicsViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Platform.OpenHarmonyIndicatorViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+~override Microsoft.Maui.Platform.OpenHarmonyLiveViewUpdate.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyLiveViewUpdate.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyLiveViewUpdate.ToString() -> string
 override Microsoft.Maui.Platform.OpenHarmonyMapMarker.Equals(object? obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyMapMarker.GetHashCode() -> int
 override Microsoft.Maui.Platform.OpenHarmonyMapMarker.ToString() -> string!
+~override Microsoft.Maui.Platform.OpenHarmonyMapRegion.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyMapRegion.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyMapRegion.ToString() -> string
+~override Microsoft.Maui.Platform.OpenHarmonyMediaResult.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyMediaResult.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyMediaResult.ToString() -> string
+~override Microsoft.Maui.Platform.OpenHarmonyMediaSource.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyMediaSource.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyMediaSource.ToString() -> string
+~override Microsoft.Maui.Platform.OpenHarmonyMediaStatusResult.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyMediaStatusResult.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyMediaStatusResult.ToString() -> string
 override Microsoft.Maui.Platform.OpenHarmonyPickerHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Platform.OpenHarmonyProgressBarHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+~override Microsoft.Maui.Platform.OpenHarmonyPushToken.Equals(object obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyPushToken.GetHashCode() -> int
+~override Microsoft.Maui.Platform.OpenHarmonyPushToken.ToString() -> string
 override Microsoft.Maui.Platform.OpenHarmonyScrollViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Platform.OpenHarmonyScrollViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect frame) -> void
 override Microsoft.Maui.Platform.OpenHarmonyShapeHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
@@ -2751,7 +2828,10 @@ static Microsoft.Maui.Dispatching.DispatcherExtensions.GetSynchronizationContext
 static Microsoft.Maui.Dispatching.DispatcherExtensions.StartTimer(this Microsoft.Maui.Dispatching.IDispatcher! dispatcher, System.TimeSpan interval, System.Func<bool>! callback) -> void
 static Microsoft.Maui.Dispatching.DispatcherProvider.Current.get -> Microsoft.Maui.Dispatching.IDispatcherProvider!
 static Microsoft.Maui.Dispatching.DispatcherProvider.SetCurrent(Microsoft.Maui.Dispatching.IDispatcherProvider? provider) -> bool
+static Microsoft.Maui.Easing.CubicBezier(double x1, double y1, double x2, double y2) -> Microsoft.Maui.Easing!
 static Microsoft.Maui.Easing.Default.get -> Microsoft.Maui.Easing!
+static Microsoft.Maui.Easing.Spring(double bounce = 0.2) -> Microsoft.Maui.Easing!
+static Microsoft.Maui.Easing.Steps(int count, bool jumpAtStart = false) -> Microsoft.Maui.Easing!
 static Microsoft.Maui.Easing.implicit operator Microsoft.Maui.Easing!(System.Func<double, double>! func) -> Microsoft.Maui.Easing!
 static Microsoft.Maui.ElementHandlerExtensions.GetRequiredService<T>(this Microsoft.Maui.IElementHandler! handler) -> T
 static Microsoft.Maui.ElementHandlerExtensions.GetRequiredService<T>(this Microsoft.Maui.IElementHandler! handler, System.Type! type) -> T
@@ -2800,6 +2880,7 @@ static Microsoft.Maui.Handlers.ButtonHandler.MapCharacterSpacing(Microsoft.Maui.
 static Microsoft.Maui.Handlers.ButtonHandler.MapCornerRadius(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IButtonStroke! buttonStroke) -> void
 static Microsoft.Maui.Handlers.ButtonHandler.MapFont(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.ITextStyle! button) -> void
 static Microsoft.Maui.Handlers.ButtonHandler.MapImageSource(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IImage! image) -> void
+static Microsoft.Maui.Handlers.ButtonHandler.MapMenu(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
 static Microsoft.Maui.Handlers.ButtonHandler.MapPadding(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
 static Microsoft.Maui.Handlers.ButtonHandler.MapStrokeColor(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IButtonStroke! buttonStroke) -> void
 static Microsoft.Maui.Handlers.ButtonHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IButtonHandler! handler, Microsoft.Maui.IButtonStroke! buttonStroke) -> void
@@ -2811,6 +2892,15 @@ static Microsoft.Maui.Handlers.CheckBoxHandler.CommandMapper -> Microsoft.Maui.C
 static Microsoft.Maui.Handlers.CheckBoxHandler.MapForeground(Microsoft.Maui.Handlers.ICheckBoxHandler! handler, Microsoft.Maui.ICheckBox! check) -> void
 static Microsoft.Maui.Handlers.CheckBoxHandler.MapIsChecked(Microsoft.Maui.Handlers.ICheckBoxHandler! handler, Microsoft.Maui.ICheckBox! check) -> void
 static Microsoft.Maui.Handlers.CheckBoxHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ICheckBox!, Microsoft.Maui.Handlers.ICheckBoxHandler!>!
+static Microsoft.Maui.Handlers.ContentButtonHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IContentButton!, Microsoft.Maui.Handlers.IContentButtonHandler!>!
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapBackground(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapContent(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapCornerRadius(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapIsEnabled(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapPadding(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapStrokeColor(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IContentButtonHandler! handler, Microsoft.Maui.IContentButton! button) -> void
+static Microsoft.Maui.Handlers.ContentButtonHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IContentButton!, Microsoft.Maui.Handlers.IContentButtonHandler!>!
 static Microsoft.Maui.Handlers.ContentViewHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IContentView!, Microsoft.Maui.Handlers.IContentViewHandler!>!
 static Microsoft.Maui.Handlers.ContentViewHandler.MapContent(Microsoft.Maui.Handlers.IContentViewHandler! handler, Microsoft.Maui.IContentView! page) -> void
 static Microsoft.Maui.Handlers.ContentViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IContentView!, Microsoft.Maui.Handlers.IContentViewHandler!>!
@@ -2886,6 +2976,7 @@ static Microsoft.Maui.Handlers.HybridWebViewHandler.Mapper -> Microsoft.Maui.IPr
 static Microsoft.Maui.Handlers.ImageButtonHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IImageButton!, Microsoft.Maui.Handlers.IImageButtonHandler!>!
 static Microsoft.Maui.Handlers.ImageButtonHandler.ImageMapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IImage!, Microsoft.Maui.Handlers.IImageHandler!>!
 static Microsoft.Maui.Handlers.ImageButtonHandler.MapCornerRadius(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IButtonStroke! buttonStroke) -> void
+static Microsoft.Maui.Handlers.ImageButtonHandler.MapMenu(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IImageButton! button) -> void
 static Microsoft.Maui.Handlers.ImageButtonHandler.MapPadding(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
 static Microsoft.Maui.Handlers.ImageButtonHandler.MapStrokeColor(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IButtonStroke! buttonStroke) -> void
 static Microsoft.Maui.Handlers.ImageButtonHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IImageButtonHandler! handler, Microsoft.Maui.IButtonStroke! buttonStroke) -> void
@@ -2893,6 +2984,7 @@ static Microsoft.Maui.Handlers.ImageButtonHandler.Mapper -> Microsoft.Maui.IProp
 static Microsoft.Maui.Handlers.ImageHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IImage!, Microsoft.Maui.Handlers.IImageHandler!>!
 static Microsoft.Maui.Handlers.ImageHandler.MapAspect(Microsoft.Maui.Handlers.IImageHandler! handler, Microsoft.Maui.IImage! image) -> void
 static Microsoft.Maui.Handlers.ImageHandler.MapIsAnimationPlaying(Microsoft.Maui.Handlers.IImageHandler! handler, Microsoft.Maui.IImage! image) -> void
+static Microsoft.Maui.Handlers.ImageHandler.MapReload(Microsoft.Maui.Handlers.IImageHandler! handler, Microsoft.Maui.IImage! image, object? args) -> void
 static Microsoft.Maui.Handlers.ImageHandler.MapSource(Microsoft.Maui.Handlers.IImageHandler! handler, Microsoft.Maui.IImage! image) -> void
 static Microsoft.Maui.Handlers.ImageHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IImage!, Microsoft.Maui.Handlers.IImageHandler!>!
 static Microsoft.Maui.Handlers.IndicatorViewHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IIndicatorView!, Microsoft.Maui.Handlers.IIndicatorViewHandler!>!
@@ -2909,6 +3001,7 @@ static Microsoft.Maui.Handlers.LabelHandler.CommandMapper -> Microsoft.Maui.Comm
 static Microsoft.Maui.Handlers.LabelHandler.MapCharacterSpacing(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
 static Microsoft.Maui.Handlers.LabelHandler.MapFont(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
 static Microsoft.Maui.Handlers.LabelHandler.MapHorizontalTextAlignment(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Handlers.LabelHandler.MapIsTextSelectable(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
 static Microsoft.Maui.Handlers.LabelHandler.MapLineHeight(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
 static Microsoft.Maui.Handlers.LabelHandler.MapMaxLines(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
 static Microsoft.Maui.Handlers.LabelHandler.MapPadding(Microsoft.Maui.Handlers.ILabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
@@ -2973,6 +3066,8 @@ static Microsoft.Maui.Handlers.PickerHandler.CommandMapper -> Microsoft.Maui.Com
 static Microsoft.Maui.Handlers.PickerHandler.MapCharacterSpacing(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! view) -> void
 static Microsoft.Maui.Handlers.PickerHandler.MapFont(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! view) -> void
 static Microsoft.Maui.Handlers.PickerHandler.MapHorizontalTextAlignment(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! view) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapIsClearButtonVisible(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapPresentationMode(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
 static Microsoft.Maui.Handlers.PickerHandler.MapReload(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker, object? args) -> void
 static Microsoft.Maui.Handlers.PickerHandler.MapSelectedIndex(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! view) -> void
 static Microsoft.Maui.Handlers.PickerHandler.MapTextColor(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! view) -> void
@@ -3101,6 +3196,10 @@ static Microsoft.Maui.Handlers.TimePickerHandler.Mapper -> Microsoft.Maui.IPrope
 static Microsoft.Maui.Handlers.ToolbarHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IToolbar!, Microsoft.Maui.Handlers.IToolbarHandler!>!
 static Microsoft.Maui.Handlers.ToolbarHandler.MapTitle(Microsoft.Maui.Handlers.IToolbarHandler! arg1, Microsoft.Maui.IToolbar! arg2) -> void
 static Microsoft.Maui.Handlers.ToolbarHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IToolbar!, Microsoft.Maui.Handlers.IToolbarHandler!>!
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.ITriStateCheckbox!, Microsoft.Maui.Handlers.ITriStateCheckboxHandler!>!
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.MapForeground(Microsoft.Maui.Handlers.ITriStateCheckboxHandler! handler, Microsoft.Maui.ITriStateCheckbox! checkbox) -> void
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.MapIsChecked(Microsoft.Maui.Handlers.ITriStateCheckboxHandler! handler, Microsoft.Maui.ITriStateCheckbox! checkbox) -> void
+static Microsoft.Maui.Handlers.TriStateCheckboxHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ITriStateCheckbox!, Microsoft.Maui.Handlers.ITriStateCheckboxHandler!>!
 static Microsoft.Maui.Handlers.ViewHandler.MapAnchorX(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapAnchorY(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapAutomationId(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
@@ -3129,6 +3228,7 @@ static Microsoft.Maui.Handlers.ViewHandler.MapScaleX(Microsoft.Maui.IViewHandler
 static Microsoft.Maui.Handlers.ViewHandler.MapScaleY(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapSemantics(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapShadow(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Handlers.ViewHandler.MapShowContextFlyout(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view, object? args) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapToolTip(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapTranslationX(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapTranslationY(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view) -> void
@@ -3172,6 +3272,7 @@ static Microsoft.Maui.Hosting.HandlerMauiAppBuilderExtensions.ConfigureMauiHandl
 static Microsoft.Maui.Hosting.HybridWebViewServiceCollectionExtensions.AddHybridWebViewDeveloperTools(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Microsoft.Maui.Hosting.ImageSourceServiceCollectionExtensions.AddService<TImageSource, TImageSourceService>(this Microsoft.Maui.Hosting.IImageSourceServiceCollection! services) -> Microsoft.Maui.Hosting.IImageSourceServiceCollection!
 static Microsoft.Maui.Hosting.ImageSourceServiceCollectionExtensions.AddService<TImageSource>(this Microsoft.Maui.Hosting.IImageSourceServiceCollection! services, System.Func<System.IServiceProvider!, Microsoft.Maui.IImageSourceService<TImageSource>!>! implementationFactory) -> Microsoft.Maui.Hosting.IImageSourceServiceCollection!
+static Microsoft.Maui.Hosting.ImageSourcesMauiAppBuilderExtensions.ConfigureImageLoading(this Microsoft.Maui.Hosting.MauiAppBuilder! builder, System.Action<Microsoft.Maui.ImageLoadingOptions!>! configureDelegate) -> Microsoft.Maui.Hosting.MauiAppBuilder!
 static Microsoft.Maui.Hosting.ImageSourcesMauiAppBuilderExtensions.ConfigureImageSources(this Microsoft.Maui.Hosting.MauiAppBuilder! builder) -> Microsoft.Maui.Hosting.MauiAppBuilder!
 static Microsoft.Maui.Hosting.ImageSourcesMauiAppBuilderExtensions.ConfigureImageSources(this Microsoft.Maui.Hosting.MauiAppBuilder! builder, System.Action<Microsoft.Maui.Hosting.IImageSourceServiceCollection!>? configureDelegate) -> Microsoft.Maui.Hosting.MauiAppBuilder!
 static Microsoft.Maui.Hosting.MauiApp.CreateBuilder(bool useDefaults = true) -> Microsoft.Maui.Hosting.MauiAppBuilder!
@@ -3466,6 +3567,7 @@ static readonly Microsoft.Maui.Easing.BounceOut -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.CubicIn -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.CubicInOut -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.CubicOut -> Microsoft.Maui.Easing!
+static readonly Microsoft.Maui.Easing.Hold -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.Linear -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.SinIn -> Microsoft.Maui.Easing!
 static readonly Microsoft.Maui.Easing.SinInOut -> Microsoft.Maui.Easing!
@@ -3585,17 +3687,3 @@ virtual Microsoft.Maui.WindowOverlay.HandleUIChange() -> void
 virtual Microsoft.Maui.WindowOverlay.Initialize() -> bool
 virtual Microsoft.Maui.WindowOverlay.RemoveWindowElement(Microsoft.Maui.IWindowOverlayElement! drawable) -> bool
 virtual Microsoft.Maui.WindowOverlay.RemoveWindowElements() -> void
-~override Microsoft.Maui.Platform.OpenHarmonyAccountResult.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyAccountResult.ToString() -> string
-~override Microsoft.Maui.Platform.OpenHarmonyLiveViewUpdate.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyLiveViewUpdate.ToString() -> string
-~override Microsoft.Maui.Platform.OpenHarmonyMapRegion.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyMapRegion.ToString() -> string
-~override Microsoft.Maui.Platform.OpenHarmonyMediaResult.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyMediaResult.ToString() -> string
-~override Microsoft.Maui.Platform.OpenHarmonyMediaSource.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyMediaSource.ToString() -> string
-~override Microsoft.Maui.Platform.OpenHarmonyMediaStatusResult.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyMediaStatusResult.ToString() -> string
-~override Microsoft.Maui.Platform.OpenHarmonyPushToken.Equals(object obj) -> bool
-~override Microsoft.Maui.Platform.OpenHarmonyPushToken.ToString() -> string

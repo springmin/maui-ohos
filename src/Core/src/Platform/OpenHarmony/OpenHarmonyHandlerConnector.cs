@@ -118,15 +118,40 @@ internal static class OpenHarmonyHandlerConnector
 
     private static void ConnectCore(IElement? element)
     {
-        if (element is null || element.Handler is not null)
+        if (element is null || element.Handler is not null || Context is null)
         {
             return;
         }
-        if (FindSliceHandler(element.GetType()) is { } registration && Context is not null)
+        Type viewType = element.GetType();
+        if (FindSliceHandler(viewType) is { } registration)
         {
             IElementHandler handler = registration.Create();
             handler.SetMauiContext(Context);
             element.Handler = handler;
+            return;
+        }
+        // Types outside the slice registry (Maps, BlazorWebView, custom library controls) use
+        // the app's MAUI handler registrations (UseMauiMaps/AddMauiBlazorWebView/AddHandler).
+        // The slice registry keeps precedence above so platform-partial stubs can never replace
+        // a working OpenHarmony handler.
+        IElementHandler? registered;
+        try
+        {
+            registered = Context.Handlers.GetHandler(viewType);
+        }
+        catch (Exception ex) when (ex.GetType().Name == "HandlerNotFoundException")
+        {
+            return;
+        }
+        if (registered is null)
+        {
+            return;
+        }
+        registered.SetMauiContext(Context);
+        element.Handler = registered;
+        if (registered.VirtualView != element)
+        {
+            registered.SetVirtualView(element);
         }
     }
 

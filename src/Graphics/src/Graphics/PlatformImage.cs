@@ -8,7 +8,7 @@ namespace Microsoft.Maui.Graphics.Platform
 	/// <summary>
 	/// Provides a platform-agnostic implementation of an image.
 	/// </summary>
-	public class PlatformImage : IImage
+	public partial class PlatformImage : IImage
 	{
 		private readonly byte[] _bytes;
 		private readonly int _width;
@@ -53,7 +53,11 @@ namespace Microsoft.Maui.Graphics.Platform
 		/// <exception cref="PlatformNotSupportedException">This functionality is not supported in this platform implementation.</exception>
 		public IImage Downsize(float maxWidthOrHeight, bool disposeOriginal = false)
 		{
+#if OPENHARMONY
+			return DownsizeOpenHarmony(maxWidthOrHeight, maxWidthOrHeight, disposeOriginal);
+#else
 			throw new PlatformNotSupportedException();
+#endif
 		}
 
 		/// <summary>
@@ -66,7 +70,11 @@ namespace Microsoft.Maui.Graphics.Platform
 		/// <exception cref="PlatformNotSupportedException">This functionality is not supported in this platform implementation.</exception>
 		public IImage Downsize(float maxWidth, float maxHeight, bool disposeOriginal = false)
 		{
+#if OPENHARMONY
+			return DownsizeOpenHarmony(maxWidth, maxHeight, disposeOriginal);
+#else
 			throw new PlatformNotSupportedException();
+#endif
 		}
 
 		/// <summary>
@@ -80,7 +88,11 @@ namespace Microsoft.Maui.Graphics.Platform
 		/// <exception cref="PlatformNotSupportedException">This functionality is not supported in this platform implementation.</exception>
 		public IImage Resize(float width, float height, ResizeMode resizeMode = ResizeMode.Fit, bool disposeOriginal = false)
 		{
+#if OPENHARMONY
+			return ResizeOpenHarmony(width, height, resizeMode, disposeOriginal);
+#else
 			throw new PlatformNotSupportedException();
+#endif
 		}
 
 		/// <summary>
@@ -103,13 +115,21 @@ namespace Microsoft.Maui.Graphics.Platform
 			}
 			else
 			{
+#if OPENHARMONY
+				SaveOpenHarmony(stream, format, quality);
+#else
 				throw new NotImplementedException();
+#endif
 			}
 		}
 
 		/// <inheritdoc cref="Save(System.IO.Stream, ImageFormat, float)"/>
 		public Task SaveAsync(Stream stream, ImageFormat format = ImageFormat.Png, float quality = 1)
 		{
+#if OPENHARMONY
+			Save(stream, format, quality);
+			return Task.FromResult(true);
+#else
 			if (quality < 0 || quality > 1)
 				throw new ArgumentOutOfRangeException(nameof(quality), "quality must be in the range of 0..1");
 
@@ -120,6 +140,7 @@ namespace Microsoft.Maui.Graphics.Platform
 			}
 
 			throw new NotImplementedException();
+#endif
 		}
 
 		/// <summary>
@@ -157,59 +178,45 @@ namespace Microsoft.Maui.Graphics.Platform
 		{
 			width = 0;
 			height = 0;
-
 			bool found = false;
-			bool eof = false;
 
 			var stream = new MemoryStream(_bytes);
 			var reader = new BinaryReader(stream);
 
-			while (!found || eof)
+			while (!found && stream.Position + 2 <= stream.Length)
 			{
 				// read 0xFF and the type
-				reader.ReadByte();
+				if (reader.ReadByte() != 0xFF)
+					continue;
 				byte type = reader.ReadByte();
 
-				// get length
-				int len;
-				switch (type)
+				if (type == 0xD8 || type == 0xD9)
 				{
-					// start and end of the image
-					case 0xD8:
-					case 0xD9:
-						len = 0;
+					if (type == 0xD9)
 						break;
-
-					// restart interval
-					case 0xDD:
-						len = 2;
-						break;
-
-					// the next two bytes is the length
-					default:
-						int lenHi = reader.ReadByte();
-						int lenLo = reader.ReadByte();
-						len = (lenHi << 8 | lenLo) - 2;
-						break;
+					continue;
 				}
 
-				// EOF?
-				if (type == 0xD9)
-					eof = true;
+				if (stream.Position + 2 > stream.Length)
+					break;
 
-				// process the data
-				if (len > 0)
+				// the next two bytes is the length
+				int lenHi = reader.ReadByte();
+				int lenLo = reader.ReadByte();
+				int len = (lenHi << 8 | lenLo) - 2;
+				if (len <= 0 || stream.Position + len > stream.Length)
+					break;
+
+				// read the segment data
+				byte[] data = reader.ReadBytes(len);
+
+				// SOF0 (baseline) / SOF1 (extended sequential) / SOF2 (progressive):
+				// [precision, height hi, height lo, width hi, width lo, ...]
+				if ((type == 0xC0 || type == 0xC1 || type == 0xC2) && data.Length >= 5)
 				{
-					// read the data
-					byte[] data = reader.ReadBytes(len);
-
-					// this is what we are looking for
-					if (type == 0xC0)
-					{
-						width = data[1] << 8 | data[2];
-						height = data[3] << 8 | data[4];
-						found = true;
-					}
+					height = data[1] << 8 | data[2];
+					width = data[3] << 8 | data[4];
+					found = true;
 				}
 			}
 
@@ -219,7 +226,11 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		public void Draw(ICanvas canvas, RectF dirtyRect)
 		{
+#if OPENHARMONY
+			DrawOpenHarmony(canvas, dirtyRect);
+#else
 			throw new PlatformNotSupportedException();
+#endif
 		}
 
 		public static IImage FromStream(Stream stream, ImageFormat format = ImageFormat.Png)

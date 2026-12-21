@@ -14,9 +14,11 @@ Microsoft.Maui.Graphics.AbstractCanvas<TState>.DrawRoundedRectangle(float x, flo
 ~Microsoft.Maui.Graphics.AbstractCanvas<TState>.GetStringSize(string value, Microsoft.Maui.Graphics.IFont font, float fontSize) -> Microsoft.Maui.Graphics.SizeF
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.LimitStrokeScaling.set -> void
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.LimitStrokeScalingEnabled.get -> bool
+Microsoft.Maui.Graphics.AbstractCanvas<TState>.ResetTransform() -> void
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.Rotate(float degrees) -> void
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.Rotate(float degrees, float x, float y) -> void
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.Scale(float fx, float fy) -> void
+Microsoft.Maui.Graphics.AbstractCanvas<TState>.SetTransform(System.Numerics.Matrix3x2 transform) -> void
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.StrokeDashOffset.set -> void
 ~Microsoft.Maui.Graphics.AbstractCanvas<TState>.StrokeDashPattern.set -> void
 Microsoft.Maui.Graphics.AbstractCanvas<TState>.StrokeLimit.set -> void
@@ -207,6 +209,7 @@ Microsoft.Maui.Graphics.ICanvas.FontSize.set -> void
 ~Microsoft.Maui.Graphics.ICanvas.GetStringSize(string value, Microsoft.Maui.Graphics.IFont font, float fontSize, Microsoft.Maui.Graphics.HorizontalAlignment horizontalAlignment, Microsoft.Maui.Graphics.VerticalAlignment verticalAlignment) -> Microsoft.Maui.Graphics.SizeF
 Microsoft.Maui.Graphics.ICanvas.MiterLimit.set -> void
 Microsoft.Maui.Graphics.ICanvas.ResetState() -> void
+Microsoft.Maui.Graphics.ICanvas.ResetTransform() -> void
 Microsoft.Maui.Graphics.ICanvas.RestoreState() -> bool
 Microsoft.Maui.Graphics.ICanvas.Rotate(float degrees) -> void
 Microsoft.Maui.Graphics.ICanvas.Rotate(float degrees, float x, float y) -> void
@@ -214,6 +217,7 @@ Microsoft.Maui.Graphics.ICanvas.SaveState() -> void
 Microsoft.Maui.Graphics.ICanvas.Scale(float sx, float sy) -> void
 ~Microsoft.Maui.Graphics.ICanvas.SetFillPaint(Microsoft.Maui.Graphics.Paint paint, Microsoft.Maui.Graphics.RectF rectangle) -> void
 ~Microsoft.Maui.Graphics.ICanvas.SetShadow(Microsoft.Maui.Graphics.SizeF offset, float blur, Microsoft.Maui.Graphics.Color color) -> void
+Microsoft.Maui.Graphics.ICanvas.SetTransform(System.Numerics.Matrix3x2 transform) -> void
 ~Microsoft.Maui.Graphics.ICanvas.StrokeColor.set -> void
 Microsoft.Maui.Graphics.ICanvas.StrokeDashOffset.set -> void
 ~Microsoft.Maui.Graphics.ICanvas.StrokeDashPattern.set -> void
@@ -236,13 +240,18 @@ Microsoft.Maui.Graphics.IImage
 ~Microsoft.Maui.Graphics.IImage.Downsize(float maxWidth, float maxHeight, bool disposeOriginal = false) -> Microsoft.Maui.Graphics.IImage
 ~Microsoft.Maui.Graphics.IImage.Downsize(float maxWidthOrHeight, bool disposeOriginal = false) -> Microsoft.Maui.Graphics.IImage
 Microsoft.Maui.Graphics.IImage.Height.get -> float
+Microsoft.Maui.Graphics.IImage.Metadata.get -> Microsoft.Maui.Graphics.IImageMetadata?
 ~Microsoft.Maui.Graphics.IImage.Resize(float width, float height, Microsoft.Maui.Graphics.ResizeMode resizeMode = Microsoft.Maui.Graphics.ResizeMode.Fit, bool disposeOriginal = false) -> Microsoft.Maui.Graphics.IImage
 ~Microsoft.Maui.Graphics.IImage.Save(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png, float quality = 1) -> void
+Microsoft.Maui.Graphics.IImage.Save(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageFormat format, Microsoft.Maui.Graphics.ImageSaveOptions? options) -> void
 ~Microsoft.Maui.Graphics.IImage.SaveAsync(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png, float quality = 1) -> System.Threading.Tasks.Task
+Microsoft.Maui.Graphics.IImage.SaveAsync(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageFormat format, Microsoft.Maui.Graphics.ImageSaveOptions? options) -> System.Threading.Tasks.Task!
 ~Microsoft.Maui.Graphics.IImage.ToPlatformImage() -> Microsoft.Maui.Graphics.IImage
 Microsoft.Maui.Graphics.IImage.Width.get -> float
 Microsoft.Maui.Graphics.IImageLoadingService
 ~Microsoft.Maui.Graphics.IImageLoadingService.FromStream(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png) -> Microsoft.Maui.Graphics.IImage
+Microsoft.Maui.Graphics.IImageLoadingService.FromStream(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageLoadOptions? options) -> Microsoft.Maui.Graphics.IImage!
+Microsoft.Maui.Graphics.IImageMetadata
 Microsoft.Maui.Graphics.IPattern
 ~Microsoft.Maui.Graphics.IPattern.Draw(Microsoft.Maui.Graphics.ICanvas canvas) -> void
 Microsoft.Maui.Graphics.IPattern.Height.get -> float
@@ -290,6 +299,8 @@ Microsoft.Maui.Graphics.ITextAttributes.Margin.set -> void
 ~Microsoft.Maui.Graphics.ITextAttributes.TextFontColor.set -> void
 Microsoft.Maui.Graphics.ITextAttributes.VerticalAlignment.get -> Microsoft.Maui.Graphics.VerticalAlignment
 Microsoft.Maui.Graphics.ITextAttributes.VerticalAlignment.set -> void
+Microsoft.Maui.Graphics.ITextPathService
+Microsoft.Maui.Graphics.ITextPathService.GetTextPath(string? text, Microsoft.Maui.Graphics.IFont? font, float fontSize, Microsoft.Maui.Graphics.TextPathOrigin origin = Microsoft.Maui.Graphics.TextPathOrigin.TopLeft) -> Microsoft.Maui.Graphics.PathF!
 Microsoft.Maui.Graphics.ImageExtensions
 Microsoft.Maui.Graphics.ImageFormat
 Microsoft.Maui.Graphics.ImageFormat.Bmp = 4 -> Microsoft.Maui.Graphics.ImageFormat
@@ -297,11 +308,23 @@ Microsoft.Maui.Graphics.ImageFormat.Gif = 2 -> Microsoft.Maui.Graphics.ImageForm
 Microsoft.Maui.Graphics.ImageFormat.Jpeg = 1 -> Microsoft.Maui.Graphics.ImageFormat
 Microsoft.Maui.Graphics.ImageFormat.Png = 0 -> Microsoft.Maui.Graphics.ImageFormat
 Microsoft.Maui.Graphics.ImageFormat.Tiff = 3 -> Microsoft.Maui.Graphics.ImageFormat
+Microsoft.Maui.Graphics.ImageLoadOptions
+Microsoft.Maui.Graphics.ImageLoadOptions.DisableRotationNormalization.get -> bool
+Microsoft.Maui.Graphics.ImageLoadOptions.DisableRotationNormalization.set -> void
+Microsoft.Maui.Graphics.ImageLoadOptions.ImageLoadOptions() -> void
+Microsoft.Maui.Graphics.ImageLoadOptions.PreserveMetadata.get -> bool
+Microsoft.Maui.Graphics.ImageLoadOptions.PreserveMetadata.set -> void
 Microsoft.Maui.Graphics.ImageLoadingServiceExtensions
 Microsoft.Maui.Graphics.ImagePaint
 ~Microsoft.Maui.Graphics.ImagePaint.Image.get -> Microsoft.Maui.Graphics.IImage
 ~Microsoft.Maui.Graphics.ImagePaint.Image.set -> void
 Microsoft.Maui.Graphics.ImagePaint.ImagePaint() -> void
+Microsoft.Maui.Graphics.ImageSaveOptions
+Microsoft.Maui.Graphics.ImageSaveOptions.ImageSaveOptions() -> void
+Microsoft.Maui.Graphics.ImageSaveOptions.PreserveMetadata.get -> bool
+Microsoft.Maui.Graphics.ImageSaveOptions.PreserveMetadata.set -> void
+Microsoft.Maui.Graphics.ImageSaveOptions.Quality.get -> float
+Microsoft.Maui.Graphics.ImageSaveOptions.Quality.set -> void
 Microsoft.Maui.Graphics.Insets
 Microsoft.Maui.Graphics.Insets.AllValuesAreEqualTo(double value) -> bool
 Microsoft.Maui.Graphics.Insets.Bottom.get -> double
@@ -499,6 +522,7 @@ Microsoft.Maui.Graphics.PictureCanvas.MiterLimit.set -> void
 ~Microsoft.Maui.Graphics.PictureCanvas.Picture.get -> Microsoft.Maui.Graphics.IPicture
 Microsoft.Maui.Graphics.PictureCanvas.PictureCanvas(float x, float y, float width, float height) -> void
 Microsoft.Maui.Graphics.PictureCanvas.ResetState() -> void
+Microsoft.Maui.Graphics.PictureCanvas.ResetTransform() -> void
 Microsoft.Maui.Graphics.PictureCanvas.RestoreState() -> bool
 Microsoft.Maui.Graphics.PictureCanvas.Rotate(float degrees) -> void
 Microsoft.Maui.Graphics.PictureCanvas.Rotate(float degrees, float x, float y) -> void
@@ -507,6 +531,7 @@ Microsoft.Maui.Graphics.PictureCanvas.Scale(float sx, float sy) -> void
 ~Microsoft.Maui.Graphics.PictureCanvas.SetFillPaint(Microsoft.Maui.Graphics.Paint paint, Microsoft.Maui.Graphics.PointF point1, Microsoft.Maui.Graphics.PointF point2) -> void
 ~Microsoft.Maui.Graphics.PictureCanvas.SetFillPaint(Microsoft.Maui.Graphics.Paint paint, Microsoft.Maui.Graphics.RectF rectangle) -> void
 ~Microsoft.Maui.Graphics.PictureCanvas.SetShadow(Microsoft.Maui.Graphics.SizeF offset, float blur, Microsoft.Maui.Graphics.Color color) -> void
+Microsoft.Maui.Graphics.PictureCanvas.SetTransform(System.Numerics.Matrix3x2 transform) -> void
 ~Microsoft.Maui.Graphics.PictureCanvas.StrokeColor.set -> void
 Microsoft.Maui.Graphics.PictureCanvas.StrokeDashOffset.set -> void
 ~Microsoft.Maui.Graphics.PictureCanvas.StrokeDashPattern.set -> void
@@ -547,11 +572,13 @@ Microsoft.Maui.Graphics.PictureCommand.FontName = 51 -> Microsoft.Maui.Graphics.
 Microsoft.Maui.Graphics.PictureCommand.FontSize = 52 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.LimitStrokeScaling = 37 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.ResetState = 102 -> Microsoft.Maui.Graphics.PictureCommand
+Microsoft.Maui.Graphics.PictureCommand.ResetTransform = 66 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.RestoreState = 101 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.Rotate = 62 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.RotateAtPoint = 63 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.SaveState = 100 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.Scale = 60 -> Microsoft.Maui.Graphics.PictureCommand
+Microsoft.Maui.Graphics.PictureCommand.SetTransform = 65 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.Shadow = 70 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.StrokeBrush = 39 -> Microsoft.Maui.Graphics.PictureCommand
 Microsoft.Maui.Graphics.PictureCommand.StrokeColor = 31 -> Microsoft.Maui.Graphics.PictureCommand
@@ -572,6 +599,22 @@ Microsoft.Maui.Graphics.PicturePattern
 ~Microsoft.Maui.Graphics.PicturePattern.PicturePattern(Microsoft.Maui.Graphics.IPicture picture, float stepX, float stepY) -> void
 Microsoft.Maui.Graphics.PictureReaderExtensions
 Microsoft.Maui.Graphics.PictureWriterExtensions
+Microsoft.Maui.Graphics.Platform.PlatformImage
+~Microsoft.Maui.Graphics.Platform.PlatformImage.Bytes.get -> byte[]
+Microsoft.Maui.Graphics.Platform.PlatformImage.Dispose() -> void
+~Microsoft.Maui.Graphics.Platform.PlatformImage.Downsize(float maxWidth, float maxHeight, bool disposeOriginal = false) -> Microsoft.Maui.Graphics.IImage
+~Microsoft.Maui.Graphics.Platform.PlatformImage.Downsize(float maxWidthOrHeight, bool disposeOriginal = false) -> Microsoft.Maui.Graphics.IImage
+~Microsoft.Maui.Graphics.Platform.PlatformImage.Draw(Microsoft.Maui.Graphics.ICanvas canvas, Microsoft.Maui.Graphics.RectF dirtyRect) -> void
+Microsoft.Maui.Graphics.Platform.PlatformImage.Height.get -> float
+Microsoft.Maui.Graphics.Platform.PlatformImage.Metadata.get -> Microsoft.Maui.Graphics.IImageMetadata?
+~Microsoft.Maui.Graphics.Platform.PlatformImage.PlatformImage(byte[] bytes, Microsoft.Maui.Graphics.ImageFormat originalFormat = Microsoft.Maui.Graphics.ImageFormat.Png) -> void
+~Microsoft.Maui.Graphics.Platform.PlatformImage.Resize(float width, float height, Microsoft.Maui.Graphics.ResizeMode resizeMode = Microsoft.Maui.Graphics.ResizeMode.Fit, bool disposeOriginal = false) -> Microsoft.Maui.Graphics.IImage
+~Microsoft.Maui.Graphics.Platform.PlatformImage.Save(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png, float quality = 1) -> void
+Microsoft.Maui.Graphics.Platform.PlatformImage.Save(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageFormat format, Microsoft.Maui.Graphics.ImageSaveOptions? options) -> void
+~Microsoft.Maui.Graphics.Platform.PlatformImage.SaveAsync(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png, float quality = 1) -> System.Threading.Tasks.Task
+Microsoft.Maui.Graphics.Platform.PlatformImage.SaveAsync(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageFormat format, Microsoft.Maui.Graphics.ImageSaveOptions? options) -> System.Threading.Tasks.Task!
+~Microsoft.Maui.Graphics.Platform.PlatformImage.ToPlatformImage() -> Microsoft.Maui.Graphics.IImage
+Microsoft.Maui.Graphics.Platform.PlatformImage.Width.get -> float
 Microsoft.Maui.Graphics.Point
 Microsoft.Maui.Graphics.Point.Deconstruct(out double x, out double y) -> void
 Microsoft.Maui.Graphics.Point.Distance(Microsoft.Maui.Graphics.Point other) -> double
@@ -730,6 +773,7 @@ Microsoft.Maui.Graphics.ScalingCanvas.GetScale() -> float
 Microsoft.Maui.Graphics.ScalingCanvas.MiterLimit.set -> void
 ~Microsoft.Maui.Graphics.ScalingCanvas.ParentCanvas.get -> Microsoft.Maui.Graphics.ICanvas
 Microsoft.Maui.Graphics.ScalingCanvas.ResetState() -> void
+Microsoft.Maui.Graphics.ScalingCanvas.ResetTransform() -> void
 Microsoft.Maui.Graphics.ScalingCanvas.RestoreState() -> bool
 Microsoft.Maui.Graphics.ScalingCanvas.Rotate(float degrees) -> void
 Microsoft.Maui.Graphics.ScalingCanvas.Rotate(float degrees, float x, float y) -> void
@@ -739,6 +783,7 @@ Microsoft.Maui.Graphics.ScalingCanvas.Scale(float sx, float sy) -> void
 Microsoft.Maui.Graphics.ScalingCanvas.SetBlur(float blurRadius) -> void
 ~Microsoft.Maui.Graphics.ScalingCanvas.SetFillPaint(Microsoft.Maui.Graphics.Paint paint, Microsoft.Maui.Graphics.RectF rectangle) -> void
 ~Microsoft.Maui.Graphics.ScalingCanvas.SetShadow(Microsoft.Maui.Graphics.SizeF offset, float blur, Microsoft.Maui.Graphics.Color color) -> void
+Microsoft.Maui.Graphics.ScalingCanvas.SetTransform(System.Numerics.Matrix3x2 transform) -> void
 ~Microsoft.Maui.Graphics.ScalingCanvas.StrokeColor.set -> void
 Microsoft.Maui.Graphics.ScalingCanvas.StrokeDashOffset.set -> void
 ~Microsoft.Maui.Graphics.ScalingCanvas.StrokeDashPattern.set -> void
@@ -872,6 +917,9 @@ Microsoft.Maui.Graphics.Text.XmlAttributedTextWriter.XmlAttributedTextWriter() -
 Microsoft.Maui.Graphics.TextFlow
 Microsoft.Maui.Graphics.TextFlow.ClipBounds = 0 -> Microsoft.Maui.Graphics.TextFlow
 Microsoft.Maui.Graphics.TextFlow.OverflowBounds = 1 -> Microsoft.Maui.Graphics.TextFlow
+Microsoft.Maui.Graphics.TextPathOrigin
+Microsoft.Maui.Graphics.TextPathOrigin.Baseline = 1 -> Microsoft.Maui.Graphics.TextPathOrigin
+Microsoft.Maui.Graphics.TextPathOrigin.TopLeft = 0 -> Microsoft.Maui.Graphics.TextPathOrigin
 Microsoft.Maui.Graphics.VerticalAlignment
 Microsoft.Maui.Graphics.VerticalAlignment.Bottom = 2 -> Microsoft.Maui.Graphics.VerticalAlignment
 Microsoft.Maui.Graphics.VerticalAlignment.Center = 1 -> Microsoft.Maui.Graphics.VerticalAlignment
@@ -1164,6 +1212,7 @@ static Microsoft.Maui.Graphics.GeometryUtil.RotatePoint(Microsoft.Maui.Graphics.
 ~static Microsoft.Maui.Graphics.PictureWriterExtensions.SaveAsBytes(this Microsoft.Maui.Graphics.IPictureWriter target, Microsoft.Maui.Graphics.IPicture picture) -> byte[]
 ~static Microsoft.Maui.Graphics.PictureWriterExtensions.SaveAsBytesAsync(this Microsoft.Maui.Graphics.IPictureWriter target, Microsoft.Maui.Graphics.IPicture picture) -> System.Threading.Tasks.Task<byte[]>
 ~static Microsoft.Maui.Graphics.PictureWriterExtensions.SaveAsStream(this Microsoft.Maui.Graphics.IPictureWriter target, Microsoft.Maui.Graphics.IPicture picture) -> System.IO.Stream
+~static Microsoft.Maui.Graphics.Platform.PlatformImage.FromStream(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png) -> Microsoft.Maui.Graphics.IImage
 ~static Microsoft.Maui.Graphics.Point.TryParse(string value, out Microsoft.Maui.Graphics.Point point) -> bool
 static Microsoft.Maui.Graphics.Point.Zero -> Microsoft.Maui.Graphics.Point
 static Microsoft.Maui.Graphics.Point.explicit operator Microsoft.Maui.Graphics.Size(Microsoft.Maui.Graphics.Point pt) -> Microsoft.Maui.Graphics.Size
@@ -1427,6 +1476,7 @@ static readonly Microsoft.Maui.Graphics.SizeF.Zero -> Microsoft.Maui.Graphics.Si
 virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.DisplayScale.get -> float
 virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.DisplayScale.set -> void
 virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.Dispose() -> void
+virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.PlatformSetTransform(System.Numerics.Matrix3x2 transform) -> void
 virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.ResetState() -> void
 virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.RestoreState() -> bool
 virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.SaveState() -> void

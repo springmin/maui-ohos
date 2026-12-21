@@ -2,6 +2,7 @@
 using Maui.Controls.Sample.Issues;
 using Microsoft.Extensions.Logging;
 #if OPENHARMONY
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Platform;
 #endif
 
@@ -24,11 +25,17 @@ namespace Maui.Controls.Sample
 			var appBuilder = MauiApp.CreateBuilder();
 
 #if OPENHARMONY
+			// Opt-in smoke root page via the cold-start want parameter
+			// (aa start ... --ps mauiProductSmoke 1).
+			ListenForOpenHarmonyProductSmoke();
 			// OpenHarmony platform host services (dispatcher, bridge, compositor-backed handlers).
 			appBuilder.UseOpenHarmony();
+			// Registers the BlazorWebView services/handler; the OpenHarmony package build selects
+			// the real OpenHarmonyBlazorWebViewHandler.
+			appBuilder.Services.AddMauiBlazorWebView();
 #endif
 
-#if IOS || ANDROID || MACCATALYST
+#if IOS || ANDROID || MACCATALYST || OPENHARMONY
 			appBuilder.UseMauiMaps();
 #endif
 

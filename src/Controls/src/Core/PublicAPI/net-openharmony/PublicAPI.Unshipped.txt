@@ -40,6 +40,245 @@ Microsoft.Maui.Controls.Animation.IsEnabled.get -> bool
 ~Microsoft.Maui.Controls.Animation.WithConcurrent(Microsoft.Maui.Controls.Animation animation, double beginAt = 0, double finishAt = 1) -> Microsoft.Maui.Controls.Animation
 ~Microsoft.Maui.Controls.Animation.WithConcurrent(System.Action<double> callback, double start = 0, double end = 1, Microsoft.Maui.Easing easing = null, double beginAt = 0, double finishAt = 1) -> Microsoft.Maui.Controls.Animation
 Microsoft.Maui.Controls.AnimationExtensions
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationDirection
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationDirection.Alternate = 2 -> Microsoft.Maui.Controls.Animations.AnimationDirection
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationDirection.AlternateReverse = 3 -> Microsoft.Maui.Controls.Animations.AnimationDirection
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationDirection.Normal = 0 -> Microsoft.Maui.Controls.Animations.AnimationDirection
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationDirection.Reverse = 1 -> Microsoft.Maui.Controls.Animations.AnimationDirection
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationFillMode
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationFillMode.Backward = 2 -> Microsoft.Maui.Controls.Animations.AnimationFillMode
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationFillMode.Both = 3 -> Microsoft.Maui.Controls.Animations.AnimationFillMode
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationFillMode.Forward = 1 -> Microsoft.Maui.Controls.Animations.AnimationFillMode
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationFillMode.None = 0 -> Microsoft.Maui.Controls.Animations.AnimationFillMode
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationResult.Completed = 0 -> Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationResult.Ignored = 3 -> Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationResult.ReducedMotionSkipped = 4 -> Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationResult.Replaced = 2 -> Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationResult.Stopped = 1 -> Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.AnimationServiceCollectionExtensions
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.BeginStoryboard() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.FillCompletion.get -> Microsoft.Maui.Controls.Animations.FillCompletion
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.FillCompletion.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.HandoffBehavior.get -> Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.HandoffBehavior.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.SpeedRatio.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.SpeedRatio.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.Storyboard.get -> Microsoft.Maui.Controls.Animations.Storyboard?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.BeginStoryboard.Storyboard.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue.Cue() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue.Equals(Microsoft.Maui.Controls.Animations.Cue other) -> bool
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue.Fraction.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue.HasTimeSpan.get -> bool
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue.IsUnspecified.get -> bool
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Cue.TimeSpan.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.CueTypeConverter
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.CueTypeConverter.CueTypeConverter() -> void
+Microsoft.Maui.Controls.Animations.FadeTransition
+Microsoft.Maui.Controls.Animations.FadeTransition.FadeTransition() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.FillCompletion
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.FillCompletion.Commit = 0 -> Microsoft.Maui.Controls.Animations.FillCompletion
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.FillCompletion.Hold = 1 -> Microsoft.Maui.Controls.Animations.FillCompletion
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IMotionPolicy
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IMotionPolicy.Changed -> System.EventHandler?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IMotionPolicy.DurationScale.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IMotionPolicy.IsReducedMotionRequested.get -> bool
+Microsoft.Maui.Controls.Animations.INavigationTransitionProvider
+Microsoft.Maui.Controls.Animations.INavigationTransitionProvider.GetTransition(Microsoft.Maui.Controls.Animations.NavigationTransitionRequest! request) -> Microsoft.Maui.Controls.Animations.PlatformNavigationTransition?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IStoryboardClock
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IStoryboardClock.Elapsed.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IStoryboardClock.Tick -> System.EventHandler?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IValueInterpolator<T>
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.IValueInterpolator<T>.Interpolate(T from, T to, double progress) -> T
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame.Cue.get -> Microsoft.Maui.Controls.Animations.Cue
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame.Cue.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame.Easing.get -> Microsoft.Maui.Easing?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame.Easing.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame.KeyFrame() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.KeyFrame.Setters.get -> System.Collections.Generic.IList<Microsoft.Maui.Controls.Setter!>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ManualStoryboardClock
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ManualStoryboardClock.Advance(System.TimeSpan delta) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ManualStoryboardClock.Elapsed.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ManualStoryboardClock.ManualStoryboardClock() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ManualStoryboardClock.Tick -> System.EventHandler?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.MotionPolicy
+Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionKind.Pop = 1 -> Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionKind.PopModal = 3 -> Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionKind.Push = 0 -> Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionKind.PushModal = 2 -> Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionKind.TabSwitch = 4 -> Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.FlowDirection.get -> Microsoft.Maui.FlowDirection
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.From.get -> Microsoft.Maui.Controls.Page?
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.IsBack.get -> bool
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.IsInteractive.get -> bool
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.Kind.get -> Microsoft.Maui.Controls.Animations.NavigationTransitionKind
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.To.get -> Microsoft.Maui.Controls.Page?
+Microsoft.Maui.Controls.Animations.NavigationTransitionRequest.Transition.get -> Microsoft.Maui.Controls.Animations.PageTransition!
+Microsoft.Maui.Controls.Animations.PageTransition
+Microsoft.Maui.Controls.Animations.PageTransition.Background.get -> Microsoft.Maui.Controls.Brush?
+Microsoft.Maui.Controls.Animations.PageTransition.Background.set -> void
+Microsoft.Maui.Controls.Animations.PageTransition.Duration.get -> System.TimeSpan
+Microsoft.Maui.Controls.Animations.PageTransition.Duration.set -> void
+Microsoft.Maui.Controls.Animations.PageTransition.Easing.get -> Microsoft.Maui.Easing?
+Microsoft.Maui.Controls.Animations.PageTransition.Easing.set -> void
+Microsoft.Maui.Controls.Animations.PageTransitionTypeConverter
+Microsoft.Maui.Controls.Animations.PageTransitionTypeConverter.PageTransitionTypeConverter() -> void
+Microsoft.Maui.Controls.Animations.PageTransitions
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PauseStoryboard
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PauseStoryboard.PauseStoryboard() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PauseStoryboard.Storyboard.get -> Microsoft.Maui.Controls.Animations.Storyboard?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PauseStoryboard.Storyboard.set -> void
+Microsoft.Maui.Controls.Animations.PlatformNavigationTransition
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.BeginTimeOverride.get -> System.TimeSpan?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.BeginTimeOverride.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.FillCompletion.get -> Microsoft.Maui.Controls.Animations.FillCompletion
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.FillCompletion.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.HandoffBehavior.get -> Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.HandoffBehavior.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.PlaybackOptions() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.SpeedRatio.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackOptions.SpeedRatio.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackState.Created = 0 -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackState.Finished = 3 -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackState.Paused = 2 -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackState.Running = 1 -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackState.Stopped = 4 -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackStateChangedEventArgs
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackStateChangedEventArgs.NewState.get -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackStateChangedEventArgs.OldState.get -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.PlaybackStateChangedEventArgs.PlaybackStateChangedEventArgs(Microsoft.Maui.Controls.Animations.PlaybackState oldState, Microsoft.Maui.Controls.Animations.PlaybackState newState) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ReducedMotionBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ReducedMotionBehavior.Play = 2 -> Microsoft.Maui.Controls.Animations.ReducedMotionBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ReducedMotionBehavior.Shorten = 1 -> Microsoft.Maui.Controls.Animations.ReducedMotionBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ReducedMotionBehavior.SkipToEnd = 0 -> Microsoft.Maui.Controls.Animations.ReducedMotionBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.Count.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.Duration.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.Equals(Microsoft.Maui.Controls.Animations.RepeatBehavior other) -> bool
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.HasCount.get -> bool
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.HasDuration.get -> bool
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.RepeatBehavior() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.RepeatBehavior(System.TimeSpan duration) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehavior.RepeatBehavior(double count) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehaviorTypeConverter
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.RepeatBehaviorTypeConverter.RepeatBehaviorTypeConverter() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ResumeStoryboard
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ResumeStoryboard.ResumeStoryboard() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ResumeStoryboard.Storyboard.get -> Microsoft.Maui.Controls.Animations.Storyboard?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.ResumeStoryboard.Storyboard.set -> void
+Microsoft.Maui.Controls.Animations.ScaleTransition
+Microsoft.Maui.Controls.Animations.ScaleTransition.FromScale.get -> double
+Microsoft.Maui.Controls.Animations.ScaleTransition.FromScale.set -> void
+Microsoft.Maui.Controls.Animations.ScaleTransition.ScaleTransition() -> void
+Microsoft.Maui.Controls.Animations.SharedTransition
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.SkipStoryboardToFill
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.SkipStoryboardToFill.SkipStoryboardToFill() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.SkipStoryboardToFill.Storyboard.get -> Microsoft.Maui.Controls.Animations.Storyboard?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.SkipStoryboardToFill.Storyboard.set -> void
+Microsoft.Maui.Controls.Animations.SlideEdge
+Microsoft.Maui.Controls.Animations.SlideEdge.Bottom = 3 -> Microsoft.Maui.Controls.Animations.SlideEdge
+Microsoft.Maui.Controls.Animations.SlideEdge.End = 1 -> Microsoft.Maui.Controls.Animations.SlideEdge
+Microsoft.Maui.Controls.Animations.SlideEdge.Start = 0 -> Microsoft.Maui.Controls.Animations.SlideEdge
+Microsoft.Maui.Controls.Animations.SlideEdge.Top = 2 -> Microsoft.Maui.Controls.Animations.SlideEdge
+Microsoft.Maui.Controls.Animations.SlideTransition
+Microsoft.Maui.Controls.Animations.SlideTransition.From.get -> Microsoft.Maui.Controls.Animations.SlideEdge
+Microsoft.Maui.Controls.Animations.SlideTransition.From.set -> void
+Microsoft.Maui.Controls.Animations.SlideTransition.SlideTransition() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopBehavior.ApplyFill = 1 -> Microsoft.Maui.Controls.Animations.StopBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopBehavior.CommitCurrent = 2 -> Microsoft.Maui.Controls.Animations.StopBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopBehavior.Release = 0 -> Microsoft.Maui.Controls.Animations.StopBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopStoryboard
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopStoryboard.Behavior.get -> Microsoft.Maui.Controls.Animations.StopBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopStoryboard.Behavior.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopStoryboard.StopStoryboard() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopStoryboard.Storyboard.get -> Microsoft.Maui.Controls.Animations.Storyboard?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StopStoryboard.Storyboard.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Begin(Microsoft.Maui.Controls.VisualElement! target, Microsoft.Maui.Controls.Animations.PlaybackOptions? options = null) -> Microsoft.Maui.Controls.Animations.StoryboardPlayer!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.BeginTime.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.BeginTime.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Children.get -> System.Collections.Generic.IList<Microsoft.Maui.Controls.Animations.Storyboard!>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.CreatePlayer(Microsoft.Maui.Controls.VisualElement! target, Microsoft.Maui.Controls.Animations.IStoryboardClock? clock = null, Microsoft.Maui.Controls.Animations.PlaybackOptions? options = null) -> Microsoft.Maui.Controls.Animations.StoryboardPlayer!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Direction.get -> Microsoft.Maui.Controls.Animations.AnimationDirection
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Direction.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Duration.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Duration.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Easing.get -> Microsoft.Maui.Easing?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Easing.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.FillMode.get -> Microsoft.Maui.Controls.Animations.AnimationFillMode
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.FillMode.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.IterationDelay.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.IterationDelay.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.KeyFrames.get -> System.Collections.Generic.IList<Microsoft.Maui.Controls.Animations.KeyFrame!>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.PlayAsync(Microsoft.Maui.Controls.VisualElement! target, Microsoft.Maui.Controls.Animations.PlaybackOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Maui.Controls.Animations.AnimationResult>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.ReducedMotion.get -> Microsoft.Maui.Controls.Animations.ReducedMotionBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.ReducedMotion.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.RepeatBehavior.get -> Microsoft.Maui.Controls.Animations.RepeatBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.RepeatBehavior.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.SpeedRatio.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.SpeedRatio.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.Storyboard() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.TargetName.get -> string?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.Storyboard.TargetName.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.AddChild(System.TimeSpan beginTime, System.Action<Microsoft.Maui.Controls.Animations.StoryboardBuilder!>! child) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.AddTrack<T>(Microsoft.Maui.Controls.BindableProperty! property, System.Action<Microsoft.Maui.Controls.Animations.TrackBuilder<T>!>! track, string? targetName = null) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.Build() -> Microsoft.Maui.Controls.Animations.Storyboard!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.Sequence(params System.Action<Microsoft.Maui.Controls.Animations.StoryboardBuilder!>![]! children) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.Stagger(System.TimeSpan delay, System.Collections.Generic.IEnumerable<string!>! targetNames, System.Action<Microsoft.Maui.Controls.Animations.StoryboardBuilder!>! child) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithBeginTime(System.TimeSpan beginTime) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithDirection(Microsoft.Maui.Controls.Animations.AnimationDirection direction) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithDuration(System.TimeSpan duration) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithEasing(Microsoft.Maui.Easing! easing) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithFillMode(Microsoft.Maui.Controls.Animations.AnimationFillMode fillMode) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithIterationDelay(System.TimeSpan delay) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithReducedMotion(Microsoft.Maui.Controls.Animations.ReducedMotionBehavior behavior) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithRepeat(Microsoft.Maui.Controls.Animations.RepeatBehavior repeat) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithSpeedRatio(double speedRatio) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardBuilder.WithTargetName(string! targetName) -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardCompletedEventArgs
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardCompletedEventArgs.ReplacedTracks.get -> System.Collections.Generic.IReadOnlyList<Microsoft.Maui.Controls.BindableProperty!>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardCompletedEventArgs.Result.get -> Microsoft.Maui.Controls.Animations.AnimationResult
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardCompletedEventArgs.StoryboardCompletedEventArgs(Microsoft.Maui.Controls.Animations.AnimationResult result, System.Collections.Generic.IReadOnlyList<Microsoft.Maui.Controls.BindableProperty!>! replacedTracks) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardElementExtensions
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior.Ignore = 1 -> Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior.SnapshotAndReplace = 0 -> Microsoft.Maui.Controls.Animations.StoryboardHandoffBehavior
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Completed -> System.EventHandler<Microsoft.Maui.Controls.Animations.StoryboardCompletedEventArgs!>?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Completion.get -> System.Threading.Tasks.Task<Microsoft.Maui.Controls.Animations.AnimationResult>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.CurrentIteration.get -> long
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.CurrentTime.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Dispose() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.ElapsedTime.get -> System.TimeSpan
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Pause() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.PlaybackRate.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.PlaybackRate.set -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Progress.get -> double
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Resume() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Seek(double progress, Microsoft.Maui.Controls.Animations.TimeSeekOrigin origin = Microsoft.Maui.Controls.Animations.TimeSeekOrigin.BeginTime) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.SeekAlignedToLastTick(System.TimeSpan time, Microsoft.Maui.Controls.Animations.TimeSeekOrigin origin = Microsoft.Maui.Controls.Animations.TimeSeekOrigin.BeginTime) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.SeekTo(System.TimeSpan time, Microsoft.Maui.Controls.Animations.TimeSeekOrigin origin = Microsoft.Maui.Controls.Animations.TimeSeekOrigin.BeginTime) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.SkipToFill() -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.State.get -> Microsoft.Maui.Controls.Animations.PlaybackState
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.StateChanged -> System.EventHandler<Microsoft.Maui.Controls.Animations.PlaybackStateChangedEventArgs!>?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Stop(Microsoft.Maui.Controls.Animations.StopBehavior behavior = Microsoft.Maui.Controls.Animations.StopBehavior.Release) -> void
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Storyboard.get -> Microsoft.Maui.Controls.Animations.Storyboard!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.StoryboardPlayer.Target.get -> Microsoft.Maui.Controls.VisualElement?
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.TimeSeekOrigin
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.TimeSeekOrigin.BeginTime = 0 -> Microsoft.Maui.Controls.Animations.TimeSeekOrigin
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.TimeSeekOrigin.Duration = 1 -> Microsoft.Maui.Controls.Animations.TimeSeekOrigin
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.TrackBuilder<T>
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.TrackBuilder<T>.At(System.TimeSpan time, T value, Microsoft.Maui.Easing? easing = null) -> Microsoft.Maui.Controls.Animations.TrackBuilder<T>!
+[MAUIANIM0001]Microsoft.Maui.Controls.Animations.TrackBuilder<T>.At(double cue, T value, Microsoft.Maui.Easing? easing = null) -> Microsoft.Maui.Controls.Animations.TrackBuilder<T>!
 Microsoft.Maui.Controls.AppLinkEntry
 Microsoft.Maui.Controls.AppLinkEntry.AppLinkEntry() -> void
 ~Microsoft.Maui.Controls.AppLinkEntry.AppLinkUri.get -> System.Uri
@@ -259,7 +498,21 @@ Microsoft.Maui.Controls.Border.StrokeShape.get -> Microsoft.Maui.Graphics.IShape
 Microsoft.Maui.Controls.Border.StrokeShape.set -> void
 Microsoft.Maui.Controls.Border.StrokeThickness.get -> double
 Microsoft.Maui.Controls.Border.StrokeThickness.set -> void
-Microsoft.Maui.Controls.Border.~Border() -> void
+Microsoft.Maui.Controls.BottomSheet
+Microsoft.Maui.Controls.BottomSheetDetent
+Microsoft.Maui.Controls.BottomSheetDetent.Equals(Microsoft.Maui.Controls.BottomSheetDetent? other) -> bool
+Microsoft.Maui.Controls.BottomSheetDetent.Kind.get -> Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetent.Value.get -> double
+Microsoft.Maui.Controls.BottomSheetDetentCollectionTypeConverter
+Microsoft.Maui.Controls.BottomSheetDetentCollectionTypeConverter.BottomSheetDetentCollectionTypeConverter() -> void
+Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetentKind.FitContent = 2 -> Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetentKind.Fraction = 3 -> Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetentKind.Height = 4 -> Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetentKind.Large = 1 -> Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetentKind.Medium = 0 -> Microsoft.Maui.Controls.BottomSheetDetentKind
+Microsoft.Maui.Controls.BottomSheetDetentTypeConverter
+Microsoft.Maui.Controls.BottomSheetDetentTypeConverter.BottomSheetDetentTypeConverter() -> void
 Microsoft.Maui.Controls.BoundsConstraint
 Microsoft.Maui.Controls.BoundsTypeConverter
 Microsoft.Maui.Controls.BoundsTypeConverter.BoundsTypeConverter() -> void
@@ -272,7 +525,6 @@ Microsoft.Maui.Controls.BoxView.CornerRadius.set -> void
 ~Microsoft.Maui.Controls.BoxView.Fill.get -> Microsoft.Maui.Controls.Brush
 ~Microsoft.Maui.Controls.BoxView.Fill.set -> void
 ~Microsoft.Maui.Controls.BoxView.On<T>() -> Microsoft.Maui.Controls.IPlatformElementConfiguration<T, Microsoft.Maui.Controls.BoxView>
-Microsoft.Maui.Controls.BoxView.~BoxView() -> void
 Microsoft.Maui.Controls.Brush
 Microsoft.Maui.Controls.Brush.Brush() -> void
 Microsoft.Maui.Controls.BrushTypeConverter
@@ -316,6 +568,8 @@ Microsoft.Maui.Controls.Button.FontAutoScalingEnabled.set -> void
 ~Microsoft.Maui.Controls.Button.FontFamily.set -> void
 Microsoft.Maui.Controls.Button.FontSize.get -> double
 Microsoft.Maui.Controls.Button.FontSize.set -> void
+Microsoft.Maui.Controls.Button.HorizontalTextAlignment.get -> Microsoft.Maui.TextAlignment
+Microsoft.Maui.Controls.Button.HorizontalTextAlignment.set -> void
 ~Microsoft.Maui.Controls.Button.ImageSource.get -> Microsoft.Maui.Controls.ImageSource
 ~Microsoft.Maui.Controls.Button.ImageSource.set -> void
 Microsoft.Maui.Controls.Button.IsPressed.get -> bool
@@ -335,6 +589,8 @@ Microsoft.Maui.Controls.Button.SendReleased() -> void
 ~Microsoft.Maui.Controls.Button.TextColor.set -> void
 Microsoft.Maui.Controls.Button.TextTransform.get -> Microsoft.Maui.TextTransform
 Microsoft.Maui.Controls.Button.TextTransform.set -> void
+Microsoft.Maui.Controls.Button.VerticalTextAlignment.get -> Microsoft.Maui.TextAlignment
+Microsoft.Maui.Controls.Button.VerticalTextAlignment.set -> void
 Microsoft.Maui.Controls.ButtonsMask
 Microsoft.Maui.Controls.ButtonsMask.Primary = 1 -> Microsoft.Maui.Controls.ButtonsMask
 Microsoft.Maui.Controls.ButtonsMask.Secondary = 2 -> Microsoft.Maui.Controls.ButtonsMask
@@ -558,6 +814,23 @@ Microsoft.Maui.Controls.ConstraintType
 Microsoft.Maui.Controls.ConstraintType.Constant = 2 -> Microsoft.Maui.Controls.ConstraintType
 Microsoft.Maui.Controls.ConstraintType.RelativeToParent = 0 -> Microsoft.Maui.Controls.ConstraintType
 Microsoft.Maui.Controls.ConstraintType.RelativeToView = 1 -> Microsoft.Maui.Controls.ConstraintType
+Microsoft.Maui.Controls.ContentButton
+Microsoft.Maui.Controls.ContentButton.BorderColor.get -> Microsoft.Maui.Graphics.Color?
+Microsoft.Maui.Controls.ContentButton.BorderColor.set -> void
+Microsoft.Maui.Controls.ContentButton.BorderWidth.get -> double
+Microsoft.Maui.Controls.ContentButton.BorderWidth.set -> void
+Microsoft.Maui.Controls.ContentButton.Clicked -> System.EventHandler?
+Microsoft.Maui.Controls.ContentButton.Command.get -> System.Windows.Input.ICommand?
+Microsoft.Maui.Controls.ContentButton.Command.set -> void
+Microsoft.Maui.Controls.ContentButton.CommandParameter.get -> object?
+Microsoft.Maui.Controls.ContentButton.CommandParameter.set -> void
+Microsoft.Maui.Controls.ContentButton.ContentButton() -> void
+Microsoft.Maui.Controls.ContentButton.CornerRadius.get -> int
+Microsoft.Maui.Controls.ContentButton.CornerRadius.set -> void
+Microsoft.Maui.Controls.ContentButton.IsPressed.get -> bool
+Microsoft.Maui.Controls.ContentButton.On<T>() -> Microsoft.Maui.Controls.IPlatformElementConfiguration<T, Microsoft.Maui.Controls.ContentButton!>!
+Microsoft.Maui.Controls.ContentButton.Pressed -> System.EventHandler?
+Microsoft.Maui.Controls.ContentButton.Released -> System.EventHandler?
 Microsoft.Maui.Controls.ContentPage
 ~Microsoft.Maui.Controls.ContentPage.Content.get -> Microsoft.Maui.Controls.View
 ~Microsoft.Maui.Controls.ContentPage.Content.set -> void
@@ -591,6 +864,8 @@ Microsoft.Maui.Controls.ControlTemplate
 Microsoft.Maui.Controls.ControlTemplate.ControlTemplate() -> void
 ~Microsoft.Maui.Controls.ControlTemplate.ControlTemplate(System.Func<object> createTemplate) -> void
 ~Microsoft.Maui.Controls.ControlTemplate.ControlTemplate(System.Type type) -> void
+~Microsoft.Maui.Controls.ControlTemplate.TargetType.get -> System.Type
+~Microsoft.Maui.Controls.ControlTemplate.TargetType.set -> void
 Microsoft.Maui.Controls.ControlsColorExtensions
 Microsoft.Maui.Controls.CurrentItemChangedEventArgs
 ~Microsoft.Maui.Controls.CurrentItemChangedEventArgs.CurrentItem.get -> object
@@ -605,6 +880,7 @@ Microsoft.Maui.Controls.DataPackage.DataPackage() -> void
 ~Microsoft.Maui.Controls.DataPackage.View.get -> Microsoft.Maui.Controls.DataPackageView
 Microsoft.Maui.Controls.DataPackageOperation
 Microsoft.Maui.Controls.DataPackageOperation.Copy = 1 -> Microsoft.Maui.Controls.DataPackageOperation
+Microsoft.Maui.Controls.DataPackageOperation.Move = 2 -> Microsoft.Maui.Controls.DataPackageOperation
 Microsoft.Maui.Controls.DataPackageOperation.None = 0 -> Microsoft.Maui.Controls.DataPackageOperation
 Microsoft.Maui.Controls.DataPackagePropertySet
 ~Microsoft.Maui.Controls.DataPackagePropertySet.Add(string key, object value) -> void
@@ -1090,6 +1366,8 @@ Microsoft.Maui.Controls.GroupableItemsView
 Microsoft.Maui.Controls.GroupableItemsView.GroupableItemsView() -> void
 Microsoft.Maui.Controls.GroupableItemsView.IsGrouped.get -> bool
 Microsoft.Maui.Controls.GroupableItemsView.IsGrouped.set -> void
+Microsoft.Maui.Controls.GroupableItemsView.ScrollToGroup(int groupIndex, bool animate = true) -> void
+Microsoft.Maui.Controls.GroupableItemsView.ScrollToGroup(object! group, bool animate = true) -> void
 Microsoft.Maui.Controls.HandlerAttribute
 ~Microsoft.Maui.Controls.HandlerAttribute.HandlerAttribute(System.Type handler, System.Type target) -> void
 ~Microsoft.Maui.Controls.HandlerAttribute.HandlerAttribute(System.Type handler, System.Type target, System.Type[] supportedVisuals) -> void
@@ -1383,10 +1661,11 @@ Microsoft.Maui.Controls.IPinchGestureController.IsPinching.set -> void
 ~Microsoft.Maui.Controls.IPinchGestureController.SendPinch(Microsoft.Maui.Controls.Element sender, double scale, Microsoft.Maui.Graphics.Point currentScalePoint) -> void
 ~Microsoft.Maui.Controls.IPinchGestureController.SendPinchCanceled(Microsoft.Maui.Controls.Element sender) -> void
 ~Microsoft.Maui.Controls.IPinchGestureController.SendPinchEnded(Microsoft.Maui.Controls.Element sender) -> void
-~Microsoft.Maui.Controls.IPinchGestureController.SendPinchStarted(Microsoft.Maui.Controls.Element sender, Microsoft.Maui.Graphics.Point intialScalePoint) -> void
+~Microsoft.Maui.Controls.IPinchGestureController.SendPinchStarted(Microsoft.Maui.Controls.Element sender, Microsoft.Maui.Graphics.Point initialScalePoint) -> void
 ~Microsoft.Maui.Controls.IPlatformElementConfiguration<TPlatform, TElement>
 Microsoft.Maui.Controls.IQueryAttributable
 ~Microsoft.Maui.Controls.IQueryAttributable.ApplyQueryAttributes(System.Collections.Generic.IDictionary<string, object> query) -> void
+Microsoft.Maui.Controls.IQueryAttributable.ApplyQueryProperties(System.Collections.Generic.IDictionary<string!, object!>! query, System.Collections.Generic.IDictionary<string!, object!>! previousQuery) -> void
 Microsoft.Maui.Controls.IRegisterable
 Microsoft.Maui.Controls.IScrollViewController
 ~Microsoft.Maui.Controls.IScrollViewController.GetScrollPositionForElement(Microsoft.Maui.Controls.VisualElement item, Microsoft.Maui.Controls.ScrollToPosition position) -> Microsoft.Maui.Graphics.Point
@@ -1573,13 +1852,23 @@ Microsoft.Maui.Controls.IWindowCreator.CreateWindow(Microsoft.Maui.Controls.Appl
 Microsoft.Maui.Controls.Image
 Microsoft.Maui.Controls.Image.Aspect.get -> Microsoft.Maui.Aspect
 Microsoft.Maui.Controls.Image.Aspect.set -> void
+~Microsoft.Maui.Controls.Image.ErrorSource.get -> Microsoft.Maui.Controls.ImageSource
+~Microsoft.Maui.Controls.Image.ErrorSource.set -> void
 Microsoft.Maui.Controls.Image.Image() -> void
+Microsoft.Maui.Controls.Image.ImageFailed -> System.EventHandler<Microsoft.Maui.Controls.ImageFailedEventArgs>
+Microsoft.Maui.Controls.Image.ImageLoaded -> System.EventHandler
 Microsoft.Maui.Controls.Image.IsAnimationPlaying.get -> bool
 Microsoft.Maui.Controls.Image.IsAnimationPlaying.set -> void
 Microsoft.Maui.Controls.Image.IsLoading.get -> bool
 Microsoft.Maui.Controls.Image.IsOpaque.get -> bool
 Microsoft.Maui.Controls.Image.IsOpaque.set -> void
+Microsoft.Maui.Controls.Image.KeepPreviousImageWhileLoading.get -> bool
+Microsoft.Maui.Controls.Image.KeepPreviousImageWhileLoading.set -> void
+Microsoft.Maui.Controls.Image.LoadingState.get -> Microsoft.Maui.Controls.ImageLoadingState
 ~Microsoft.Maui.Controls.Image.On<T>() -> Microsoft.Maui.Controls.IPlatformElementConfiguration<T, Microsoft.Maui.Controls.Image>
+~Microsoft.Maui.Controls.Image.PlaceholderSource.get -> Microsoft.Maui.Controls.ImageSource
+~Microsoft.Maui.Controls.Image.PlaceholderSource.set -> void
+Microsoft.Maui.Controls.Image.Reload() -> void
 ~Microsoft.Maui.Controls.Image.Source.get -> Microsoft.Maui.Controls.ImageSource
 ~Microsoft.Maui.Controls.Image.Source.set -> void
 Microsoft.Maui.Controls.ImageButton
@@ -1621,6 +1910,14 @@ Microsoft.Maui.Controls.ImageCell
 Microsoft.Maui.Controls.ImageCell.ImageCell() -> void
 ~Microsoft.Maui.Controls.ImageCell.ImageSource.get -> Microsoft.Maui.Controls.ImageSource
 ~Microsoft.Maui.Controls.ImageCell.ImageSource.set -> void
+Microsoft.Maui.Controls.ImageFailedEventArgs
+Microsoft.Maui.Controls.ImageFailedEventArgs.Exception.get -> System.Exception!
+Microsoft.Maui.Controls.ImageFailedEventArgs.ImageFailedEventArgs(System.Exception! exception) -> void
+Microsoft.Maui.Controls.ImageLoadingState
+Microsoft.Maui.Controls.ImageLoadingState.Failed = 3 -> Microsoft.Maui.Controls.ImageLoadingState
+Microsoft.Maui.Controls.ImageLoadingState.Idle = 0 -> Microsoft.Maui.Controls.ImageLoadingState
+Microsoft.Maui.Controls.ImageLoadingState.Loaded = 2 -> Microsoft.Maui.Controls.ImageLoadingState
+Microsoft.Maui.Controls.ImageLoadingState.Loading = 1 -> Microsoft.Maui.Controls.ImageLoadingState
 Microsoft.Maui.Controls.ImageSource
 Microsoft.Maui.Controls.ImageSource.ImageSource() -> void
 Microsoft.Maui.Controls.ImageSource.InvalidateStyle() -> void
@@ -1654,7 +1951,6 @@ Microsoft.Maui.Controls.IndicatorView.Position.get -> int
 Microsoft.Maui.Controls.IndicatorView.Position.set -> void
 ~Microsoft.Maui.Controls.IndicatorView.SelectedIndicatorColor.get -> Microsoft.Maui.Graphics.Color
 ~Microsoft.Maui.Controls.IndicatorView.SelectedIndicatorColor.set -> void
-Microsoft.Maui.Controls.IndicatorView.~IndicatorView() -> void
 Microsoft.Maui.Controls.InitializationFlags
 Microsoft.Maui.Controls.InitializationFlags.DisableCss = 1 -> Microsoft.Maui.Controls.InitializationFlags
 Microsoft.Maui.Controls.InitializationFlags.SkipRenderers = 2 -> Microsoft.Maui.Controls.InitializationFlags
@@ -1935,12 +2231,14 @@ Microsoft.Maui.Controls.Internals.ProfileDatum.Ticks -> long
 Microsoft.Maui.Controls.Internals.PromptArguments
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Accept.get -> string
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Cancel.get -> string
+~Microsoft.Maui.Controls.Internals.PromptArguments.InitialSelection.get -> Microsoft.Maui.Controls.PromptTextSelection
 ~Microsoft.Maui.Controls.Internals.PromptArguments.InitialValue.get -> string
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Keyboard.get -> Microsoft.Maui.Keyboard
 Microsoft.Maui.Controls.Internals.PromptArguments.MaxLength.get -> int
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Message.get -> string
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Placeholder.get -> string
 ~Microsoft.Maui.Controls.Internals.PromptArguments.PromptArguments(string title, string message, string accept = "OK", string cancel = "Cancel", string placeholder = null, int maxLength = -1, Microsoft.Maui.Keyboard keyboard = null, string initialValue = "") -> void
+~Microsoft.Maui.Controls.Internals.PromptArguments.PromptArguments(string title, string message, string accept, string cancel, string placeholder, int maxLength, Microsoft.Maui.Keyboard keyboard, string initialValue, Microsoft.Maui.Controls.PromptTextSelection initialSelection) -> void
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Result.get -> System.Threading.Tasks.TaskCompletionSource<string>
 ~Microsoft.Maui.Controls.Internals.PromptArguments.SetResult(string text) -> void
 ~Microsoft.Maui.Controls.Internals.PromptArguments.Title.get -> string
@@ -2037,6 +2335,7 @@ Microsoft.Maui.Controls.Internals.TextTransformUtilites
 Microsoft.Maui.Controls.Internals.TextTransformUtilities
 Microsoft.Maui.Controls.Internals.TypedBinding<TSource, TProperty>
 ~Microsoft.Maui.Controls.Internals.TypedBinding<TSource, TProperty>.TypedBinding(System.Func<TSource, (TProperty value, bool success)> getter, System.Action<TSource, TProperty> setter, System.Tuple<System.Func<TSource, object>, string>[] handlers) -> void
+~Microsoft.Maui.Controls.Internals.TypedBinding<TSource, TProperty>.TypedBinding(System.Func<TSource, (TProperty value, bool success)> getter, System.Action<TSource, TProperty> setter, int listenerCount, Microsoft.Maui.Controls.Internals.TypedBindingSubscriber<TSource> subscriber) -> void
 Microsoft.Maui.Controls.Internals.TypedBindingBase
 ~Microsoft.Maui.Controls.Internals.TypedBindingBase.Converter.get -> Microsoft.Maui.Controls.IValueConverter
 ~Microsoft.Maui.Controls.Internals.TypedBindingBase.Converter.set -> void
@@ -2047,6 +2346,10 @@ Microsoft.Maui.Controls.Internals.TypedBindingBase
 ~Microsoft.Maui.Controls.Internals.TypedBindingBase.Source.get -> object
 ~Microsoft.Maui.Controls.Internals.TypedBindingBase.Source.set -> void
 ~Microsoft.Maui.Controls.Internals.TypedBindingBase.UpdateSourceEventName.set -> void
+Microsoft.Maui.Controls.Internals.TypedBindingListeners
+Microsoft.Maui.Controls.Internals.TypedBindingListeners.Listen<T>(T part, string! propertyName) -> void
+Microsoft.Maui.Controls.Internals.TypedBindingListeners.TypedBindingListeners() -> void
+Microsoft.Maui.Controls.Internals.TypedBindingSubscriber<TSource>
 Microsoft.Maui.Controls.InvalidNavigationException
 Microsoft.Maui.Controls.InvalidNavigationException.InvalidNavigationException() -> void
 ~Microsoft.Maui.Controls.InvalidNavigationException.InvalidNavigationException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) -> void
@@ -2155,6 +2458,8 @@ Microsoft.Maui.Controls.Label.FontSize.set -> void
 ~Microsoft.Maui.Controls.Label.FormattedText.set -> void
 Microsoft.Maui.Controls.Label.HorizontalTextAlignment.get -> Microsoft.Maui.TextAlignment
 Microsoft.Maui.Controls.Label.HorizontalTextAlignment.set -> void
+Microsoft.Maui.Controls.Label.IsTextSelectable.get -> bool
+Microsoft.Maui.Controls.Label.IsTextSelectable.set -> void
 Microsoft.Maui.Controls.Label.Label() -> void
 Microsoft.Maui.Controls.Label.LineBreakMode.get -> Microsoft.Maui.LineBreakMode
 Microsoft.Maui.Controls.Label.LineBreakMode.set -> void
@@ -2177,7 +2482,6 @@ Microsoft.Maui.Controls.Label.TextType.get -> Microsoft.Maui.TextType
 Microsoft.Maui.Controls.Label.TextType.set -> void
 Microsoft.Maui.Controls.Label.VerticalTextAlignment.get -> Microsoft.Maui.TextAlignment
 Microsoft.Maui.Controls.Label.VerticalTextAlignment.set -> void
-Microsoft.Maui.Controls.Label.~Label() -> void
 Microsoft.Maui.Controls.Layout
 ~Microsoft.Maui.Controls.Layout.Add(Microsoft.Maui.IView child) -> void
 Microsoft.Maui.Controls.Layout.CascadeInputTransparent.get -> bool
@@ -2609,14 +2913,14 @@ Microsoft.Maui.Controls.Page.Disappearing -> System.EventHandler
 ~Microsoft.Maui.Controls.Page.DisplayAlertAsync(string title, string message, string cancel) -> System.Threading.Tasks.Task
 ~Microsoft.Maui.Controls.Page.DisplayAlertAsync(string title, string message, string cancel, Microsoft.Maui.FlowDirection flowDirection) -> System.Threading.Tasks.Task
 ~Microsoft.Maui.Controls.Page.DisplayPromptAsync(string title, string message, string accept = "OK", string cancel = "Cancel", string placeholder = null, int maxLength = -1, Microsoft.Maui.Keyboard keyboard = null, string initialValue = "") -> System.Threading.Tasks.Task<string>
+~Microsoft.Maui.Controls.Page.DisplayPromptAsync(string title, string message, string accept, string cancel, string placeholder, int maxLength, Microsoft.Maui.Keyboard keyboard, string initialValue, Microsoft.Maui.Controls.PromptTextSelection initialSelection) -> System.Threading.Tasks.Task<string>
+~Microsoft.Maui.Controls.Page.DisplayPromptAsync(string title, string message, string accept, string cancel, string placeholder, int maxLength, Microsoft.Maui.Keyboard keyboard, string initialValue, Microsoft.Maui.Controls.PromptTextSelectionPreset initialSelection) -> System.Threading.Tasks.Task<string>
 Microsoft.Maui.Controls.Page.ForceLayout() -> void
 ~Microsoft.Maui.Controls.Page.IconImageSource.get -> Microsoft.Maui.Controls.ImageSource
 ~Microsoft.Maui.Controls.Page.IconImageSource.set -> void
 Microsoft.Maui.Controls.Page.IgnoresContainerArea.get -> bool
 Microsoft.Maui.Controls.Page.IgnoresContainerArea.set -> void
 ~Microsoft.Maui.Controls.Page.InternalChildren.get -> System.Collections.ObjectModel.ObservableCollection<Microsoft.Maui.Controls.Element>
-Microsoft.Maui.Controls.Page.IsBusy.get -> bool
-Microsoft.Maui.Controls.Page.IsBusy.set -> void
 Microsoft.Maui.Controls.Page.LayoutChanged -> System.EventHandler
 ~Microsoft.Maui.Controls.Page.MenuBarItems.get -> System.Collections.Generic.IList<Microsoft.Maui.Controls.MenuBarItem>
 Microsoft.Maui.Controls.Page.NavigatedFrom -> System.EventHandler<Microsoft.Maui.Controls.NavigatedFromEventArgs>
@@ -2663,6 +2967,8 @@ Microsoft.Maui.Controls.Picker.FontSize.get -> double
 Microsoft.Maui.Controls.Picker.FontSize.set -> void
 Microsoft.Maui.Controls.Picker.HorizontalTextAlignment.get -> Microsoft.Maui.TextAlignment
 Microsoft.Maui.Controls.Picker.HorizontalTextAlignment.set -> void
+Microsoft.Maui.Controls.Picker.IsClearButtonVisible.get -> bool
+Microsoft.Maui.Controls.Picker.IsClearButtonVisible.set -> void
 Microsoft.Maui.Controls.Picker.IsOpen.get -> bool
 Microsoft.Maui.Controls.Picker.IsOpen.set -> void
 ~Microsoft.Maui.Controls.Picker.ItemDisplayBinding.get -> Microsoft.Maui.Controls.BindingBase
@@ -2673,6 +2979,8 @@ Microsoft.Maui.Controls.Picker.IsOpen.set -> void
 ~Microsoft.Maui.Controls.Picker.On<T>() -> Microsoft.Maui.Controls.IPlatformElementConfiguration<T, Microsoft.Maui.Controls.Picker>
 Microsoft.Maui.Controls.Picker.Opened -> System.EventHandler<Microsoft.Maui.Controls.PickerOpenedEventArgs>
 Microsoft.Maui.Controls.Picker.Picker() -> void
+Microsoft.Maui.Controls.Picker.PresentationMode.get -> Microsoft.Maui.PickerPresentationMode
+Microsoft.Maui.Controls.Picker.PresentationMode.set -> void
 Microsoft.Maui.Controls.Picker.SelectedIndex.get -> int
 Microsoft.Maui.Controls.Picker.SelectedIndex.set -> void
 Microsoft.Maui.Controls.Picker.SelectedIndexChanged -> System.EventHandler
@@ -2707,14 +3015,12 @@ Microsoft.Maui.Controls.Platform.ElementChangedEventArgs<TElement>.OldElement.ge
 Microsoft.Maui.Controls.Platform.IAlertManager
 Microsoft.Maui.Controls.Platform.IAlertManager.RequestActionSheet(Microsoft.Maui.Controls.Page! page, Microsoft.Maui.Controls.Internals.ActionSheetArguments! arguments) -> void
 Microsoft.Maui.Controls.Platform.IAlertManager.RequestAlert(Microsoft.Maui.Controls.Page! page, Microsoft.Maui.Controls.Internals.AlertArguments! arguments) -> void
-Microsoft.Maui.Controls.Platform.IAlertManager.RequestPageBusy(Microsoft.Maui.Controls.Page! page, bool isBusy) -> void
 Microsoft.Maui.Controls.Platform.IAlertManager.RequestPrompt(Microsoft.Maui.Controls.Page! page, Microsoft.Maui.Controls.Internals.PromptArguments! arguments) -> void
 Microsoft.Maui.Controls.Platform.IAlertManager.Subscribe() -> void
 Microsoft.Maui.Controls.Platform.IAlertManager.Unsubscribe() -> void
 Microsoft.Maui.Controls.Platform.IAlertManagerSubscription
 Microsoft.Maui.Controls.Platform.IAlertManagerSubscription.OnActionSheetRequested(Microsoft.Maui.Controls.Page! sender, Microsoft.Maui.Controls.Internals.ActionSheetArguments! arguments) -> void
 Microsoft.Maui.Controls.Platform.IAlertManagerSubscription.OnAlertRequested(Microsoft.Maui.Controls.Page! sender, Microsoft.Maui.Controls.Internals.AlertArguments! arguments) -> void
-Microsoft.Maui.Controls.Platform.IAlertManagerSubscription.OnPageBusy(Microsoft.Maui.Controls.Page! sender, bool enabled) -> void
 Microsoft.Maui.Controls.Platform.IAlertManagerSubscription.OnPromptRequested(Microsoft.Maui.Controls.Page! sender, Microsoft.Maui.Controls.Internals.PromptArguments! arguments) -> void
 Microsoft.Maui.Controls.Platform.IGesturePlatformManager
 Microsoft.Maui.Controls.Platform.IGesturePlatformManagerFactory
@@ -2752,6 +3058,7 @@ Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.AppCompat.Applicat
 Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.AppCompat.NavigationPage
 Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Application
 Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button
+Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ContentButton
 Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Entry
 Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImageButton
 Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImeFlags
@@ -3003,6 +3310,16 @@ Microsoft.Maui.Controls.ProgressBar.ProgressBar() -> void
 ~Microsoft.Maui.Controls.ProgressBar.ProgressColor.get -> Microsoft.Maui.Graphics.Color
 ~Microsoft.Maui.Controls.ProgressBar.ProgressColor.set -> void
 ~Microsoft.Maui.Controls.ProgressBar.ProgressTo(double value, uint length, Microsoft.Maui.Easing easing) -> System.Threading.Tasks.Task<bool>
+Microsoft.Maui.Controls.PromptTextSelection
+Microsoft.Maui.Controls.PromptTextSelection.Equals(Microsoft.Maui.Controls.PromptTextSelection? other) -> bool
+Microsoft.Maui.Controls.PromptTextSelection.IsAll.get -> bool
+Microsoft.Maui.Controls.PromptTextSelection.IsNone.get -> bool
+Microsoft.Maui.Controls.PromptTextSelection.Length.get -> int
+Microsoft.Maui.Controls.PromptTextSelection.PromptTextSelection(int start, int length) -> void
+Microsoft.Maui.Controls.PromptTextSelection.Start.get -> int
+Microsoft.Maui.Controls.PromptTextSelectionPreset
+Microsoft.Maui.Controls.PromptTextSelectionPreset.All = 0 -> Microsoft.Maui.Controls.PromptTextSelectionPreset
+Microsoft.Maui.Controls.PromptTextSelectionPreset.None = 1 -> Microsoft.Maui.Controls.PromptTextSelectionPreset
 Microsoft.Maui.Controls.PropertyChangingEventArgs
 ~Microsoft.Maui.Controls.PropertyChangingEventArgs.PropertyChangingEventArgs(string propertyName) -> void
 Microsoft.Maui.Controls.PropertyChangingEventHandler
@@ -3016,6 +3333,7 @@ Microsoft.Maui.Controls.QueryPropertyAttribute
 ~Microsoft.Maui.Controls.QueryPropertyAttribute.Name.get -> string
 ~Microsoft.Maui.Controls.QueryPropertyAttribute.QueryId.get -> string
 ~Microsoft.Maui.Controls.QueryPropertyAttribute.QueryPropertyAttribute(string name, string queryId) -> void
+Microsoft.Maui.Controls.QueryPropertyConversion
 Microsoft.Maui.Controls.RadialGradientBrush
 Microsoft.Maui.Controls.RadialGradientBrush.Center.get -> Microsoft.Maui.Graphics.Point
 Microsoft.Maui.Controls.RadialGradientBrush.Center.set -> void
@@ -3061,11 +3379,23 @@ Microsoft.Maui.Controls.RadioButton.TextTransform.set -> void
 Microsoft.Maui.Controls.RadioButtonGroup
 Microsoft.Maui.Controls.ReferenceTypeConverter
 Microsoft.Maui.Controls.ReferenceTypeConverter.ReferenceTypeConverter() -> void
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorContext
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorContext.Progress.get -> double
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorContext.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorContext.State.get -> Microsoft.Maui.Controls.RefreshIndicatorState
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorState
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorState.Armed = 2 -> Microsoft.Maui.Controls.RefreshIndicatorState
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorState.Completing = 4 -> Microsoft.Maui.Controls.RefreshIndicatorState
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorState.Idle = 0 -> Microsoft.Maui.Controls.RefreshIndicatorState
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorState.Pulling = 1 -> Microsoft.Maui.Controls.RefreshIndicatorState
+[MAUIREFRESH0001]Microsoft.Maui.Controls.RefreshIndicatorState.Refreshing = 3 -> Microsoft.Maui.Controls.RefreshIndicatorState
 Microsoft.Maui.Controls.RefreshView
 ~Microsoft.Maui.Controls.RefreshView.Command.get -> System.Windows.Input.ICommand
 ~Microsoft.Maui.Controls.RefreshView.Command.set -> void
 ~Microsoft.Maui.Controls.RefreshView.CommandParameter.get -> object
 ~Microsoft.Maui.Controls.RefreshView.CommandParameter.set -> void
+Microsoft.Maui.Controls.RefreshView.IndicatorTemplate.get -> Microsoft.Maui.Controls.DataTemplate?
+Microsoft.Maui.Controls.RefreshView.IndicatorTemplate.set -> void
 Microsoft.Maui.Controls.RefreshView.IsRefreshEnabled.get -> bool
 Microsoft.Maui.Controls.RefreshView.IsRefreshEnabled.set -> void
 Microsoft.Maui.Controls.RefreshView.IsRefreshing.get -> bool
@@ -3150,6 +3480,10 @@ Microsoft.Maui.Controls.RowDefinitionCollection.RowDefinitionCollection() -> voi
 ~Microsoft.Maui.Controls.RowDefinitionCollection.RowDefinitionCollection(params Microsoft.Maui.Controls.RowDefinition[] definitions) -> void
 Microsoft.Maui.Controls.RowDefinitionCollectionTypeConverter
 Microsoft.Maui.Controls.RowDefinitionCollectionTypeConverter.RowDefinitionCollectionTypeConverter() -> void
+Microsoft.Maui.Controls.ScrollAnchorMode
+Microsoft.Maui.Controls.ScrollAnchorMode.End = 2 -> Microsoft.Maui.Controls.ScrollAnchorMode
+Microsoft.Maui.Controls.ScrollAnchorMode.None = 0 -> Microsoft.Maui.Controls.ScrollAnchorMode
+Microsoft.Maui.Controls.ScrollAnchorMode.Start = 1 -> Microsoft.Maui.Controls.ScrollAnchorMode
 Microsoft.Maui.Controls.ScrollMode
 Microsoft.Maui.Controls.ScrollMode.Auto = 2 -> Microsoft.Maui.Controls.ScrollMode
 Microsoft.Maui.Controls.ScrollMode.Disabled = 0 -> Microsoft.Maui.Controls.ScrollMode
@@ -3325,6 +3659,11 @@ Microsoft.Maui.Controls.SearchHandler.Unfocused -> System.EventHandler<System.Ev
 Microsoft.Maui.Controls.SearchHandler.VerticalTextAlignment.get -> Microsoft.Maui.TextAlignment
 Microsoft.Maui.Controls.SearchHandler.VerticalTextAlignment.set -> void
 Microsoft.Maui.Controls.SelectableItemsView
+Microsoft.Maui.Controls.SelectableItemsView.ItemTapped -> System.EventHandler<Microsoft.Maui.Controls.ItemTappedEventArgs>
+~Microsoft.Maui.Controls.SelectableItemsView.ItemTappedCommand.get -> System.Windows.Input.ICommand
+~Microsoft.Maui.Controls.SelectableItemsView.ItemTappedCommand.set -> void
+~Microsoft.Maui.Controls.SelectableItemsView.ItemTappedCommandParameter.get -> object
+~Microsoft.Maui.Controls.SelectableItemsView.ItemTappedCommandParameter.set -> void
 Microsoft.Maui.Controls.SelectableItemsView.SelectableItemsView() -> void
 ~Microsoft.Maui.Controls.SelectableItemsView.SelectedItem.get -> object
 ~Microsoft.Maui.Controls.SelectableItemsView.SelectedItem.set -> void
@@ -3664,7 +4003,6 @@ Microsoft.Maui.Controls.Shapes.Shape.StrokeMiterLimit.get -> double
 Microsoft.Maui.Controls.Shapes.Shape.StrokeMiterLimit.set -> void
 Microsoft.Maui.Controls.Shapes.Shape.StrokeThickness.get -> double
 Microsoft.Maui.Controls.Shapes.Shape.StrokeThickness.set -> void
-Microsoft.Maui.Controls.Shapes.Shape.~Shape() -> void
 Microsoft.Maui.Controls.Shapes.SkewTransform
 Microsoft.Maui.Controls.Shapes.SkewTransform.AngleX.get -> double
 Microsoft.Maui.Controls.Shapes.SkewTransform.AngleX.set -> void
@@ -3910,14 +4248,22 @@ Microsoft.Maui.Controls.Span.LineHeight.set -> void
 Microsoft.Maui.Controls.Span.Span() -> void
 ~Microsoft.Maui.Controls.Span.Style.get -> Microsoft.Maui.Controls.Style
 ~Microsoft.Maui.Controls.Span.Style.set -> void
+~Microsoft.Maui.Controls.Span.StyleClass.get -> System.Collections.Generic.IList<string>
+~Microsoft.Maui.Controls.Span.StyleClass.set -> void
 ~Microsoft.Maui.Controls.Span.Text.get -> string
 ~Microsoft.Maui.Controls.Span.Text.set -> void
 ~Microsoft.Maui.Controls.Span.TextColor.get -> Microsoft.Maui.Graphics.Color
 ~Microsoft.Maui.Controls.Span.TextColor.set -> void
+~Microsoft.Maui.Controls.Span.TextDecorationColor.get -> Microsoft.Maui.Graphics.Color
+~Microsoft.Maui.Controls.Span.TextDecorationColor.set -> void
+Microsoft.Maui.Controls.Span.TextDecorationThickness.get -> double
+Microsoft.Maui.Controls.Span.TextDecorationThickness.set -> void
 Microsoft.Maui.Controls.Span.TextDecorations.get -> Microsoft.Maui.TextDecorations
 Microsoft.Maui.Controls.Span.TextDecorations.set -> void
 Microsoft.Maui.Controls.Span.TextTransform.get -> Microsoft.Maui.TextTransform
 Microsoft.Maui.Controls.Span.TextTransform.set -> void
+~Microsoft.Maui.Controls.Span.class.get -> System.Collections.Generic.IList<string>
+~Microsoft.Maui.Controls.Span.class.set -> void
 Microsoft.Maui.Controls.StackBase
 Microsoft.Maui.Controls.StackBase.Spacing.get -> double
 Microsoft.Maui.Controls.StackBase.Spacing.set -> void
@@ -3933,6 +4279,9 @@ Microsoft.Maui.Controls.StackLayoutManager.Measure(double widthConstraint, doubl
 Microsoft.Maui.Controls.StackOrientation
 Microsoft.Maui.Controls.StackOrientation.Horizontal = 1 -> Microsoft.Maui.Controls.StackOrientation
 Microsoft.Maui.Controls.StackOrientation.Vertical = 0 -> Microsoft.Maui.Controls.StackOrientation
+Microsoft.Maui.Controls.StateChangedEventArgs
+Microsoft.Maui.Controls.StateChangedEventArgs.StateChangedEventArgs(bool? value) -> void
+Microsoft.Maui.Controls.StateChangedEventArgs.Value.get -> bool?
 Microsoft.Maui.Controls.StateTrigger
 Microsoft.Maui.Controls.StateTrigger.IsActive.get -> bool
 Microsoft.Maui.Controls.StateTrigger.IsActive.set -> void
@@ -3964,6 +4313,8 @@ Microsoft.Maui.Controls.Stretch.None = 0 -> Microsoft.Maui.Controls.Stretch
 Microsoft.Maui.Controls.Stretch.Uniform = 2 -> Microsoft.Maui.Controls.Stretch
 Microsoft.Maui.Controls.Stretch.UniformToFill = 3 -> Microsoft.Maui.Controls.Stretch
 Microsoft.Maui.Controls.StructuredItemsView
+Microsoft.Maui.Controls.StructuredItemsView.AnchorMode.get -> Microsoft.Maui.Controls.ScrollAnchorMode
+Microsoft.Maui.Controls.StructuredItemsView.AnchorMode.set -> void
 ~Microsoft.Maui.Controls.StructuredItemsView.Footer.get -> object
 ~Microsoft.Maui.Controls.StructuredItemsView.Footer.set -> void
 ~Microsoft.Maui.Controls.StructuredItemsView.FooterTemplate.get -> Microsoft.Maui.Controls.DataTemplate
@@ -3972,10 +4323,13 @@ Microsoft.Maui.Controls.StructuredItemsView
 ~Microsoft.Maui.Controls.StructuredItemsView.Header.set -> void
 ~Microsoft.Maui.Controls.StructuredItemsView.HeaderTemplate.get -> Microsoft.Maui.Controls.DataTemplate
 ~Microsoft.Maui.Controls.StructuredItemsView.HeaderTemplate.set -> void
+Microsoft.Maui.Controls.StructuredItemsView.IsAnchored.get -> bool
 Microsoft.Maui.Controls.StructuredItemsView.ItemSizingStrategy.get -> Microsoft.Maui.Controls.ItemSizingStrategy
 Microsoft.Maui.Controls.StructuredItemsView.ItemSizingStrategy.set -> void
 ~Microsoft.Maui.Controls.StructuredItemsView.ItemsLayout.get -> Microsoft.Maui.Controls.IItemsLayout
 ~Microsoft.Maui.Controls.StructuredItemsView.ItemsLayout.set -> void
+Microsoft.Maui.Controls.StructuredItemsView.ScrollToEnd(bool animate = true) -> void
+Microsoft.Maui.Controls.StructuredItemsView.ScrollToStart(bool animate = true) -> void
 Microsoft.Maui.Controls.StructuredItemsView.StructuredItemsView() -> void
 Microsoft.Maui.Controls.Style
 Microsoft.Maui.Controls.Style.ApplyToDerivedTypes.get -> bool
@@ -3989,10 +4343,18 @@ Microsoft.Maui.Controls.Style.CanCascade.get -> bool
 Microsoft.Maui.Controls.Style.CanCascade.set -> void
 ~Microsoft.Maui.Controls.Style.Class.get -> string
 ~Microsoft.Maui.Controls.Style.Class.set -> void
+~Microsoft.Maui.Controls.Style.LazyInitialization.set -> void
 ~Microsoft.Maui.Controls.Style.Setters.get -> System.Collections.Generic.IList<Microsoft.Maui.Controls.Setter>
 ~Microsoft.Maui.Controls.Style.Style(System.Type targetType) -> void
+~Microsoft.Maui.Controls.Style.Style(string assemblyQualifiedTargetTypeName) -> void
 ~Microsoft.Maui.Controls.Style.TargetType.get -> System.Type
 ~Microsoft.Maui.Controls.Style.Triggers.get -> System.Collections.Generic.IList<Microsoft.Maui.Controls.TriggerBase>
+Microsoft.Maui.Controls.StyleSheets.CompiledCssRule
+~Microsoft.Maui.Controls.StyleSheets.CompiledCssRule.CompiledCssRule(string selector, System.Collections.Generic.KeyValuePair<string, string>[] declarations) -> void
+~Microsoft.Maui.Controls.StyleSheets.CompiledCssRule.CompiledCssRule(string selector, System.Collections.Generic.KeyValuePair<string, string>[] declarations, string media) -> void
+~Microsoft.Maui.Controls.StyleSheets.CompiledCssRule.Declarations.get -> System.Collections.Generic.KeyValuePair<string, string>[]
+~Microsoft.Maui.Controls.StyleSheets.CompiledCssRule.Media.get -> string
+~Microsoft.Maui.Controls.StyleSheets.CompiledCssRule.Selector.get -> string
 Microsoft.Maui.Controls.StyleSheets.StyleSheet
 Microsoft.Maui.Controls.StyleableElement
 Microsoft.Maui.Controls.StyleableElement.InvalidateStyle() -> void
@@ -4117,6 +4479,11 @@ Microsoft.Maui.Controls.Tab
 Microsoft.Maui.Controls.Tab.Tab() -> void
 Microsoft.Maui.Controls.TabBar
 Microsoft.Maui.Controls.TabBar.TabBar() -> void
+Microsoft.Maui.Controls.TabBarDisplayMode
+Microsoft.Maui.Controls.TabBarDisplayMode.Automatic = 1 -> Microsoft.Maui.Controls.TabBarDisplayMode
+Microsoft.Maui.Controls.TabBarDisplayMode.Default = 0 -> Microsoft.Maui.Controls.TabBarDisplayMode
+Microsoft.Maui.Controls.TabBarDisplayMode.Sidebar = 3 -> Microsoft.Maui.Controls.TabBarDisplayMode
+Microsoft.Maui.Controls.TabBarDisplayMode.TabBar = 2 -> Microsoft.Maui.Controls.TabBarDisplayMode
 Microsoft.Maui.Controls.TabbedPage
 ~Microsoft.Maui.Controls.TabbedPage.BarBackground.get -> Microsoft.Maui.Controls.Brush
 ~Microsoft.Maui.Controls.TabbedPage.BarBackground.set -> void
@@ -4127,6 +4494,8 @@ Microsoft.Maui.Controls.TabbedPage
 ~Microsoft.Maui.Controls.TabbedPage.On<T>() -> Microsoft.Maui.Controls.IPlatformElementConfiguration<T, Microsoft.Maui.Controls.TabbedPage>
 ~Microsoft.Maui.Controls.TabbedPage.SelectedTabColor.get -> Microsoft.Maui.Graphics.Color
 ~Microsoft.Maui.Controls.TabbedPage.SelectedTabColor.set -> void
+Microsoft.Maui.Controls.TabbedPage.TabBarDisplayMode.get -> Microsoft.Maui.Controls.TabBarDisplayMode
+Microsoft.Maui.Controls.TabbedPage.TabBarDisplayMode.set -> void
 Microsoft.Maui.Controls.TabbedPage.TabbedPage() -> void
 ~Microsoft.Maui.Controls.TabbedPage.UnselectedTabColor.get -> Microsoft.Maui.Graphics.Color
 ~Microsoft.Maui.Controls.TabbedPage.UnselectedTabColor.set -> void
@@ -4348,6 +4717,10 @@ Microsoft.Maui.Controls.ToolbarItem
 ~Microsoft.Maui.Controls.ToolbarItem.BadgeText.set -> void
 ~Microsoft.Maui.Controls.ToolbarItem.BadgeTextColor.get -> Microsoft.Maui.Graphics.Color
 ~Microsoft.Maui.Controls.ToolbarItem.BadgeTextColor.set -> void
+Microsoft.Maui.Controls.ToolbarItem.Group.get -> string?
+Microsoft.Maui.Controls.ToolbarItem.Group.set -> void
+Microsoft.Maui.Controls.ToolbarItem.IsVisible.get -> bool
+Microsoft.Maui.Controls.ToolbarItem.IsVisible.set -> void
 Microsoft.Maui.Controls.ToolbarItem.Order.get -> Microsoft.Maui.Controls.ToolbarItemOrder
 Microsoft.Maui.Controls.ToolbarItem.Order.set -> void
 Microsoft.Maui.Controls.ToolbarItem.Priority.get -> int
@@ -4363,6 +4736,21 @@ Microsoft.Maui.Controls.TouchEventArgs.IsInsideBounds.get -> bool
 Microsoft.Maui.Controls.TouchEventArgs.TouchEventArgs() -> void
 ~Microsoft.Maui.Controls.TouchEventArgs.TouchEventArgs(Microsoft.Maui.Graphics.PointF[] points, bool isInsideBounds) -> void
 ~Microsoft.Maui.Controls.TouchEventArgs.Touches.get -> Microsoft.Maui.Graphics.PointF[]
+Microsoft.Maui.Controls.TriStateCheckbox
+Microsoft.Maui.Controls.TriStateCheckbox.CheckedChanged -> System.EventHandler<Microsoft.Maui.Controls.StateChangedEventArgs!>?
+Microsoft.Maui.Controls.TriStateCheckbox.Color.get -> Microsoft.Maui.Graphics.Color?
+Microsoft.Maui.Controls.TriStateCheckbox.Color.set -> void
+Microsoft.Maui.Controls.TriStateCheckbox.Command.get -> System.Windows.Input.ICommand?
+Microsoft.Maui.Controls.TriStateCheckbox.Command.set -> void
+Microsoft.Maui.Controls.TriStateCheckbox.CommandParameter.get -> object?
+Microsoft.Maui.Controls.TriStateCheckbox.CommandParameter.set -> void
+Microsoft.Maui.Controls.TriStateCheckbox.Foreground.get -> Microsoft.Maui.Graphics.Paint?
+Microsoft.Maui.Controls.TriStateCheckbox.IsChecked.get -> bool?
+Microsoft.Maui.Controls.TriStateCheckbox.IsChecked.set -> void
+Microsoft.Maui.Controls.TriStateCheckbox.Toggle() -> void
+Microsoft.Maui.Controls.TriStateCheckbox.TriState.get -> bool
+Microsoft.Maui.Controls.TriStateCheckbox.TriState.set -> void
+Microsoft.Maui.Controls.TriStateCheckbox.TriStateCheckbox() -> void
 Microsoft.Maui.Controls.Trigger
 ~Microsoft.Maui.Controls.Trigger.Property.get -> Microsoft.Maui.Controls.BindableProperty
 ~Microsoft.Maui.Controls.Trigger.Property.set -> void
@@ -4541,7 +4929,6 @@ Microsoft.Maui.Controls.VisualElement.X.get -> double
 Microsoft.Maui.Controls.VisualElement.Y.get -> double
 Microsoft.Maui.Controls.VisualElement.ZIndex.get -> int
 Microsoft.Maui.Controls.VisualElement.ZIndex.set -> void
-Microsoft.Maui.Controls.VisualElement.~VisualElement() -> void
 Microsoft.Maui.Controls.VisualMarker
 Microsoft.Maui.Controls.VisualMarker.DefaultVisual
 Microsoft.Maui.Controls.VisualMarker.DefaultVisual.DefaultVisual() -> void
@@ -4753,9 +5140,6 @@ Microsoft.Maui.Controls.Xaml.IXamlTypeResolver
 ~Microsoft.Maui.Controls.Xaml.IXamlTypeResolver.TryResolve(string qualifiedTypeName, out System.Type type) -> bool
 Microsoft.Maui.Controls.Xaml.IXmlLineInfoProvider
 ~Microsoft.Maui.Controls.Xaml.IXmlLineInfoProvider.XmlLineInfo.get -> System.Xml.IXmlLineInfo
-Microsoft.Maui.Controls.Xaml.Internals.AllowImplicitXmlnsDeclarationAttribute
-Microsoft.Maui.Controls.Xaml.Internals.AllowImplicitXmlnsDeclarationAttribute.Allow.get -> bool
-Microsoft.Maui.Controls.Xaml.Internals.AllowImplicitXmlnsDeclarationAttribute.AllowImplicitXmlnsDeclarationAttribute(bool allow = true) -> void
 Microsoft.Maui.Controls.Xaml.Internals.INativeBindingService
 ~Microsoft.Maui.Controls.Xaml.Internals.INativeBindingService.TrySetBinding(object target, Microsoft.Maui.Controls.BindableProperty property, Microsoft.Maui.Controls.BindingBase binding) -> bool
 ~Microsoft.Maui.Controls.Xaml.Internals.INativeBindingService.TrySetBinding(object target, string propertyName, Microsoft.Maui.Controls.BindingBase binding) -> bool
@@ -4765,10 +5149,19 @@ Microsoft.Maui.Controls.Xaml.Internals.INativeValueConverterService
 Microsoft.Maui.Controls.Xaml.RequireServiceAttribute
 ~Microsoft.Maui.Controls.Xaml.RequireServiceAttribute.RequireServiceAttribute(System.Type[] serviceTypes) -> void
 ~Microsoft.Maui.Controls.Xaml.RequireServiceAttribute.ServiceTypes.get -> System.Type[]
+Microsoft.Maui.Controls.Xaml.XamlLineInfo
+Microsoft.Maui.Controls.Xaml.XamlLineInfo.Equals(Microsoft.Maui.Controls.Xaml.XamlLineInfo other) -> bool
+Microsoft.Maui.Controls.Xaml.XamlLineInfo.HasLineInfo() -> bool
+Microsoft.Maui.Controls.Xaml.XamlLineInfo.LineNumber.get -> int
+Microsoft.Maui.Controls.Xaml.XamlLineInfo.LinePosition.get -> int
+Microsoft.Maui.Controls.Xaml.XamlLineInfo.XamlLineInfo() -> void
+Microsoft.Maui.Controls.Xaml.XamlLineInfo.XamlLineInfo(int linenumber, int lineposition) -> void
 Microsoft.Maui.Controls.Xaml.XamlParseException
+Microsoft.Maui.Controls.Xaml.XamlParseException.XamlInfo.get -> Microsoft.Maui.Controls.Xaml.XamlLineInfo
 Microsoft.Maui.Controls.Xaml.XamlParseException.XamlParseException() -> void
 ~Microsoft.Maui.Controls.Xaml.XamlParseException.XamlParseException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) -> void
 ~Microsoft.Maui.Controls.Xaml.XamlParseException.XamlParseException(string message) -> void
+~Microsoft.Maui.Controls.Xaml.XamlParseException.XamlParseException(string message, Microsoft.Maui.Controls.Xaml.XamlLineInfo xamlInfo, System.Exception innerException = null) -> void
 ~Microsoft.Maui.Controls.Xaml.XamlParseException.XamlParseException(string message, System.Exception innerException) -> void
 ~Microsoft.Maui.Controls.Xaml.XamlParseException.XamlParseException(string message, System.Xml.IXmlLineInfo xmlInfo, System.Exception innerException = null) -> void
 ~Microsoft.Maui.Controls.Xaml.XamlParseException.XmlInfo.get -> System.Xml.IXmlLineInfo
@@ -5044,7 +5437,6 @@ const Microsoft.Maui.Controls.Cell.DefaultCellHeight = 40 -> int
 ~const Microsoft.Maui.Controls.FlyoutItem.LayoutStyle = "FlyoutItemLayoutStyle" -> string
 ~const Microsoft.Maui.Controls.Page.ActionSheetSignalName = "Microsoft.Maui.Controls.ShowActionSheet" -> string
 ~const Microsoft.Maui.Controls.Page.AlertSignalName = "Microsoft.Maui.Controls.SendAlert" -> string
-~const Microsoft.Maui.Controls.Page.BusySetSignalName = "Microsoft.Maui.Controls.BusySet" -> string
 ~const Microsoft.Maui.Controls.Page.PromptSignalName = "Microsoft.Maui.Controls.SendPrompt" -> string
 ~const Microsoft.Maui.Controls.PlatformConfiguration.TizenSpecific.ButtonStyle.Bottom = "bottom" -> string
 ~const Microsoft.Maui.Controls.PlatformConfiguration.TizenSpecific.ButtonStyle.Circle = "circle" -> string
@@ -5115,6 +5507,8 @@ const Microsoft.Maui.Controls.TitleBar.TitleHiddenState = "TitleCollapsed" -> st
 const Microsoft.Maui.Controls.TitleBar.TitleVisibleState = "TitleVisible" -> string!
 const Microsoft.Maui.Controls.TitleBar.TrailingHiddenState = "TrailingContentCollapsed" -> string!
 const Microsoft.Maui.Controls.TitleBar.TrailingVisibleState = "TrailingContentVisible" -> string!
+const Microsoft.Maui.Controls.TriStateCheckbox.IsCheckedVisualState = "IsChecked" -> string!
+const Microsoft.Maui.Controls.TriStateCheckbox.IsIndeterminateVisualState = "IsIndeterminate" -> string!
 ~const Microsoft.Maui.Controls.VisualStateManager.CommonStates.Disabled = "Disabled" -> string
 ~const Microsoft.Maui.Controls.VisualStateManager.CommonStates.Focused = "Focused" -> string
 ~const Microsoft.Maui.Controls.VisualStateManager.CommonStates.Normal = "Normal" -> string
@@ -5133,6 +5527,27 @@ override Microsoft.Maui.Controls.AbsoluteLayout.OnClear() -> void
 ~override Microsoft.Maui.Controls.AbsoluteLayout.OnRemove(int index, Microsoft.Maui.IView view) -> void
 ~override Microsoft.Maui.Controls.AbsoluteLayout.OnUpdate(int index, Microsoft.Maui.IView view, Microsoft.Maui.IView oldView) -> void
 override Microsoft.Maui.Controls.Animation.Reset() -> void
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.Cue.Equals(object? obj) -> bool
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.Cue.GetHashCode() -> int
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.Cue.ToString() -> string!
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.CueTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.CueTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.CueTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object!
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.CueTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object!
+override Microsoft.Maui.Controls.Animations.FadeTransition.ToString() -> string!
+override Microsoft.Maui.Controls.Animations.PageTransitionTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
+override Microsoft.Maui.Controls.Animations.PageTransitionTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+override Microsoft.Maui.Controls.Animations.PageTransitionTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
+override Microsoft.Maui.Controls.Animations.PageTransitionTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehavior.Equals(object? obj) -> bool
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehavior.GetHashCode() -> int
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehavior.ToString() -> string!
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehaviorTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehaviorTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehaviorTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object!
+[MAUIANIM0001]override Microsoft.Maui.Controls.Animations.RepeatBehaviorTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object!
+override Microsoft.Maui.Controls.Animations.ScaleTransition.ToString() -> string!
+override Microsoft.Maui.Controls.Animations.SlideTransition.ToString() -> string!
 ~override Microsoft.Maui.Controls.AppLinkEntry.ToString() -> string
 override Microsoft.Maui.Controls.Application.OnParentSet() -> void
 ~override Microsoft.Maui.Controls.BaseShellItem.OnPropertyChanged(string propertyName = null) -> void
@@ -5142,7 +5557,19 @@ override Microsoft.Maui.Controls.BindablePropertyConverter.CanConvertFrom(System
 override Microsoft.Maui.Controls.BindablePropertyConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
 override Microsoft.Maui.Controls.BindablePropertyConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
 override Microsoft.Maui.Controls.BindablePropertyConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+override Microsoft.Maui.Controls.Border.ComputeConstraintForView(Microsoft.Maui.Controls.View! view) -> Microsoft.Maui.Controls.LayoutConstraint
 override Microsoft.Maui.Controls.Border.OnPropertyChanged(string? propertyName = null) -> void
+override Microsoft.Maui.Controls.BottomSheetDetent.Equals(object? obj) -> bool
+override Microsoft.Maui.Controls.BottomSheetDetent.GetHashCode() -> int
+override Microsoft.Maui.Controls.BottomSheetDetent.ToString() -> string!
+override Microsoft.Maui.Controls.BottomSheetDetentCollectionTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
+override Microsoft.Maui.Controls.BottomSheetDetentCollectionTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+override Microsoft.Maui.Controls.BottomSheetDetentCollectionTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
+override Microsoft.Maui.Controls.BottomSheetDetentCollectionTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+override Microsoft.Maui.Controls.BottomSheetDetentTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
+override Microsoft.Maui.Controls.BottomSheetDetentTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+override Microsoft.Maui.Controls.BottomSheetDetentTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
+override Microsoft.Maui.Controls.BottomSheetDetentTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
 override Microsoft.Maui.Controls.BoundsTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
 override Microsoft.Maui.Controls.BoundsTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
 override Microsoft.Maui.Controls.BoundsTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
@@ -5210,6 +5637,9 @@ override Microsoft.Maui.Controls.Compatibility.RelativeLayout.OnMeasure(double w
 ~override Microsoft.Maui.Controls.Compatibility.StackLayout.ComputeConstraintForView(Microsoft.Maui.Controls.View view) -> Microsoft.Maui.Controls.LayoutConstraint
 override Microsoft.Maui.Controls.Compatibility.StackLayout.LayoutChildren(double x, double y, double width, double height) -> void
 override Microsoft.Maui.Controls.Compatibility.StackLayout.OnMeasure(double widthConstraint, double heightConstraint) -> Microsoft.Maui.SizeRequest
+override Microsoft.Maui.Controls.ContentButton.ChangeVisualState() -> void
+override Microsoft.Maui.Controls.ContentButton.IsEnabledCore.get -> bool
+override Microsoft.Maui.Controls.ContentButton.OnPropertyChanged(string? propertyName = null) -> void
 override Microsoft.Maui.Controls.ContentPage.ArrangeOverride(Microsoft.Maui.Graphics.Rect bounds) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Controls.ContentPage.InvalidateMeasureOverride() -> void
 override Microsoft.Maui.Controls.ContentPage.LayoutChildren(double x, double y, double width, double height) -> void
@@ -5301,6 +5731,7 @@ override Microsoft.Maui.Controls.GridLengthTypeConverter.ConvertTo(System.Compon
 ~override Microsoft.Maui.Controls.HtmlWebViewSource.Load(Microsoft.Maui.IWebViewDelegate renderer) -> void
 override Microsoft.Maui.Controls.Image.OnBindingContextChanged() -> void
 override Microsoft.Maui.Controls.Image.OnMeasure(double widthConstraint, double heightConstraint) -> Microsoft.Maui.SizeRequest
+~override Microsoft.Maui.Controls.Image.OnPropertyChanged(string propertyName = null) -> void
 override Microsoft.Maui.Controls.ImageButton.ChangeVisualState() -> void
 override Microsoft.Maui.Controls.ImageButton.IsEnabledCore.get -> bool
 override Microsoft.Maui.Controls.ImageButton.OnBindingContextChanged() -> void
@@ -5352,6 +5783,8 @@ override Microsoft.Maui.Controls.Page.OnBindingContextChanged() -> void
 override Microsoft.Maui.Controls.Page.OnParentSet() -> void
 override Microsoft.Maui.Controls.Page.OnSizeAllocated(double width, double height) -> void
 override Microsoft.Maui.Controls.Picker.OnHandlerChanged() -> void
+override Microsoft.Maui.Controls.PromptTextSelection.Equals(object? obj) -> bool
+override Microsoft.Maui.Controls.PromptTextSelection.GetHashCode() -> int
 override Microsoft.Maui.Controls.RadialGradientBrush.IsEmpty.get -> bool
 override Microsoft.Maui.Controls.RadioButton.ChangeVisualState() -> void
 override Microsoft.Maui.Controls.RadioButton.OnApplyTemplate() -> void
@@ -5361,6 +5794,7 @@ override Microsoft.Maui.Controls.ReferenceTypeConverter.CanConvertFrom(System.Co
 override Microsoft.Maui.Controls.ReferenceTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
 override Microsoft.Maui.Controls.ReferenceTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
 override Microsoft.Maui.Controls.ReferenceTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+override Microsoft.Maui.Controls.RefreshView.ComputeConstraintForView(Microsoft.Maui.Controls.View! view) -> Microsoft.Maui.Controls.LayoutConstraint
 override Microsoft.Maui.Controls.RefreshView.IsEnabledCore.get -> bool
 ~override Microsoft.Maui.Controls.RefreshView.OnPropertyChanged(string propertyName = null) -> void
 ~override Microsoft.Maui.Controls.Region.Equals(object obj) -> bool
@@ -5455,6 +5889,7 @@ override Microsoft.Maui.Controls.Span.OnBindingContextChanged() -> void
 ~override Microsoft.Maui.Controls.StackLayout.CreateLayoutManager() -> Microsoft.Maui.Layouts.ILayoutManager
 override Microsoft.Maui.Controls.StreamImageSource.IsEmpty.get -> bool
 ~override Microsoft.Maui.Controls.StreamImageSource.OnPropertyChanged(string propertyName) -> void
+~override Microsoft.Maui.Controls.StructuredItemsView.ComputeConstraintForView(Microsoft.Maui.Controls.View view) -> Microsoft.Maui.Controls.LayoutConstraint
 override Microsoft.Maui.Controls.SwipeItemView.IsEnabledCore.get -> bool
 ~override Microsoft.Maui.Controls.SwipeItems.OnPropertyChanged(string propertyName = null) -> void
 override Microsoft.Maui.Controls.SwipeView.OnBindingContextChanged() -> void
@@ -5492,11 +5927,14 @@ override Microsoft.Maui.Controls.TextDecorationConverter.ConvertTo(System.Compon
 override Microsoft.Maui.Controls.TimePicker.OnHandlerChanged() -> void
 override Microsoft.Maui.Controls.TitleBar.OnApplyTemplate() -> void
 override Microsoft.Maui.Controls.TitleBar.OnBindingContextChanged() -> void
+override Microsoft.Maui.Controls.TriStateCheckbox.ChangeVisualState() -> void
+override Microsoft.Maui.Controls.TriStateCheckbox.IsEnabledCore.get -> bool
 ~override Microsoft.Maui.Controls.TriggerAction<T>.Invoke(object sender) -> void
 override Microsoft.Maui.Controls.TypeTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
 override Microsoft.Maui.Controls.TypeTypeConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
 override Microsoft.Maui.Controls.TypeTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
 override Microsoft.Maui.Controls.TypeTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+~override Microsoft.Maui.Controls.UriImageSource.Cancel() -> System.Threading.Tasks.Task<bool>
 override Microsoft.Maui.Controls.UriImageSource.IsEmpty.get -> bool
 ~override Microsoft.Maui.Controls.UriImageSource.ToString() -> string
 override Microsoft.Maui.Controls.UriTypeConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
@@ -5535,6 +5973,8 @@ override Microsoft.Maui.Controls.WebViewSourceTypeConverter.CanConvertTo(System.
 override Microsoft.Maui.Controls.WebViewSourceTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
 override Microsoft.Maui.Controls.WebViewSourceTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
 override Microsoft.Maui.Controls.Window.OnPropertyChanged(string? propertyName = null) -> void
+~override Microsoft.Maui.Controls.Xaml.XamlLineInfo.Equals(object obj) -> bool
+override Microsoft.Maui.Controls.Xaml.XamlLineInfo.GetHashCode() -> int
 ~override Microsoft.Maui.Foldable.FoldEventArgs.ToString() -> string
 override Microsoft.Maui.Platform.OpenHarmonyAccessibilityNode.Equals(object? obj) -> bool
 override Microsoft.Maui.Platform.OpenHarmonyAccessibilityNode.GetHashCode() -> int
@@ -5608,6 +6048,44 @@ static Microsoft.Maui.Controls.AbsoluteLayout.AutoSize -> double
 ~static Microsoft.Maui.Controls.AnimationExtensions.Insert(this Microsoft.Maui.Animations.IAnimationManager animationManager, System.Func<long, bool> step) -> int
 ~static Microsoft.Maui.Controls.AnimationExtensions.Interpolate(double start, double end = 1, double reverseVal = 0, bool reverse = false) -> System.Func<double, double>
 ~static Microsoft.Maui.Controls.AnimationExtensions.Remove(this Microsoft.Maui.Animations.IAnimationManager animationManager, int tickerId) -> void
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.AnimationServiceCollectionExtensions.AddAnimationInterpolator<T>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Maui.Controls.Animations.IValueInterpolator<T>! interpolator) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Cue.FromFraction(double value) -> Microsoft.Maui.Controls.Animations.Cue
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Cue.FromTimeSpan(System.TimeSpan value) -> Microsoft.Maui.Controls.Animations.Cue
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Cue.TryParse(string? s, System.IFormatProvider? provider, out Microsoft.Maui.Controls.Animations.Cue result) -> bool
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Cue.Unspecified.get -> Microsoft.Maui.Controls.Animations.Cue
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Cue.operator !=(Microsoft.Maui.Controls.Animations.Cue left, Microsoft.Maui.Controls.Animations.Cue right) -> bool
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Cue.operator ==(Microsoft.Maui.Controls.Animations.Cue left, Microsoft.Maui.Controls.Animations.Cue right) -> bool
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.MotionPolicy.Default.get -> Microsoft.Maui.Controls.Animations.IMotionPolicy!
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.MotionPolicy.Instant.get -> Microsoft.Maui.Controls.Animations.IMotionPolicy!
+static Microsoft.Maui.Controls.Animations.PageTransition.None.get -> Microsoft.Maui.Controls.Animations.PageTransition!
+static Microsoft.Maui.Controls.Animations.PageTransition.Platform.get -> Microsoft.Maui.Controls.Animations.PageTransition!
+static Microsoft.Maui.Controls.Animations.PageTransitions.GetModalTransition(Microsoft.Maui.Controls.BindableObject! bindable) -> Microsoft.Maui.Controls.Animations.PageTransition?
+static Microsoft.Maui.Controls.Animations.PageTransitions.GetTabTransition(Microsoft.Maui.Controls.BindableObject! bindable) -> Microsoft.Maui.Controls.Animations.PageTransition?
+static Microsoft.Maui.Controls.Animations.PageTransitions.GetTransition(Microsoft.Maui.Controls.BindableObject! bindable) -> Microsoft.Maui.Controls.Animations.PageTransition?
+static Microsoft.Maui.Controls.Animations.PageTransitions.GoToAsync(this Microsoft.Maui.Controls.Shell! shell, Microsoft.Maui.Controls.ShellNavigationState! state, Microsoft.Maui.Controls.Animations.PageTransition! transition) -> System.Threading.Tasks.Task!
+static Microsoft.Maui.Controls.Animations.PageTransitions.GoToAsync(this Microsoft.Maui.Controls.Shell! shell, Microsoft.Maui.Controls.ShellNavigationState! state, Microsoft.Maui.Controls.Animations.PageTransition! transition, System.Collections.Generic.IDictionary<string!, object!>? parameters) -> System.Threading.Tasks.Task!
+static Microsoft.Maui.Controls.Animations.PageTransitions.PopAsync(this Microsoft.Maui.Controls.INavigation! navigation, Microsoft.Maui.Controls.Animations.PageTransition! transition) -> System.Threading.Tasks.Task<Microsoft.Maui.Controls.Page?>!
+static Microsoft.Maui.Controls.Animations.PageTransitions.PopModalAsync(this Microsoft.Maui.Controls.INavigation! navigation, Microsoft.Maui.Controls.Animations.PageTransition! transition) -> System.Threading.Tasks.Task<Microsoft.Maui.Controls.Page?>!
+static Microsoft.Maui.Controls.Animations.PageTransitions.PushAsync(this Microsoft.Maui.Controls.INavigation! navigation, Microsoft.Maui.Controls.Page! page, Microsoft.Maui.Controls.Animations.PageTransition! transition) -> System.Threading.Tasks.Task!
+static Microsoft.Maui.Controls.Animations.PageTransitions.PushModalAsync(this Microsoft.Maui.Controls.INavigation! navigation, Microsoft.Maui.Controls.Page! page, Microsoft.Maui.Controls.Animations.PageTransition! transition) -> System.Threading.Tasks.Task!
+static Microsoft.Maui.Controls.Animations.PageTransitions.ReplacePageAsync(this Microsoft.Maui.Controls.Window! window, Microsoft.Maui.Controls.Page! page, Microsoft.Maui.Controls.Animations.PageTransition! transition) -> System.Threading.Tasks.Task!
+static Microsoft.Maui.Controls.Animations.PageTransitions.SetModalTransition(Microsoft.Maui.Controls.BindableObject! bindable, Microsoft.Maui.Controls.Animations.PageTransition? value) -> void
+static Microsoft.Maui.Controls.Animations.PageTransitions.SetTabTransition(Microsoft.Maui.Controls.BindableObject! bindable, Microsoft.Maui.Controls.Animations.PageTransition? value) -> void
+static Microsoft.Maui.Controls.Animations.PageTransitions.SetTransition(Microsoft.Maui.Controls.BindableObject! bindable, Microsoft.Maui.Controls.Animations.PageTransition? value) -> void
+static Microsoft.Maui.Controls.Animations.PlatformNavigationTransition.Platform.get -> Microsoft.Maui.Controls.Animations.PlatformNavigationTransition!
+static Microsoft.Maui.Controls.Animations.PlatformNavigationTransition.Suppress.get -> Microsoft.Maui.Controls.Animations.PlatformNavigationTransition!
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.RepeatBehavior.Forever.get -> Microsoft.Maui.Controls.Animations.RepeatBehavior
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.RepeatBehavior.TryParse(string? s, out Microsoft.Maui.Controls.Animations.RepeatBehavior result) -> bool
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.RepeatBehavior.operator !=(Microsoft.Maui.Controls.Animations.RepeatBehavior left, Microsoft.Maui.Controls.Animations.RepeatBehavior right) -> bool
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.RepeatBehavior.operator ==(Microsoft.Maui.Controls.Animations.RepeatBehavior left, Microsoft.Maui.Controls.Animations.RepeatBehavior right) -> bool
+static Microsoft.Maui.Controls.Animations.SharedTransition.GetGroup(Microsoft.Maui.Controls.BindableObject! bindable) -> string?
+static Microsoft.Maui.Controls.Animations.SharedTransition.GetName(Microsoft.Maui.Controls.BindableObject! bindable) -> string?
+static Microsoft.Maui.Controls.Animations.SharedTransition.SetGroup(Microsoft.Maui.Controls.BindableObject! bindable, string? value) -> void
+static Microsoft.Maui.Controls.Animations.SharedTransition.SetName(Microsoft.Maui.Controls.BindableObject! bindable, string? value) -> void
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Storyboard.Create() -> Microsoft.Maui.Controls.Animations.StoryboardBuilder!
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Storyboard.GetPlayOnLoaded(Microsoft.Maui.Controls.BindableObject! element) -> Microsoft.Maui.Controls.Animations.Storyboard?
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.Storyboard.SetPlayOnLoaded(Microsoft.Maui.Controls.BindableObject! element, Microsoft.Maui.Controls.Animations.Storyboard? value) -> void
+[MAUIANIM0001]static Microsoft.Maui.Controls.Animations.StoryboardElementExtensions.StopStoryboards(this Microsoft.Maui.Controls.VisualElement! element, Microsoft.Maui.Controls.Animations.StopBehavior behavior = Microsoft.Maui.Controls.Animations.StopBehavior.Release) -> void
 ~static Microsoft.Maui.Controls.AppLinkEntry.FromUri(System.Uri uri) -> Microsoft.Maui.Controls.AppLinkEntry
 static Microsoft.Maui.Controls.Application.AccentColor.get -> Microsoft.Maui.Graphics.Color?
 static Microsoft.Maui.Controls.Application.AccentColor.set -> void
@@ -5640,15 +6118,37 @@ static Microsoft.Maui.Controls.Application.SetCurrentApplication(Microsoft.Maui.
 ~static Microsoft.Maui.Controls.BindableObjectExtensions.SetAppThemeColor(this Microsoft.Maui.Controls.BindableObject self, Microsoft.Maui.Controls.BindableProperty targetProperty, Microsoft.Maui.Graphics.Color light, Microsoft.Maui.Graphics.Color dark) -> void
 ~static Microsoft.Maui.Controls.BindableObjectExtensions.SetBinding(this Microsoft.Maui.Controls.BindableObject self, Microsoft.Maui.Controls.BindableProperty targetProperty, string path, Microsoft.Maui.Controls.BindingMode mode = Microsoft.Maui.Controls.BindingMode.Default, Microsoft.Maui.Controls.IValueConverter converter = null, string stringFormat = null) -> void
 static Microsoft.Maui.Controls.BindableObjectExtensions.SetBinding<TSource, TProperty>(this Microsoft.Maui.Controls.BindableObject! self, Microsoft.Maui.Controls.BindableProperty! targetProperty, System.Func<TSource, TProperty>! getter, Microsoft.Maui.Controls.BindingMode mode = Microsoft.Maui.Controls.BindingMode.Default, Microsoft.Maui.Controls.IValueConverter? converter = null, object? converterParameter = null, string? stringFormat = null, object? source = null, object? fallbackValue = null, object? targetNullValue = null) -> void
+static Microsoft.Maui.Controls.BindableObjectExtensions.SetBinding<TSource, TProperty>(this Microsoft.Maui.Controls.BindableObject! self, Microsoft.Maui.Controls.BindableProperty! targetProperty, System.Func<TSource, TProperty>! getter, System.Action<TSource, TProperty>! setter, Microsoft.Maui.Controls.BindingMode mode = Microsoft.Maui.Controls.BindingMode.Default, Microsoft.Maui.Controls.IValueConverter? converter = null, object? converterParameter = null, string? stringFormat = null, object? source = null, object? fallbackValue = null, object? targetNullValue = null) -> void
 ~static Microsoft.Maui.Controls.BindableProperty.Create(string propertyName, System.Type returnType, System.Type declaringType, object defaultValue = null, Microsoft.Maui.Controls.BindingMode defaultBindingMode = Microsoft.Maui.Controls.BindingMode.OneWay, Microsoft.Maui.Controls.BindableProperty.ValidateValueDelegate validateValue = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangedDelegate propertyChanged = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangingDelegate propertyChanging = null, Microsoft.Maui.Controls.BindableProperty.CoerceValueDelegate coerceValue = null, Microsoft.Maui.Controls.BindableProperty.CreateDefaultValueDelegate defaultValueCreator = null) -> Microsoft.Maui.Controls.BindableProperty
 ~static Microsoft.Maui.Controls.BindableProperty.CreateAttached(string propertyName, System.Type returnType, System.Type declaringType, object defaultValue, Microsoft.Maui.Controls.BindingMode defaultBindingMode = Microsoft.Maui.Controls.BindingMode.OneWay, Microsoft.Maui.Controls.BindableProperty.ValidateValueDelegate validateValue = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangedDelegate propertyChanged = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangingDelegate propertyChanging = null, Microsoft.Maui.Controls.BindableProperty.CoerceValueDelegate coerceValue = null, Microsoft.Maui.Controls.BindableProperty.CreateDefaultValueDelegate defaultValueCreator = null) -> Microsoft.Maui.Controls.BindableProperty
 ~static Microsoft.Maui.Controls.BindableProperty.CreateAttachedReadOnly(string propertyName, System.Type returnType, System.Type declaringType, object defaultValue, Microsoft.Maui.Controls.BindingMode defaultBindingMode = Microsoft.Maui.Controls.BindingMode.OneWayToSource, Microsoft.Maui.Controls.BindableProperty.ValidateValueDelegate validateValue = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangedDelegate propertyChanged = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangingDelegate propertyChanging = null, Microsoft.Maui.Controls.BindableProperty.CoerceValueDelegate coerceValue = null, Microsoft.Maui.Controls.BindableProperty.CreateDefaultValueDelegate defaultValueCreator = null) -> Microsoft.Maui.Controls.BindablePropertyKey
 ~static Microsoft.Maui.Controls.BindableProperty.CreateReadOnly(string propertyName, System.Type returnType, System.Type declaringType, object defaultValue, Microsoft.Maui.Controls.BindingMode defaultBindingMode = Microsoft.Maui.Controls.BindingMode.OneWayToSource, Microsoft.Maui.Controls.BindableProperty.ValidateValueDelegate validateValue = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangedDelegate propertyChanged = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangingDelegate propertyChanging = null, Microsoft.Maui.Controls.BindableProperty.CoerceValueDelegate coerceValue = null, Microsoft.Maui.Controls.BindableProperty.CreateDefaultValueDelegate defaultValueCreator = null) -> Microsoft.Maui.Controls.BindablePropertyKey
 static Microsoft.Maui.Controls.BindingBase.Create<TSource, TProperty>(System.Func<TSource, TProperty>! getter, Microsoft.Maui.Controls.BindingMode mode = Microsoft.Maui.Controls.BindingMode.Default, Microsoft.Maui.Controls.IValueConverter? converter = null, object? converterParameter = null, string? stringFormat = null, object? source = null, object? fallbackValue = null, object? targetNullValue = null) -> Microsoft.Maui.Controls.BindingBase!
+static Microsoft.Maui.Controls.BindingBase.Create<TSource, TProperty>(System.Func<TSource, TProperty>! getter, System.Action<TSource, TProperty>! setter, Microsoft.Maui.Controls.BindingMode mode = Microsoft.Maui.Controls.BindingMode.Default, Microsoft.Maui.Controls.IValueConverter? converter = null, object? converterParameter = null, string? stringFormat = null, object? source = null, object? fallbackValue = null, object? targetNullValue = null) -> Microsoft.Maui.Controls.BindingBase!
 ~static Microsoft.Maui.Controls.BindingBase.DisableCollectionSynchronization(System.Collections.IEnumerable collection) -> void
 ~static Microsoft.Maui.Controls.BindingBase.EnableCollectionSynchronization(System.Collections.IEnumerable collection, object context, Microsoft.Maui.Controls.CollectionSynchronizationCallback callback) -> void
 static Microsoft.Maui.Controls.Border.ContentChanged(Microsoft.Maui.Controls.BindableObject! bindable, object! oldValue, object! newValue) -> void
 static Microsoft.Maui.Controls.Border.StrokeThicknessChanged(Microsoft.Maui.Controls.BindableObject! bindable, object! oldValue, object! newValue) -> void
+static Microsoft.Maui.Controls.BottomSheet.GetCornerRadius(Microsoft.Maui.Controls.BindableObject! bindable) -> double
+static Microsoft.Maui.Controls.BottomSheet.GetDetents(Microsoft.Maui.Controls.BindableObject! bindable) -> System.Collections.Generic.IReadOnlyList<Microsoft.Maui.Controls.BottomSheetDetent!>!
+static Microsoft.Maui.Controls.BottomSheet.GetHasDragHandle(Microsoft.Maui.Controls.BindableObject! bindable) -> bool
+static Microsoft.Maui.Controls.BottomSheet.GetIsDismissible(Microsoft.Maui.Controls.BindableObject! bindable) -> bool
+static Microsoft.Maui.Controls.BottomSheet.GetIsEnabled(Microsoft.Maui.Controls.BindableObject! bindable) -> bool
+static Microsoft.Maui.Controls.BottomSheet.GetSelectedDetent(Microsoft.Maui.Controls.BindableObject! bindable) -> Microsoft.Maui.Controls.BottomSheetDetent?
+static Microsoft.Maui.Controls.BottomSheet.IsSupported.get -> bool
+static Microsoft.Maui.Controls.BottomSheet.SetCornerRadius(Microsoft.Maui.Controls.BindableObject! bindable, double value) -> void
+static Microsoft.Maui.Controls.BottomSheet.SetDetents(Microsoft.Maui.Controls.BindableObject! bindable, System.Collections.Generic.IReadOnlyList<Microsoft.Maui.Controls.BottomSheetDetent!>! value) -> void
+static Microsoft.Maui.Controls.BottomSheet.SetHasDragHandle(Microsoft.Maui.Controls.BindableObject! bindable, bool value) -> void
+static Microsoft.Maui.Controls.BottomSheet.SetIsDismissible(Microsoft.Maui.Controls.BindableObject! bindable, bool value) -> void
+static Microsoft.Maui.Controls.BottomSheet.SetIsEnabled(Microsoft.Maui.Controls.BindableObject! bindable, bool value) -> void
+static Microsoft.Maui.Controls.BottomSheet.SetSelectedDetent(Microsoft.Maui.Controls.BindableObject! bindable, Microsoft.Maui.Controls.BottomSheetDetent? value) -> void
+static Microsoft.Maui.Controls.BottomSheetDetent.FitContent.get -> Microsoft.Maui.Controls.BottomSheetDetent!
+static Microsoft.Maui.Controls.BottomSheetDetent.Fraction(double fraction) -> Microsoft.Maui.Controls.BottomSheetDetent!
+static Microsoft.Maui.Controls.BottomSheetDetent.Height(double height) -> Microsoft.Maui.Controls.BottomSheetDetent!
+static Microsoft.Maui.Controls.BottomSheetDetent.Large.get -> Microsoft.Maui.Controls.BottomSheetDetent!
+static Microsoft.Maui.Controls.BottomSheetDetent.Medium.get -> Microsoft.Maui.Controls.BottomSheetDetent!
+static Microsoft.Maui.Controls.BottomSheetDetent.operator !=(Microsoft.Maui.Controls.BottomSheetDetent? left, Microsoft.Maui.Controls.BottomSheetDetent? right) -> bool
+static Microsoft.Maui.Controls.BottomSheetDetent.operator ==(Microsoft.Maui.Controls.BottomSheetDetent? left, Microsoft.Maui.Controls.BottomSheetDetent? right) -> bool
 ~static Microsoft.Maui.Controls.BoundsConstraint.FromExpression(System.Linq.Expressions.Expression<System.Func<Microsoft.Maui.Graphics.Rect>> expression, System.Collections.Generic.IEnumerable<Microsoft.Maui.Controls.View> parents = null) -> Microsoft.Maui.Controls.BoundsConstraint
 ~static Microsoft.Maui.Controls.Brush.AliceBlue.get -> Microsoft.Maui.Controls.SolidColorBrush
 ~static Microsoft.Maui.Controls.Brush.AntiqueWhite.get -> Microsoft.Maui.Controls.SolidColorBrush
@@ -5806,10 +6306,12 @@ static Microsoft.Maui.Controls.Border.StrokeThicknessChanged(Microsoft.Maui.Cont
 ~static Microsoft.Maui.Controls.Brush.implicit operator Microsoft.Maui.Graphics.Paint(Microsoft.Maui.Controls.Brush brush) -> Microsoft.Maui.Graphics.Paint
 ~static Microsoft.Maui.Controls.Button.MapContentLayout(Microsoft.Maui.Handlers.ButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
 ~static Microsoft.Maui.Controls.Button.MapContentLayout(Microsoft.Maui.Handlers.IButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
+~static Microsoft.Maui.Controls.Button.MapHorizontalTextAlignment(Microsoft.Maui.Handlers.ButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
 ~static Microsoft.Maui.Controls.Button.MapLineBreakMode(Microsoft.Maui.Handlers.ButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
 ~static Microsoft.Maui.Controls.Button.MapLineBreakMode(Microsoft.Maui.Handlers.IButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
 ~static Microsoft.Maui.Controls.Button.MapText(Microsoft.Maui.Handlers.ButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
 ~static Microsoft.Maui.Controls.Button.MapText(Microsoft.Maui.Handlers.IButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
+~static Microsoft.Maui.Controls.Button.MapVerticalTextAlignment(Microsoft.Maui.Handlers.ButtonHandler handler, Microsoft.Maui.Controls.Button button) -> void
 static Microsoft.Maui.Controls.Compatibility.AbsoluteLayout.AutoSize.get -> double
 ~static Microsoft.Maui.Controls.Compatibility.AbsoluteLayout.GetLayoutBounds(Microsoft.Maui.Controls.BindableObject bindable) -> Microsoft.Maui.Graphics.Rect
 ~static Microsoft.Maui.Controls.Compatibility.AbsoluteLayout.GetLayoutFlags(Microsoft.Maui.Controls.BindableObject bindable) -> Microsoft.Maui.Layouts.AbsoluteLayoutFlags
@@ -5890,6 +6392,7 @@ static Microsoft.Maui.Controls.Device.IsInvokeRequired.get -> bool
 ~static Microsoft.Maui.Controls.Element.MapAutomationPropertiesIsInAccessibleTree(Microsoft.Maui.IElementHandler handler, Microsoft.Maui.Controls.Element element) -> void
 ~static Microsoft.Maui.Controls.Entry.MapText(Microsoft.Maui.Handlers.EntryHandler handler, Microsoft.Maui.Controls.Entry entry) -> void
 ~static Microsoft.Maui.Controls.Entry.MapText(Microsoft.Maui.Handlers.IEntryHandler handler, Microsoft.Maui.Controls.Entry entry) -> void
+~static Microsoft.Maui.Controls.EventTrigger.Create<TTarget, TEventHandler>(string eventName, System.Action<TTarget, TEventHandler> addHandler, System.Action<TTarget, TEventHandler> removeHandler, System.Func<System.Action, TEventHandler> createHandler, bool isStaticEvent = false) -> Microsoft.Maui.Controls.EventTrigger
 ~static Microsoft.Maui.Controls.FileImageSource.implicit operator Microsoft.Maui.Controls.FileImageSource(string file) -> Microsoft.Maui.Controls.FileImageSource
 ~static Microsoft.Maui.Controls.FileImageSource.implicit operator string(Microsoft.Maui.Controls.FileImageSource file) -> string
 ~static Microsoft.Maui.Controls.FlexLayout.GetAlignSelf(Microsoft.Maui.Controls.BindableObject bindable) -> Microsoft.Maui.Layouts.FlexAlignSelf
@@ -5903,7 +6406,10 @@ static Microsoft.Maui.Controls.Device.IsInvokeRequired.get -> bool
 ~static Microsoft.Maui.Controls.FlexLayout.SetOrder(Microsoft.Maui.Controls.BindableObject bindable, int value) -> void
 ~static Microsoft.Maui.Controls.FlexLayout.SetShrink(Microsoft.Maui.Controls.BindableObject bindable, float value) -> void
 ~static Microsoft.Maui.Controls.FlyoutBase.GetContextFlyout(Microsoft.Maui.Controls.BindableObject b) -> Microsoft.Maui.Controls.FlyoutBase
+~static Microsoft.Maui.Controls.FlyoutBase.GetMenu(Microsoft.Maui.Controls.BindableObject bindable) -> Microsoft.Maui.Controls.MenuFlyout
 ~static Microsoft.Maui.Controls.FlyoutBase.SetContextFlyout(Microsoft.Maui.Controls.BindableObject b, Microsoft.Maui.Controls.FlyoutBase value) -> void
+~static Microsoft.Maui.Controls.FlyoutBase.SetMenu(Microsoft.Maui.Controls.BindableObject bindable, Microsoft.Maui.Controls.MenuFlyout value) -> void
+static Microsoft.Maui.Controls.FlyoutBase.ShowContextFlyout(Microsoft.Maui.Controls.VisualElement! target) -> void
 ~static Microsoft.Maui.Controls.FlyoutItem.GetIsVisible(Microsoft.Maui.Controls.BindableObject obj) -> bool
 ~static Microsoft.Maui.Controls.FlyoutItem.SetIsVisible(Microsoft.Maui.Controls.BindableObject obj, bool isVisible) -> void
 static Microsoft.Maui.Controls.FontExtensions.GetFontAttributes(this Microsoft.Maui.Font font) -> Microsoft.Maui.Controls.FontAttributes
@@ -6044,6 +6550,8 @@ static Microsoft.Maui.Controls.Internals.Registrar.RegisterStylesheets(Microsoft
 ~static Microsoft.Maui.Controls.Internals.TextTransformUtilites.SetPlainText(Microsoft.Maui.Controls.InputView inputView, string platformText) -> void
 ~static Microsoft.Maui.Controls.Internals.TextTransformUtilities.GetTransformedText(string source, Microsoft.Maui.TextTransform textTransform) -> string
 ~static Microsoft.Maui.Controls.Internals.TextTransformUtilities.SetPlainText(Microsoft.Maui.Controls.InputView inputView, string platformText) -> void
+static Microsoft.Maui.Controls.Internals.TypedBinding<TSource, TProperty>.ReadOnlySetter.get -> System.Action<TSource, TProperty>!
+static Microsoft.Maui.Controls.Internals.TypedBindingBase.CanUseGeneratedConversion(Microsoft.Maui.Controls.BindableProperty! property) -> bool
 ~static Microsoft.Maui.Controls.KnownColor.Accent.get -> Microsoft.Maui.Graphics.Color
 ~static Microsoft.Maui.Controls.KnownColor.Default.get -> Microsoft.Maui.Graphics.Color
 ~static Microsoft.Maui.Controls.KnownColor.SetAccent(Microsoft.Maui.Graphics.Color value) -> void
@@ -6114,6 +6622,10 @@ static Microsoft.Maui.Controls.LayoutOptions.operator ==(Microsoft.Maui.Controls
 ~static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button.SetUseDefaultShadow(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android, Microsoft.Maui.Controls.Button> config, bool value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android, Microsoft.Maui.Controls.Button>
 ~static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button.UseDefaultPadding(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android, Microsoft.Maui.Controls.Button> config) -> bool
 ~static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button.UseDefaultShadow(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android, Microsoft.Maui.Controls.Button> config) -> bool
+static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ContentButton.GetRippleColor(Microsoft.Maui.Controls.BindableObject! element) -> Microsoft.Maui.Graphics.Color?
+static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ContentButton.GetRippleColor(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android!, Microsoft.Maui.Controls.ContentButton!>! config) -> Microsoft.Maui.Graphics.Color?
+static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ContentButton.SetRippleColor(Microsoft.Maui.Controls.BindableObject! element, Microsoft.Maui.Graphics.Color? value) -> void
+static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ContentButton.SetRippleColor(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android!, Microsoft.Maui.Controls.ContentButton!>! config, Microsoft.Maui.Graphics.Color? value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android!, Microsoft.Maui.Controls.ContentButton!>!
 ~static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Entry.GetImeOptions(Microsoft.Maui.Controls.BindableObject element) -> Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImeFlags
 ~static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Entry.ImeOptions(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.Android, Microsoft.Maui.Controls.Entry> config) -> Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImeFlags
 ~static Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Entry.SetImeOptions(Microsoft.Maui.Controls.BindableObject element, Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImeFlags value) -> void
@@ -6460,6 +6972,10 @@ static Microsoft.Maui.Controls.LayoutOptions.operator ==(Microsoft.Maui.Controls
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.NavigationPage.SetPrefersLargeTitles(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.NavigationPage> config, bool value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.NavigationPage>
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.NavigationPage.SetStatusBarTextColorMode(Microsoft.Maui.Controls.BindableObject element, Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.StatusBarTextColorMode value) -> void
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.NavigationPage.SetStatusBarTextColorMode(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.NavigationPage> config, Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.StatusBarTextColorMode value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.NavigationPage>
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.BottomSheetPrefersEdgeAttachedInCompactHeight(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config) -> bool
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.BottomSheetPrefersScrollingExpandsWhenScrolledToEdge(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config) -> bool
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.GetBottomSheetPrefersEdgeAttachedInCompactHeight(Microsoft.Maui.Controls.BindableObject element) -> bool
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.GetBottomSheetPrefersScrollingExpandsWhenScrolledToEdge(Microsoft.Maui.Controls.BindableObject element) -> bool
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.GetLargeTitleDisplay(Microsoft.Maui.Controls.BindableObject element) -> Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.LargeTitleDisplayMode
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.GetModalPresentationStyle(Microsoft.Maui.Controls.BindableObject element) -> Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.UIModalPresentationStyle
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.GetPopoverRect(Microsoft.Maui.Controls.BindableObject element) -> System.Drawing.Rectangle
@@ -6477,6 +6993,10 @@ static Microsoft.Maui.Controls.LayoutOptions.operator ==(Microsoft.Maui.Controls
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.PrefersHomeIndicatorAutoHidden(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config) -> bool
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.PrefersStatusBarHidden(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config) -> Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.StatusBarHiddenMode
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SafeAreaInsets(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config) -> Microsoft.Maui.Thickness
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetBottomSheetPrefersEdgeAttachedInCompactHeight(Microsoft.Maui.Controls.BindableObject element, bool value) -> void
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetBottomSheetPrefersEdgeAttachedInCompactHeight(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config, bool value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page>
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetBottomSheetPrefersScrollingExpandsWhenScrolledToEdge(Microsoft.Maui.Controls.BindableObject element, bool value) -> void
+~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetBottomSheetPrefersScrollingExpandsWhenScrolledToEdge(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config, bool value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page>
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetLargeTitleDisplay(Microsoft.Maui.Controls.BindableObject element, Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.LargeTitleDisplayMode value) -> void
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetLargeTitleDisplay(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config, Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.LargeTitleDisplayMode value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page>
 ~static Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.SetModalPopoverRect(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page> config, System.Drawing.Rectangle value) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.iOS, Microsoft.Maui.Controls.Page>
@@ -6572,6 +7092,11 @@ static Microsoft.Maui.Controls.LayoutOptions.operator ==(Microsoft.Maui.Controls
 ~static Microsoft.Maui.Controls.PlatformConfiguration.macOSSpecific.TabbedPage.ShowTabs(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.macOS, Microsoft.Maui.Controls.TabbedPage> config) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.macOS, Microsoft.Maui.Controls.TabbedPage>
 ~static Microsoft.Maui.Controls.PlatformConfiguration.macOSSpecific.TabbedPage.ShowTabsOnNavigation(this Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.macOS, Microsoft.Maui.Controls.TabbedPage> config) -> Microsoft.Maui.Controls.IPlatformElementConfiguration<Microsoft.Maui.Controls.PlatformConfiguration.macOS, Microsoft.Maui.Controls.TabbedPage>
 ~static Microsoft.Maui.Controls.PointCollection.implicit operator Microsoft.Maui.Controls.PointCollection(Microsoft.Maui.Graphics.Point[] d) -> Microsoft.Maui.Controls.PointCollection
+static Microsoft.Maui.Controls.PromptTextSelection.All.get -> Microsoft.Maui.Controls.PromptTextSelectionPreset
+static Microsoft.Maui.Controls.PromptTextSelection.FromPreset(Microsoft.Maui.Controls.PromptTextSelectionPreset initialSelection) -> Microsoft.Maui.Controls.PromptTextSelection!
+static Microsoft.Maui.Controls.PromptTextSelection.None.get -> Microsoft.Maui.Controls.PromptTextSelectionPreset
+static Microsoft.Maui.Controls.QueryPropertyConversion.ConvertToString(System.Collections.Generic.IDictionary<string!, object!>! query, string! queryId, object? value) -> string?
+static Microsoft.Maui.Controls.QueryPropertyConversion.GetFormatProvider(System.Collections.Generic.IDictionary<string!, object!>! query, string! queryId) -> System.IFormatProvider!
 ~static Microsoft.Maui.Controls.RadioButton.DefaultTemplate.get -> Microsoft.Maui.Controls.ControlTemplate
 ~static Microsoft.Maui.Controls.RadioButton.MapContent(Microsoft.Maui.Handlers.IRadioButtonHandler handler, Microsoft.Maui.Controls.RadioButton radioButton) -> void
 ~static Microsoft.Maui.Controls.RadioButton.MapContent(Microsoft.Maui.Handlers.RadioButtonHandler handler, Microsoft.Maui.Controls.RadioButton radioButton) -> void
@@ -6585,6 +7110,7 @@ static Microsoft.Maui.Controls.Region.operator !=(Microsoft.Maui.Controls.Region
 static Microsoft.Maui.Controls.Region.operator ==(Microsoft.Maui.Controls.Region left, Microsoft.Maui.Controls.Region right) -> bool
 ~static Microsoft.Maui.Controls.RelativeBindingSource.Self.get -> Microsoft.Maui.Controls.RelativeBindingSource
 ~static Microsoft.Maui.Controls.RelativeBindingSource.TemplatedParent.get -> Microsoft.Maui.Controls.RelativeBindingSource
+~static Microsoft.Maui.Controls.ResourceDictionary.CreateMergedDictionary<T>(Microsoft.Maui.Controls.ResourceDictionary mergeTarget) -> T
 ~static Microsoft.Maui.Controls.Routing.FormatRoute(System.Collections.Generic.List<string> segments) -> string
 ~static Microsoft.Maui.Controls.Routing.FormatRoute(string route) -> string
 ~static Microsoft.Maui.Controls.Routing.GetOrCreateContent(string route, System.IServiceProvider services = null) -> Microsoft.Maui.Controls.Element
@@ -6639,6 +7165,7 @@ static Microsoft.Maui.Controls.Shapes.PathFigureCollectionConverter.ParseStringT
 ~static Microsoft.Maui.Controls.Shell.GetSearchHandler(Microsoft.Maui.Controls.BindableObject obj) -> Microsoft.Maui.Controls.SearchHandler
 ~static Microsoft.Maui.Controls.Shell.GetTabBarBackgroundColor(Microsoft.Maui.Controls.BindableObject obj) -> Microsoft.Maui.Graphics.Color
 ~static Microsoft.Maui.Controls.Shell.GetTabBarDisabledColor(Microsoft.Maui.Controls.BindableObject obj) -> Microsoft.Maui.Graphics.Color
+static Microsoft.Maui.Controls.Shell.GetTabBarDisplayMode(Microsoft.Maui.Controls.BindableObject! obj) -> Microsoft.Maui.Controls.TabBarDisplayMode?
 ~static Microsoft.Maui.Controls.Shell.GetTabBarForegroundColor(Microsoft.Maui.Controls.BindableObject obj) -> Microsoft.Maui.Graphics.Color
 ~static Microsoft.Maui.Controls.Shell.GetTabBarIsVisible(Microsoft.Maui.Controls.BindableObject obj) -> bool
 ~static Microsoft.Maui.Controls.Shell.GetTabBarTitleColor(Microsoft.Maui.Controls.BindableObject obj) -> Microsoft.Maui.Graphics.Color
@@ -6666,6 +7193,7 @@ static Microsoft.Maui.Controls.Shell.ResolveFlyoutItemTemplate(Microsoft.Maui.Co
 ~static Microsoft.Maui.Controls.Shell.SetSearchHandler(Microsoft.Maui.Controls.BindableObject obj, Microsoft.Maui.Controls.SearchHandler handler) -> void
 ~static Microsoft.Maui.Controls.Shell.SetTabBarBackgroundColor(Microsoft.Maui.Controls.BindableObject obj, Microsoft.Maui.Graphics.Color value) -> void
 ~static Microsoft.Maui.Controls.Shell.SetTabBarDisabledColor(Microsoft.Maui.Controls.BindableObject obj, Microsoft.Maui.Graphics.Color value) -> void
+static Microsoft.Maui.Controls.Shell.SetTabBarDisplayMode(Microsoft.Maui.Controls.BindableObject! obj, Microsoft.Maui.Controls.TabBarDisplayMode? value) -> void
 ~static Microsoft.Maui.Controls.Shell.SetTabBarForegroundColor(Microsoft.Maui.Controls.BindableObject obj, Microsoft.Maui.Graphics.Color value) -> void
 ~static Microsoft.Maui.Controls.Shell.SetTabBarIsVisible(Microsoft.Maui.Controls.BindableObject obj, bool value) -> void
 ~static Microsoft.Maui.Controls.Shell.SetTabBarTitleColor(Microsoft.Maui.Controls.BindableObject obj, Microsoft.Maui.Graphics.Color value) -> void
@@ -6687,9 +7215,16 @@ static Microsoft.Maui.Controls.Shell.ResolveFlyoutItemTemplate(Microsoft.Maui.Co
 ~static Microsoft.Maui.Controls.ShellTemplatedViewManager.OnViewDataChanged(Microsoft.Maui.Controls.DataTemplate currentViewTemplate, ref Microsoft.Maui.Controls.View localViewRef, object newViewData, System.Action<Microsoft.Maui.Controls.Element> OnChildRemoved, System.Action<Microsoft.Maui.Controls.Element> OnChildAdded) -> void
 ~static Microsoft.Maui.Controls.ShellTemplatedViewManager.OnViewTemplateChanged(Microsoft.Maui.Controls.DataTemplate newViewTemplate, ref Microsoft.Maui.Controls.View localViewRef, object currentViewData, System.Action<Microsoft.Maui.Controls.Element> OnChildRemoved, System.Action<Microsoft.Maui.Controls.Element> OnChildAdded, Microsoft.Maui.Controls.Shell shell) -> void
 ~static Microsoft.Maui.Controls.ShellTemplatedViewManager.SetView(ref Microsoft.Maui.Controls.View localView, Microsoft.Maui.Controls.View newView, System.Action<Microsoft.Maui.Controls.Element> OnChildRemoved, System.Action<Microsoft.Maui.Controls.Element> OnChildAdded) -> void
+~static Microsoft.Maui.Controls.StyleSheets.StyleSheet.CreateCompiled(Microsoft.Maui.Controls.StyleSheets.CompiledCssRule[] rules) -> Microsoft.Maui.Controls.StyleSheets.StyleSheet
+static Microsoft.Maui.Controls.StyleSheets.StyleSheet.CreateCompiledEnhancedCss(Microsoft.Maui.Controls.StyleSheets.CompiledCssRule![]! rules, string! css) -> Microsoft.Maui.Controls.StyleSheets.StyleSheet!
 ~static Microsoft.Maui.Controls.StyleSheets.StyleSheet.FromReader(System.IO.TextReader reader) -> Microsoft.Maui.Controls.StyleSheets.StyleSheet
+~static Microsoft.Maui.Controls.StyleSheets.StyleSheet.FromResource(string resourcePath, System.Reflection.Assembly assembly, Microsoft.Maui.Controls.Xaml.XamlLineInfo lineInfo) -> Microsoft.Maui.Controls.StyleSheets.StyleSheet
 ~static Microsoft.Maui.Controls.StyleSheets.StyleSheet.FromResource(string resourcePath, System.Reflection.Assembly assembly, System.Xml.IXmlLineInfo lineInfo = null) -> Microsoft.Maui.Controls.StyleSheets.StyleSheet
 ~static Microsoft.Maui.Controls.StyleSheets.StyleSheet.FromString(string stylesheet) -> Microsoft.Maui.Controls.StyleSheets.StyleSheet
+static Microsoft.Maui.Controls.StyleSheets.StyleSheet.IsCompiledCssEnabled.get -> bool
+static Microsoft.Maui.Controls.StyleSheets.StyleSheet.IsCompiledEnhancedCssEnabled.get -> bool
+~static Microsoft.Maui.Controls.StyleSheets.StyleSheet.RegisterCompiled(System.Reflection.Assembly assembly, string resourcePath, System.Func<Microsoft.Maui.Controls.StyleSheets.CompiledCssRule[]> rules) -> void
+static Microsoft.Maui.Controls.StyleSheets.StyleSheet.RegisterCompiledEnhancedCss(System.Reflection.Assembly! assembly, string! resourcePath, System.Func<Microsoft.Maui.Controls.StyleSheets.CompiledCssRule![]!>! rules, string![]! imports) -> void
 ~static Microsoft.Maui.Controls.TabbedPage.GetBadgeColor(Microsoft.Maui.Controls.BindableObject page) -> Microsoft.Maui.Graphics.Color
 ~static Microsoft.Maui.Controls.TabbedPage.GetBadgeText(Microsoft.Maui.Controls.BindableObject page) -> string
 ~static Microsoft.Maui.Controls.TabbedPage.GetBadgeTextColor(Microsoft.Maui.Controls.BindableObject page) -> Microsoft.Maui.Graphics.Color
@@ -6753,6 +7288,8 @@ static Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadDiagnostics.UpdateAppli
 static Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadDiagnostics.UpdateFailed -> System.EventHandler<Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadErrorEventArgs!>?
 static Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadDiagnostics.UpdateRequested -> System.EventHandler<Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadRequestedEventArgs!>?
 static Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadDiagnostics.UpdateSkipped -> System.EventHandler<Microsoft.Maui.Controls.Xaml.Diagnostics.HotReloadSkippedEventArgs!>?
+static Microsoft.Maui.Controls.Xaml.XamlLineInfo.operator !=(Microsoft.Maui.Controls.Xaml.XamlLineInfo left, Microsoft.Maui.Controls.Xaml.XamlLineInfo right) -> bool
+static Microsoft.Maui.Controls.Xaml.XamlLineInfo.operator ==(Microsoft.Maui.Controls.Xaml.XamlLineInfo left, Microsoft.Maui.Controls.Xaml.XamlLineInfo right) -> bool
 static Microsoft.Maui.Platform.MauiOpenHarmonyExtensions.UseOpenHarmony(this Microsoft.Maui.Hosting.MauiAppBuilder! builder) -> Microsoft.Maui.Hosting.MauiAppBuilder!
 static Microsoft.Maui.Platform.OpenHarmonyAccessibility.ActionsFor(string! role) -> System.Collections.Generic.IReadOnlyList<Microsoft.Maui.Platform.OpenHarmonyAccessibilityAction>!
 static Microsoft.Maui.Platform.OpenHarmonyAccessibility.Announce(string? text) -> bool
@@ -6910,6 +7447,24 @@ static Microsoft.Maui.Platform.OpenHarmonyWindowHandler.MapY(Microsoft.Maui.Plat
 ~static readonly Microsoft.Maui.Controls.ActivityIndicator.IsRunningProperty -> Microsoft.Maui.Controls.BindableProperty
 static readonly Microsoft.Maui.Controls.AdaptiveTrigger.MinWindowHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Microsoft.Maui.Controls.AdaptiveTrigger.MinWindowWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.KeyFrame.CueProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.KeyFrame.EasingProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Animations.PageTransitions.ModalTransitionProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Animations.PageTransitions.TabTransitionProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Animations.PageTransitions.TransitionProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Animations.SharedTransition.GroupProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Animations.SharedTransition.NameProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.BeginTimeProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.DirectionProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.DurationProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.EasingProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.FillModeProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.IterationDelayProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.PlayOnLoadedProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.ReducedMotionProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.RepeatBehaviorProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.SpeedRatioProperty -> Microsoft.Maui.Controls.BindableProperty!
+[MAUIANIM0001]static readonly Microsoft.Maui.Controls.Animations.Storyboard.TargetNameProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.AppLinkEntry.AppLinkUriProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.AppLinkEntry.DescriptionProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.AppLinkEntry.IsLinkActiveProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -6957,6 +7512,12 @@ static readonly Microsoft.Maui.Controls.Border.StrokeMiterLimitProperty -> Micro
 static readonly Microsoft.Maui.Controls.Border.StrokeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Microsoft.Maui.Controls.Border.StrokeShapeProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Microsoft.Maui.Controls.Border.StrokeThicknessProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.BottomSheet.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.BottomSheet.DetentsProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.BottomSheet.HasDragHandleProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.BottomSheet.IsDismissibleProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.BottomSheet.IsEnabledProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.BottomSheet.SelectedDetentProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.BoxView.ColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.BoxView.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.BoxView.FillProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -6971,6 +7532,7 @@ static readonly Microsoft.Maui.Controls.Border.StrokeThicknessProperty -> Micros
 ~static readonly Microsoft.Maui.Controls.Button.FontAutoScalingEnabledProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.FontFamilyProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.FontSizeProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Button.HorizontalTextAlignmentProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.ImageSourceProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.IsPressedProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.LineBreakModeProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -6978,6 +7540,7 @@ static readonly Microsoft.Maui.Controls.Border.StrokeThicknessProperty -> Micros
 ~static readonly Microsoft.Maui.Controls.Button.TextColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.TextProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Button.TextTransformProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Button.VerticalTextAlignmentProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.CarouselView.CurrentItemChangedCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.CarouselView.CurrentItemChangedCommandProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.CarouselView.CurrentItemProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7033,6 +7596,12 @@ static readonly Microsoft.Maui.Controls.Border.StrokeThicknessProperty -> Micros
 ~static readonly Microsoft.Maui.Controls.Compatibility.StackLayout.SpacingProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.CompressedLayout.HeadlessOffsetProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.CompressedLayout.IsHeadlessProperty -> Microsoft.Maui.Controls.BindableProperty
+static readonly Microsoft.Maui.Controls.ContentButton.BorderColorProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.ContentButton.BorderWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.ContentButton.CommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.ContentButton.CommandProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.ContentButton.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.ContentButton.IsPressedProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.ContentPage.ContentProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.ContentPage.HideSoftInputOnTappedProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.ContentPage.SafeAreaEdgesProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7136,6 +7705,7 @@ static readonly Microsoft.Maui.Controls.DragGestureRecognizer.DropCompletedComma
 ~static readonly Microsoft.Maui.Controls.FlexLayout.ShrinkProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.FlexLayout.WrapProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.FlyoutBase.ContextFlyoutProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.FlyoutBase.MenuProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.FlyoutItem.IsVisibleProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.FlyoutPage.FlyoutLayoutBehaviorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.FlyoutPage.IsGestureEnabledProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7172,9 +7742,13 @@ static readonly Microsoft.Maui.Controls.HandlerProperties.DisconnectPolicyProper
 static readonly Microsoft.Maui.Controls.HybridWebView.DefaultFileProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Microsoft.Maui.Controls.HybridWebView.HybridRootProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.Image.AspectProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Image.ErrorSourceProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Image.IsAnimationPlayingProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Image.IsLoadingProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Image.IsOpaqueProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Image.KeepPreviousImageWhileLoadingProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Image.LoadingStateProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Image.PlaceholderSourceProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Image.SourceProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.ImageButton.AspectProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.ImageButton.BorderColorProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7242,6 +7816,7 @@ static readonly Microsoft.Maui.Controls.KeyboardAccelerator.ModifiersProperty ->
 ~static readonly Microsoft.Maui.Controls.Label.FontSizeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Label.FormattedTextProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Label.HorizontalTextAlignmentProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Label.IsTextSelectableProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Label.LineBreakModeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Label.LineHeightProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Label.MaxLinesProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7323,7 +7898,6 @@ static readonly Microsoft.Maui.Controls.LongPressGestureRecognizer.StateProperty
 ~static readonly Microsoft.Maui.Controls.OrientationStateTrigger.OrientationProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Page.BackgroundImageSourceProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Page.IconImageSourceProperty -> Microsoft.Maui.Controls.BindableProperty
-~static readonly Microsoft.Maui.Controls.Page.IsBusyProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Page.PaddingProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Page.TitleProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PanGestureRecognizer.TouchPointsProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7333,8 +7907,10 @@ static readonly Microsoft.Maui.Controls.LongPressGestureRecognizer.StateProperty
 ~static readonly Microsoft.Maui.Controls.Picker.FontFamilyProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.FontSizeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.HorizontalTextAlignmentProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Picker.IsClearButtonVisibleProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.IsOpenProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.ItemsSourceProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Picker.PresentationModeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.SelectedIndexProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.SelectedItemProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Picker.TextColorProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7349,6 +7925,7 @@ static readonly Microsoft.Maui.Controls.LongPressGestureRecognizer.StateProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button.RippleColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button.UseDefaultPaddingProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Button.UseDefaultShadowProperty -> Microsoft.Maui.Controls.BindableProperty
+static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ContentButton.RippleColorProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Entry.ImeOptionsProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImageButton.IsShadowEnabledProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.ImageButton.RippleColorProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7429,6 +8006,8 @@ static readonly Microsoft.Maui.Controls.LongPressGestureRecognizer.StateProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.NavigationPage.IsNavigationBarTranslucentProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.NavigationPage.PrefersLargeTitlesProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.NavigationPage.StatusBarTextColorModeProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.BottomSheetPrefersEdgeAttachedInCompactHeightProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.BottomSheetPrefersScrollingExpandsWhenScrolledToEdgeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.LargeTitleDisplayProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.ModalPopoverRectProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.Page.ModalPopoverSourceViewProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7490,6 +8069,7 @@ static readonly Microsoft.Maui.Controls.PointerGestureRecognizer.PointerReleased
 ~static readonly Microsoft.Maui.Controls.RadioButtonGroup.SelectedValueProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.RefreshView.CommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.RefreshView.CommandProperty -> Microsoft.Maui.Controls.BindableProperty
+[MAUIREFRESH0001]static readonly Microsoft.Maui.Controls.RefreshView.IndicatorTemplateProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.RefreshView.IsRefreshEnabledProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.RefreshView.IsRefreshingProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.RefreshView.RefreshColorProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7563,6 +8143,8 @@ static readonly Microsoft.Maui.Controls.PointerGestureRecognizer.PointerReleased
 ~static readonly Microsoft.Maui.Controls.SearchHandler.TextColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.SearchHandler.TextTransformProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.SearchHandler.VerticalTextAlignmentProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.SelectableItemsView.ItemTappedCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.SelectableItemsView.ItemTappedCommandProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.SelectableItemsView.SelectedItemProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.SelectableItemsView.SelectedItemsProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.SelectableItemsView.SelectionChangedCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7688,6 +8270,7 @@ static readonly Microsoft.Maui.Controls.Shapes.Shape.StrokeThicknessProperty -> 
 ~static readonly Microsoft.Maui.Controls.Shell.SearchHandlerProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Shell.TabBarBackgroundColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Shell.TabBarDisabledColorProperty -> Microsoft.Maui.Controls.BindableProperty
+static readonly Microsoft.Maui.Controls.Shell.TabBarDisplayModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.Shell.TabBarForegroundColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Shell.TabBarIsVisibleProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Shell.TabBarTitleColorProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7725,6 +8308,8 @@ static readonly Microsoft.Maui.Controls.ShellContentQueryParameter.ValueProperty
 ~static readonly Microsoft.Maui.Controls.Span.LineHeightProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Span.StyleProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Span.TextColorProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Span.TextDecorationColorProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Span.TextDecorationThicknessProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Span.TextDecorationsProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Span.TextProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Span.TextTransformProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7736,10 +8321,12 @@ static readonly Microsoft.Maui.Controls.ShellContentQueryParameter.ValueProperty
 ~static readonly Microsoft.Maui.Controls.Stepper.MinimumProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.Stepper.ValueProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StreamImageSource.StreamProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.StructuredItemsView.AnchorModeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StructuredItemsView.FooterProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StructuredItemsView.FooterTemplateProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StructuredItemsView.HeaderProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StructuredItemsView.HeaderTemplateProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.StructuredItemsView.IsAnchoredProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StructuredItemsView.ItemSizingStrategyProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.StructuredItemsView.ItemsLayoutProperty -> Microsoft.Maui.Controls.BindableProperty
 static readonly Microsoft.Maui.Controls.StyleableElement.StyleProperty -> Microsoft.Maui.Controls.BindableProperty!
@@ -7774,6 +8361,7 @@ static readonly Microsoft.Maui.Controls.StyleableElement.StyleProperty -> Micros
 ~static readonly Microsoft.Maui.Controls.TabbedPage.BarBackgroundProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.TabbedPage.BarTextColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.TabbedPage.SelectedTabColorProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.TabbedPage.TabBarDisplayModeProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.TabbedPage.UnselectedTabColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.TableSectionBase.TextColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.TableSectionBase.TitleProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7815,6 +8403,13 @@ static readonly Microsoft.Maui.Controls.ToolTipProperties.TextProperty -> Micros
 ~static readonly Microsoft.Maui.Controls.ToolbarItem.BadgeColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.ToolbarItem.BadgeTextColorProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.ToolbarItem.BadgeTextProperty -> Microsoft.Maui.Controls.BindableProperty
+static readonly Microsoft.Maui.Controls.ToolbarItem.GroupProperty -> Microsoft.Maui.Controls.BindableProperty!
+~static readonly Microsoft.Maui.Controls.ToolbarItem.IsVisibleProperty -> Microsoft.Maui.Controls.BindableProperty
+static readonly Microsoft.Maui.Controls.TriStateCheckbox.ColorProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TriStateCheckbox.CommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TriStateCheckbox.CommandProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TriStateCheckbox.IsCheckedProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TriStateCheckbox.TriStateProperty -> Microsoft.Maui.Controls.BindableProperty!
 ~static readonly Microsoft.Maui.Controls.UriImageSource.CacheValidityProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.UriImageSource.CachingEnabledProperty -> Microsoft.Maui.Controls.BindableProperty
 ~static readonly Microsoft.Maui.Controls.UriImageSource.UriProperty -> Microsoft.Maui.Controls.BindableProperty
@@ -7987,6 +8582,7 @@ virtual Microsoft.Maui.Controls.ImageSource.IsEmpty.get -> bool
 ~virtual Microsoft.Maui.Controls.Internals.TableModel.GetSectionTitle(int section) -> string
 ~virtual Microsoft.Maui.Controls.Internals.TableModel.OnRowLongPressed(object item) -> void
 ~virtual Microsoft.Maui.Controls.Internals.TableModel.OnRowSelected(object item) -> void
+virtual Microsoft.Maui.Controls.Internals.TypedBindingSubscriber<TSource>.Invoke(TSource source, ref Microsoft.Maui.Controls.Internals.TypedBindingListeners listeners) -> void
 virtual Microsoft.Maui.Controls.ItemsView.OnRemainingItemsThresholdReached() -> void
 ~virtual Microsoft.Maui.Controls.ItemsView.OnScrollToRequested(Microsoft.Maui.Controls.ScrollToRequestEventArgs e) -> void
 ~virtual Microsoft.Maui.Controls.ItemsView.OnScrolled(Microsoft.Maui.Controls.ItemsViewScrolledEventArgs e) -> void

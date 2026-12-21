@@ -1,0 +1,636 @@
+#if OPENHARMONY
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace Microsoft.Maui.Graphics.Platform
+{
+	public partial class PlatformImage
+	{
+		// OpenHarmony product implementation backed by ImageKit (ImageSourceNative decode,
+		// PixelmapNative raw pixels, ImagePackerNative encode). All entry points used here are
+		// API 12+, so the same code works on every supported API band (20+).
+		private const string ImageSourceLibrary = "libimage_source.so";
+		private const string PixelmapLibrary = "libpixelmap.so";
+		private const string ImagePackerLibrary = "libimage_packer.so";
+		private const int PixelFormatRgba8888 = 3;
+		private const int PixelFormatBgra8888 = 4;
+		private const int PixelFormatRgb888 = 5;
+		private const int PixelFormatRgb565 = 2;
+		private const int AlphaTypeUnpremultiplied = 3;
+
+		private static partial class OpenHarmonyImageNative
+		{
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_ImageSourceNative_CreateFromData")]
+			internal static safe partial int ImageSourceCreateFromData(IntPtr data, nuint dataSize, out IntPtr source);
+
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_ImageSourceNative_CreatePixelmap")]
+			internal static safe partial int ImageSourceCreatePixelmap(IntPtr source, IntPtr options, out IntPtr pixelmap);
+
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_ImageSourceNative_Release")]
+			internal static safe partial int ImageSourceRelease(IntPtr source);
+
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_DecodingOptions_Create")]
+			internal static safe partial int DecodingOptionsCreate(out IntPtr options);
+
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_DecodingOptions_SetPixelFormat")]
+			internal static safe partial int DecodingOptionsSetPixelFormat(IntPtr options, int pixelFormat);
+
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_DecodingOptions_Release")]
+			internal static safe partial int DecodingOptionsRelease(IntPtr options);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_Create")]
+			internal static safe partial int PixelmapImageInfoCreate(out IntPtr info);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_GetWidth")]
+			internal static safe partial int PixelmapImageInfoGetWidth(IntPtr info, out uint width);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_GetHeight")]
+			internal static safe partial int PixelmapImageInfoGetHeight(IntPtr info, out uint height);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_GetRowStride")]
+			internal static safe partial int PixelmapImageInfoGetRowStride(IntPtr info, out uint rowStride);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_GetPixelFormat")]
+			internal static safe partial int PixelmapImageInfoGetPixelFormat(IntPtr info, out int pixelFormat);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_GetAlphaType")]
+			internal static safe partial int PixelmapImageInfoGetAlphaType(IntPtr info, out int alphaType);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapImageInfo_Release")]
+			internal static safe partial int PixelmapImageInfoRelease(IntPtr info);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapNative_GetImageInfo")]
+			internal static safe partial int PixelmapNativeGetImageInfo(IntPtr pixelmap, IntPtr info);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapNative_ReadPixels")]
+			internal static safe partial int PixelmapNativeReadPixels(IntPtr pixelmap, IntPtr destination, IntPtr bufferSize);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapNative_CreatePixelmap")]
+			internal static safe partial int PixelmapNativeCreatePixelmap(IntPtr data, nuint dataLength, IntPtr options, out IntPtr pixelmap);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapNative_Release")]
+			internal static safe partial int PixelmapNativeRelease(IntPtr pixelmap);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_Create")]
+			internal static safe partial int PixelmapInitializationOptionsCreate(out IntPtr options);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_SetWidth")]
+			internal static safe partial int PixelmapInitializationOptionsSetWidth(IntPtr options, uint width);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_SetHeight")]
+			internal static safe partial int PixelmapInitializationOptionsSetHeight(IntPtr options, uint height);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_SetRowStride")]
+			internal static safe partial int PixelmapInitializationOptionsSetRowStride(IntPtr options, uint rowStride);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_SetPixelFormat")]
+			internal static safe partial int PixelmapInitializationOptionsSetPixelFormat(IntPtr options, int pixelFormat);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_SetAlphaType")]
+			internal static safe partial int PixelmapInitializationOptionsSetAlphaType(IntPtr options, int alphaType);
+
+			[LibraryImport(PixelmapLibrary, EntryPoint = "OH_PixelmapInitializationOptions_Release")]
+			internal static safe partial int PixelmapInitializationOptionsRelease(IntPtr options);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_ImagePackerNative_Create")]
+			internal static safe partial int ImagePackerCreate(out IntPtr packer);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_ImagePackerNative_PackToDataFromPixelmap")]
+			internal static safe partial int ImagePackerPackToDataFromPixelmap(IntPtr packer, IntPtr options, IntPtr pixelmap, IntPtr outData, IntPtr size);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_ImagePackerNative_Release")]
+			internal static safe partial int ImagePackerRelease(IntPtr packer);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_PackingOptions_Create")]
+			internal static safe partial int PackingOptionsCreate(out IntPtr options);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_PackingOptions_SetMimeType")]
+			internal static safe partial int PackingOptionsSetMimeType(IntPtr options, IntPtr mimeType);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_PackingOptions_SetQuality")]
+			internal static safe partial int PackingOptionsSetQuality(IntPtr options, uint quality);
+
+			[LibraryImport(ImagePackerLibrary, EntryPoint = "OH_PackingOptions_Release")]
+			internal static safe partial int PackingOptionsRelease(IntPtr options);
+		}
+
+		[StructLayout(LayoutKind.Sequential)]
+		private struct NativeImageMimeType
+		{
+			public IntPtr Data;
+			public nuint Size;
+		}
+
+		private sealed class OpenHarmonyBitmap
+		{
+			public OpenHarmonyBitmap(int width, int height, byte[] rgba)
+			{
+				Width = width;
+				Height = height;
+				Rgba = rgba;
+			}
+
+			public int Width { get; }
+			public int Height { get; }
+			public byte[] Rgba { get; }
+		}
+
+		private IImage DownsizeOpenHarmony(float maxWidth, float maxHeight, bool disposeOriginal)
+		{
+			if (maxWidth <= 0 || maxHeight <= 0 || _width <= 0 || _height <= 0)
+			{
+				return this;
+			}
+
+			if (_width <= maxWidth && _height <= maxHeight)
+			{
+				return this;
+			}
+
+			float factor = Math.Min(maxWidth / (float)_width, maxHeight / (float)_height);
+			int targetWidth = Math.Max(1, (int)Math.Round(factor * _width));
+			int targetHeight = Math.Max(1, (int)Math.Round(factor * _height));
+
+			IImage result = ResizeInternal(targetWidth, targetHeight, ResizeMode.Stretch);
+			if (disposeOriginal)
+			{
+				Dispose();
+			}
+			return result;
+		}
+
+		private IImage ResizeOpenHarmony(float width, float height, ResizeMode resizeMode, bool disposeOriginal)
+		{
+			if (float.IsNaN(width) || float.IsInfinity(width) || float.IsNaN(height) || float.IsInfinity(height) ||
+				width < 1 || height < 1)
+			{
+				throw new ArgumentOutOfRangeException(nameof(width), "width and height must be positive finite values");
+			}
+
+			int targetWidth = (int)Math.Round(width);
+			int targetHeight = (int)Math.Round(height);
+			if (targetWidth < 1)
+			{
+				targetWidth = 1;
+			}
+			if (targetHeight < 1)
+			{
+				targetHeight = 1;
+			}
+
+			IImage result = ResizeInternal(targetWidth, targetHeight, resizeMode);
+			if (disposeOriginal)
+			{
+				Dispose();
+			}
+			return result;
+		}
+
+		private IImage ResizeInternal(int targetWidth, int targetHeight, ResizeMode resizeMode)
+		{
+			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes);
+			byte[] pixels = Resample(source, targetWidth, targetHeight, resizeMode);
+			byte[] encoded = EncodeOpenHarmony(pixels, targetWidth, targetHeight, ImageFormat.Png, 1f);
+			return new PlatformImage(encoded, ImageFormat.Png);
+		}
+
+		private void SaveOpenHarmony(Stream stream, ImageFormat format, float quality)
+		{
+			if (format != ImageFormat.Png && format != ImageFormat.Jpeg)
+			{
+				throw new NotSupportedException($"Image format {format} is not supported on OpenHarmony.");
+			}
+
+			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes);
+			byte[] encoded = EncodeOpenHarmony(source.Rgba, source.Width, source.Height, format, quality);
+			stream.Write(encoded, 0, encoded.Length);
+		}
+
+		private void DrawOpenHarmony(ICanvas canvas, RectF dirtyRect)
+		{
+			if (canvas is null)
+			{
+				return;
+			}
+
+			canvas.DrawImage(this, dirtyRect.Left, dirtyRect.Top, dirtyRect.Width, dirtyRect.Height);
+		}
+
+		private static OpenHarmonyBitmap DecodeOpenHarmony(byte[] bytes)
+		{
+			if (bytes is null || bytes.Length == 0)
+			{
+				throw new ArgumentException("Image data is empty.", nameof(bytes));
+			}
+
+			IntPtr source = IntPtr.Zero;
+			IntPtr options = IntPtr.Zero;
+			IntPtr pixelmap = IntPtr.Zero;
+			IntPtr info = IntPtr.Zero;
+			try
+			{
+				int rc;
+				unsafe
+				{
+					fixed (byte* dataPtr = bytes)
+					{
+						rc = OpenHarmonyImageNative.ImageSourceCreateFromData((IntPtr)dataPtr, (nuint)bytes.Length, out source);
+					}
+				}
+				if (rc != 0 || source == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony image decode failed to open the source (rc={rc}).");
+				}
+
+				if (OpenHarmonyImageNative.DecodingOptionsCreate(out options) == 0 && options != IntPtr.Zero)
+				{
+					// Request RGBA_8888 so the pixel buffer layout is stable across decoders.
+					_ = OpenHarmonyImageNative.DecodingOptionsSetPixelFormat(options, PixelFormatRgba8888);
+				}
+
+				rc = OpenHarmonyImageNative.ImageSourceCreatePixelmap(source, options, out pixelmap);
+				if (rc != 0 || pixelmap == IntPtr.Zero)
+				{
+					if (options != IntPtr.Zero)
+					{
+						OpenHarmonyImageNative.DecodingOptionsRelease(options);
+						options = IntPtr.Zero;
+					}
+					rc = OpenHarmonyImageNative.ImageSourceCreatePixelmap(source, IntPtr.Zero, out pixelmap);
+				}
+				if (rc != 0 || pixelmap == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony image decode failed to create a pixelmap (rc={rc}).");
+				}
+
+				rc = OpenHarmonyImageNative.PixelmapImageInfoCreate(out info);
+				if (rc != 0 || info == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony pixelmap info create failed (rc={rc}).");
+				}
+				rc = OpenHarmonyImageNative.PixelmapNativeGetImageInfo(pixelmap, info);
+				if (rc != 0)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony pixelmap info query failed (rc={rc}).");
+				}
+
+				_ = OpenHarmonyImageNative.PixelmapImageInfoGetWidth(info, out uint width);
+				_ = OpenHarmonyImageNative.PixelmapImageInfoGetHeight(info, out uint height);
+				_ = OpenHarmonyImageNative.PixelmapImageInfoGetRowStride(info, out uint rowStride);
+				_ = OpenHarmonyImageNative.PixelmapImageInfoGetPixelFormat(info, out int pixelFormat);
+				_ = OpenHarmonyImageNative.PixelmapImageInfoGetAlphaType(info, out int alphaType);
+
+				if (width == 0 || height == 0)
+				{
+					throw new PlatformNotSupportedException("OpenHarmony image decode returned an empty image.");
+				}
+
+				int bytesPerPixel = pixelFormat switch
+				{
+					PixelFormatRgba8888 or PixelFormatBgra8888 => 4,
+					PixelFormatRgb888 => 3,
+					PixelFormatRgb565 => 2,
+					_ => throw new PlatformNotSupportedException($"Unsupported OpenHarmony pixel format {pixelFormat}.")
+				};
+				int effectiveStride = rowStride > 0 ? (int)rowStride : checked((int)width * bytesPerPixel);
+				if (effectiveStride < (int)width * bytesPerPixel)
+				{
+					effectiveStride = checked((int)width * bytesPerPixel);
+				}
+				int sourceLength = checked(effectiveStride * (int)height);
+				byte[] sourcePixels = new byte[sourceLength];
+
+				unsafe
+				{
+					fixed (byte* destPtr = sourcePixels)
+					{
+						nuint bufferSize = (nuint)sourcePixels.Length;
+						rc = OpenHarmonyImageNative.PixelmapNativeReadPixels(pixelmap, (IntPtr)destPtr, (IntPtr)(&bufferSize));
+					}
+				}
+				if (rc != 0)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony pixelmap read failed (rc={rc}).");
+				}
+
+				byte[] rgba = ConvertToStraightRgba(sourcePixels, (int)width, (int)height, effectiveStride, pixelFormat, alphaType);
+				return new OpenHarmonyBitmap((int)width, (int)height, rgba);
+			}
+			catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+			{
+				throw new PlatformNotSupportedException("OpenHarmony ImageKit native libraries are unavailable.", ex);
+			}
+			finally
+			{
+				if (info != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapImageInfoRelease(info);
+				}
+				if (pixelmap != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapNativeRelease(pixelmap);
+				}
+				if (options != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.DecodingOptionsRelease(options);
+				}
+				if (source != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.ImageSourceRelease(source);
+				}
+			}
+		}
+
+		private static byte[] ConvertToStraightRgba(byte[] source, int width, int height, int stride, int pixelFormat, int alphaType)
+		{
+			byte[] rgba = new byte[checked(width * height * 4)];
+			// ImageKit's RGBA_8888 decode returns premultiplied pixels and reports
+			// PIXELMAP_ALPHA_TYPE_UNKNOWN (0) for the PNG case; only an explicit
+			// UNPREMULTIPLIED (3) pixelmap is already straight alpha.
+			bool unpremultiply = alphaType != AlphaTypeUnpremultiplied;
+			for (int y = 0; y < height; y++)
+			{
+				int srcRow = y * stride;
+				int dstRow = y * width * 4;
+				for (int x = 0; x < width; x++)
+				{
+					byte r, g, b, a;
+					if (pixelFormat == PixelFormatRgba8888 || pixelFormat == PixelFormatBgra8888)
+					{
+						int i = srcRow + x * 4;
+						byte c0 = source[i];
+						byte c1 = source[i + 1];
+						byte c2 = source[i + 2];
+						a = source[i + 3];
+						if (pixelFormat == PixelFormatRgba8888)
+						{
+							r = c0; g = c1; b = c2;
+						}
+						else
+						{
+							b = c0; g = c1; r = c2;
+						}
+					}
+					else if (pixelFormat == PixelFormatRgb888)
+					{
+						int i = srcRow + x * 3;
+						r = source[i]; g = source[i + 1]; b = source[i + 2]; a = 255;
+					}
+					else
+					{
+						int i = srcRow + x * 2;
+						ushort v = (ushort)(source[i] | (source[i + 1] << 8));
+						byte r5 = (byte)((v >> 11) & 0x1F);
+						byte g6 = (byte)((v >> 5) & 0x3F);
+						byte b5 = (byte)(v & 0x1F);
+						r = (byte)((r5 << 3) | (r5 >> 2));
+						g = (byte)((g6 << 2) | (g6 >> 4));
+						b = (byte)((b5 << 3) | (b5 >> 2));
+						a = 255;
+					}
+
+					if (unpremultiply && a > 0 && a < 255)
+					{
+						r = (byte)Math.Min(255, (r * 255 + a / 2) / a);
+						g = (byte)Math.Min(255, (g * 255 + a / 2) / a);
+						b = (byte)Math.Min(255, (b * 255 + a / 2) / a);
+					}
+
+					int d = dstRow + x * 4;
+					rgba[d] = r;
+					rgba[d + 1] = g;
+					rgba[d + 2] = b;
+					rgba[d + 3] = a;
+				}
+			}
+			return rgba;
+		}
+
+		private static byte[] Resample(OpenHarmonyBitmap source, int targetWidth, int targetHeight, ResizeMode resizeMode)
+		{
+			int sourceWidth = source.Width;
+			int sourceHeight = source.Height;
+			byte[] sourcePixels = source.Rgba;
+			byte[] destination = new byte[checked(targetWidth * targetHeight * 4)];
+
+			double scaleX = targetWidth / (double)sourceWidth;
+			double scaleY = targetHeight / (double)sourceHeight;
+			double drawWidth;
+			double drawHeight;
+			if (resizeMode == ResizeMode.Stretch)
+			{
+				drawWidth = targetWidth;
+				drawHeight = targetHeight;
+			}
+			else
+			{
+				double scale = resizeMode == ResizeMode.Bleed
+					? Math.Max(scaleX, scaleY)
+					: Math.Min(scaleX, scaleY);
+				drawWidth = sourceWidth * scale;
+				drawHeight = sourceHeight * scale;
+			}
+			double offsetX = (targetWidth - drawWidth) / 2.0;
+			double offsetY = (targetHeight - drawHeight) / 2.0;
+
+			for (int dy = 0; dy < targetHeight; dy++)
+			{
+				double py = dy + 0.5 - offsetY;
+				bool rowInside = resizeMode != ResizeMode.Fit || (py >= 0 && py < drawHeight);
+				for (int dx = 0; dx < targetWidth; dx++)
+				{
+					double px = dx + 0.5 - offsetX;
+					if (!rowInside || (resizeMode == ResizeMode.Fit && (px < 0 || px >= drawWidth)))
+					{
+						continue; // transparent pixel already zeroed
+					}
+
+					double sourceX = (px * sourceWidth / drawWidth) - 0.5;
+					double sourceY = (py * sourceHeight / drawHeight) - 0.5;
+					SampleBilinear(sourcePixels, sourceWidth, sourceHeight, sourceX, sourceY,
+						destination, (dy * targetWidth + dx) * 4);
+				}
+			}
+			return destination;
+		}
+
+		private static void SampleBilinear(byte[] source, int width, int height, double sourceX, double sourceY, byte[] destination, int destinationIndex)
+		{
+			int x0 = (int)Math.Floor(sourceX);
+			int y0 = (int)Math.Floor(sourceY);
+			double tx = sourceX - x0;
+			double ty = sourceY - y0;
+			int x1 = x0 + 1;
+			int y1 = y0 + 1;
+			x0 = Math.Clamp(x0, 0, width - 1);
+			x1 = Math.Clamp(x1, 0, width - 1);
+			y0 = Math.Clamp(y0, 0, height - 1);
+			y1 = Math.Clamp(y1, 0, height - 1);
+
+			double w00 = (1 - tx) * (1 - ty);
+			double w10 = tx * (1 - ty);
+			double w01 = (1 - tx) * ty;
+			double w11 = tx * ty;
+			double r = 0, g = 0, b = 0, a = 0;
+
+			AccumulateSample(source, (y0 * width + x0) * 4, w00, ref r, ref g, ref b, ref a);
+			AccumulateSample(source, (y0 * width + x1) * 4, w10, ref r, ref g, ref b, ref a);
+			AccumulateSample(source, (y1 * width + x0) * 4, w01, ref r, ref g, ref b, ref a);
+			AccumulateSample(source, (y1 * width + x1) * 4, w11, ref r, ref g, ref b, ref a);
+
+			if (a > 0.000001)
+			{
+				r /= a;
+				g /= a;
+				b /= a;
+			}
+
+			destination[destinationIndex] = (byte)Math.Clamp((int)Math.Round(r), 0, 255);
+			destination[destinationIndex + 1] = (byte)Math.Clamp((int)Math.Round(g), 0, 255);
+			destination[destinationIndex + 2] = (byte)Math.Clamp((int)Math.Round(b), 0, 255);
+			destination[destinationIndex + 3] = (byte)Math.Clamp((int)Math.Round(a * 255.0), 0, 255);
+		}
+
+		private static void AccumulateSample(byte[] source, int index, double weight, ref double r, ref double g, ref double b, ref double a)
+		{
+			if (weight <= 0)
+			{
+				return;
+			}
+
+			double alpha = source[index + 3] / 255.0;
+			double premultiplied = alpha * weight;
+			a += premultiplied;
+			r += source[index] * premultiplied;
+			g += source[index + 1] * premultiplied;
+			b += source[index + 2] * premultiplied;
+		}
+
+		private static byte[] EncodeOpenHarmony(byte[] rgba, int width, int height, ImageFormat format, float quality)
+		{
+			string mime = format switch
+			{
+				ImageFormat.Png => "image/png",
+				ImageFormat.Jpeg => "image/jpeg",
+				_ => throw new NotSupportedException($"Image format {format} is not supported on OpenHarmony.")
+			};
+
+			IntPtr initOptions = IntPtr.Zero;
+			IntPtr pixelmap = IntPtr.Zero;
+			IntPtr packingOptions = IntPtr.Zero;
+			IntPtr packer = IntPtr.Zero;
+			try
+			{
+				int rc = OpenHarmonyImageNative.PixelmapInitializationOptionsCreate(out initOptions);
+				if (rc != 0 || initOptions == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony pixelmap options create failed (rc={rc}).");
+				}
+				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetWidth(initOptions, (uint)width);
+				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetHeight(initOptions, (uint)height);
+				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetRowStride(initOptions, (uint)(width * 4));
+				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetPixelFormat(initOptions, PixelFormatRgba8888);
+				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetAlphaType(initOptions, AlphaTypeUnpremultiplied);
+
+				unsafe
+				{
+					fixed (byte* pixelsPtr = rgba)
+					{
+						rc = OpenHarmonyImageNative.PixelmapNativeCreatePixelmap((IntPtr)pixelsPtr, (nuint)rgba.Length, initOptions, out pixelmap);
+					}
+				}
+				if (rc != 0 || pixelmap == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony pixelmap create failed (rc={rc}).");
+				}
+
+				rc = OpenHarmonyImageNative.PackingOptionsCreate(out packingOptions);
+				if (rc != 0 || packingOptions == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony packing options create failed (rc={rc}).");
+				}
+				byte[] mimeBytes = Encoding.UTF8.GetBytes(mime);
+				unsafe
+				{
+					fixed (byte* mimePtr = mimeBytes)
+					{
+						NativeImageMimeType mimeType = new NativeImageMimeType
+						{
+							Data = (IntPtr)mimePtr,
+							Size = (nuint)mimeBytes.Length
+						};
+						rc = OpenHarmonyImageNative.PackingOptionsSetMimeType(packingOptions, (IntPtr)(&mimeType));
+					}
+				}
+				if (rc != 0)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony packing mime type failed (rc={rc}).");
+				}
+
+				uint qualityPercent = quality <= 0 ? 1u : (uint)Math.Clamp((int)Math.Round(quality * 100f), 1, 100);
+				_ = OpenHarmonyImageNative.PackingOptionsSetQuality(packingOptions, qualityPercent);
+
+				rc = OpenHarmonyImageNative.ImagePackerCreate(out packer);
+				if (rc != 0 || packer == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony image packer create failed (rc={rc}).");
+				}
+
+				long estimate = (long)width * height * 4L + 1024L * 1024L;
+				int capacity = (int)Math.Max(65536L, Math.Min(estimate, int.MaxValue));
+				for (int attempt = 0; attempt < 3; attempt++)
+				{
+					byte[] output = new byte[capacity];
+					nuint outputSize = (nuint)capacity;
+					unsafe
+					{
+						fixed (byte* outputPtr = output)
+						{
+							rc = OpenHarmonyImageNative.ImagePackerPackToDataFromPixelmap(
+								packer, packingOptions, pixelmap, (IntPtr)outputPtr, (IntPtr)(&outputSize));
+						}
+					}
+					if (rc == 0 && outputSize > 0 && outputSize <= (nuint)capacity)
+					{
+						byte[] result = new byte[(int)outputSize];
+						Buffer.BlockCopy(output, 0, result, 0, result.Length);
+						return result;
+					}
+					if (attempt < 2 && capacity <= int.MaxValue / 2)
+					{
+						capacity *= 2;
+						continue;
+					}
+					throw new PlatformNotSupportedException($"OpenHarmony image encode failed (rc={rc}, size={outputSize}).");
+				}
+				throw new PlatformNotSupportedException("OpenHarmony image encode did not produce output.");
+			}
+			catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+			{
+				throw new PlatformNotSupportedException("OpenHarmony ImageKit native libraries are unavailable.", ex);
+			}
+			finally
+			{
+				if (packer != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.ImagePackerRelease(packer);
+				}
+				if (packingOptions != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PackingOptionsRelease(packingOptions);
+				}
+				if (pixelmap != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapNativeRelease(pixelmap);
+				}
+				if (initOptions != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapInitializationOptionsRelease(initOptions);
+				}
+			}
+		}
+	}
+}
+#endif

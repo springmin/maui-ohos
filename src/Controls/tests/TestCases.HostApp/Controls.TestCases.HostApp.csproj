@@ -31,6 +31,12 @@
     <WindowsPackageType>None</WindowsPackageType>
     <!-- TODO: remove these obsolete nowarns and fix it in code -->
     <NoWarn>$(NoWarn);CS0618;CS0672;XC0618;MAUIX2025;IL2026;IL2091;IL2067;IL2072;IL2087;IL3050</NoWarn>
+    <!-- The BlazorWebView IPC (Microsoft.AspNetCore.Components.WebView) resolves its wire
+         shapes through JsonSerializerOptionsProvider's reflection resolver, which is enabled
+         only when JsonSerializer.IsReflectionEnabledByDefault is true. PublishAot turns the
+         switch off; match the hello-maui-app AOT configuration so the API 26 HostApp smoke
+         can mount its Blazor component. -->
+    <JsonSerializerIsReflectionEnabledByDefault Condition="$(TargetFramework.Contains('-openharmony'))">true</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
 
   <PropertyGroup Condition=" '$(_UseNativeAot)' == 'true' ">
@@ -90,4 +96,22 @@
   <ItemGroup>
     <MauiXaml Update="**\*.xaml" Inflator="SourceGen"  NoWarn="0612"/>
   </ItemGroup>
+
+  <!-- OpenHarmony product smoke: stage the minimal Blazor host page and the package's
+       canonical framework script/module manifest so the API 26 device smoke mounts a real
+       Blazor component through the OpenHarmony BlazorWebView handler. -->
+  <Target Name="_OpenHarmonyStageHostAppBlazorSmoke"
+          AfterTargets="_OpenHarmonyStageBlazorAssets"
+          BeforeTargets="_OpenHarmonyStageHap"
+          Condition="$(TargetFramework.Contains('-openharmony')) and '$(OpenHarmonyHapPackage)' == 'true' ">
+    <PropertyGroup>
+      <_HostAppBlazorSmokeDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)', 'OpenHarmonyBlazorSmoke'))</_HostAppBlazorSmokeDir>
+      <_HostAppBlazorSmokeFrameworkDir>$(_HostAppBlazorSmokeDir)_framework/</_HostAppBlazorSmokeFrameworkDir>
+      <_HostAppBlazorWebViewPackage>$(NuGetPackageRoot)microsoft.aspnetcore.components.webview/$(MicrosoftAspNetCoreComponentsWebViewPackageVersion)/</_HostAppBlazorWebViewPackage>
+    </PropertyGroup>
+    <MakeDir Directories="$(_HostAppBlazorSmokeFrameworkDir)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/Resources/Raw/OpenHarmonyBlazorSmoke/index.html" DestinationFiles="$(_HostAppBlazorSmokeDir)index.html" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(_HostAppBlazorWebViewPackage)staticwebassets/blazor.webview.js" DestinationFiles="$(_HostAppBlazorSmokeFrameworkDir)blazor.webview.js" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(_HostAppBlazorWebViewPackage)build/blazor.modules.json" DestinationFiles="$(_HostAppBlazorSmokeFrameworkDir)blazor.modules.json" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

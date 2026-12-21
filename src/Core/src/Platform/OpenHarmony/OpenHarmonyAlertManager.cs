@@ -17,10 +17,6 @@ internal sealed class OpenHarmonyAlertManager : IAlertManager
     {
     }
 
-    public void RequestPageBusy(Page page, bool isBusy)
-    {
-    }
-
     public void RequestAlert(Page page, AlertArguments arguments)
     {
         OpenHarmonyAlertHost.Show(new OpenHarmonyAlertState

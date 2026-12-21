@@ -33,8 +33,18 @@
   <Import Project="$(MauiSrcDirectory)MultiTargeting.targets" />
 
   <!-- OpenHarmony's minimal BlazorWebViewHandler partial lives in OpenHarmony/ and is picked up
-       by the SDK default Compile glob for -openharmony TFMs. The platform slice provides
-       OpenHarmonyBlazorWebViewHandler separately. -->
+       by the SDK default Compile glob for -openharmony TFMs. The real platform handler lives in
+       Core's OpenHarmony slice; compile that source into this package (which owns the
+       BlazorWebView types and is an InternalsVisibleTo friend of Core/Controls.Core) so
+       AddMauiBlazorWebView registers the working OpenHarmony handler instead of the inert
+       platform-less fallback. -->
+  <PropertyGroup Condition="$(TargetFramework.Contains('-openharmony'))">
+    <DefineConstants>$(DefineConstants);OPENHARMONY_BLAZOR_WEBVIEW</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('-openharmony'))">
+    <Compile Include="..\..\..\Core\src\Platform\OpenHarmony\OpenHarmonyBlazorWebViewHandler.cs" Link="OpenHarmony\OpenHarmonyBlazorWebViewHandler.cs" />
+    <Compile Include="..\..\..\Core\src\Platform\OpenHarmony\OpenHarmonyBlazorWebViewJsonContext.cs" Link="OpenHarmony\OpenHarmonyBlazorWebViewJsonContext.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <Content Remove="build\**\*" />

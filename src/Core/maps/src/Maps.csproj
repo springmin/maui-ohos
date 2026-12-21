@@ -34,16 +34,10 @@
 
   <Import Project="$(MauiSrcDirectory)MultiTargeting.targets" />
 
-  <ItemGroup Condition="$(TargetFramework.Contains('-openharmony'))">
-    <!-- OpenHarmony has no native Maps implementation; compile the Standard fallbacks so the
-         handler contracts are satisfied and the shared Controls.TestCases.HostApp compiles. -->
-    <Compile Include="Handlers/Map/MapHandler.Standard.cs" Link="Handlers/Map/MapHandler.Standard.cs" />
-    <Compile Include="Handlers/MapPin/MapPinHandler.Standard.cs" Link="Handlers/MapPin/MapPinHandler.Standard.cs" />
-    <Compile Include="Handlers/MapElement/MapElementHandler.Standard.cs" Link="Handlers/MapElement/MapElementHandler.Standard.cs" />
-    <None Remove="Handlers/Map/MapHandler.Standard.cs" />
-    <None Remove="Handlers/MapPin/MapPinHandler.Standard.cs" />
-    <None Remove="Handlers/MapElement/MapElementHandler.Standard.cs" />
-  </ItemGroup>
+  <!-- OpenHarmony target: the default SDK compile glob includes the *.OpenHarmony.cs handlers
+       in Handlers/Map, MapPin and MapElement, while MultiTargeting.targets removes the throwing
+       *.Standard.cs fallbacks. The stock OpenHarmony SDK shell has no embeddable MapComponent,
+       so those handlers accept map updates as no-ops instead of throwing. -->
 
   <ItemGroup Condition="$(TargetFramework.Contains('-android'))">
     <PackageReference Include="Xamarin.GooglePlayServices.Maps" />

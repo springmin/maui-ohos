@@ -12,7 +12,7 @@ internal static class OpenHarmonyInterop
     {
         unsafe
         {
-            return OpenHarmonyInterop.PtrToStringUtf8(pointer);
+            return Marshal.PtrToStringUTF8(pointer);
         }
     }
 
@@ -20,7 +20,7 @@ internal static class OpenHarmonyInterop
     {
         unsafe
         {
-            return OpenHarmonyInterop.PtrToStringAnsi(pointer);
+            return Marshal.PtrToStringAnsi(pointer);
         }
     }
 
@@ -28,7 +28,7 @@ internal static class OpenHarmonyInterop
     {
         unsafe
         {
-            OpenHarmonyInterop.Copy(source, destination, startIndex, length);
+            Marshal.Copy(source, destination, startIndex, length);
         }
     }
 }

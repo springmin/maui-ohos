@@ -45,10 +45,16 @@
 // undefined and the file compiles to an empty translation unit instead of breaking their build;
 // to gate milestone 2 there too, add the package reference and the constant to that vehicle.
 #if OPENHARMONY_BLAZOR_WEBVIEW
+using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebView;
@@ -164,10 +170,11 @@ public sealed class OpenHarmonyBlazorWebViewHandler : OpenHarmonyViewHandler<IBl
     // missing native code; injected clicks hit the button but count stayed 0).
     static OpenHarmonyBlazorWebViewHandler()
     {
-        _ = OpenHarmonySliceJsonContext.Default.GetTypeInfo(typeof(JsonElement[]));
-        _ = OpenHarmonySliceJsonContext.Default.GetTypeInfo(typeof(JSCallResultType));
-        _ = OpenHarmonySliceJsonContext.Default.GetTypeInfo(typeof(JSCallType));
-        _ = OpenHarmonySliceJsonContext.Default.GetTypeInfo(typeof(NavigationOptions));
+        OpenHarmonyBlazorWebViewOverlayHook.Handler = ReleaseWindowOverlays;
+        _ = OpenHarmonyBlazorJsonContext.Default.GetTypeInfo(typeof(JsonElement[]));
+        _ = OpenHarmonyBlazorJsonContext.Default.GetTypeInfo(typeof(JSCallResultType));
+        _ = OpenHarmonyBlazorJsonContext.Default.GetTypeInfo(typeof(JSCallType));
+        _ = OpenHarmonyBlazorJsonContext.Default.GetTypeInfo(typeof(NavigationOptions));
     }
 
     public OpenHarmonyBlazorWebViewHandler() : base(Mapper) { }
@@ -615,7 +622,7 @@ public sealed class OpenHarmonyBlazorWebViewHandler : OpenHarmonyViewHandler<IBl
             HostFile = Path.GetFileName(hostPage),
             Id = _pageId,
             Slot = _overlaySlot,
-        }, OpenHarmonySliceJsonContext.Default.BlazorAssetsConfig));
+        }, OpenHarmonyBlazorJsonContext.Default.BlazorAssetsConfig));
         // The shell command arms origin interception and loads the host page (origin root), so
         // the manager created after this registration must not send the same load again.
         _shellStartedHostPageLoad = true;
@@ -953,7 +960,7 @@ internal sealed class OpenHarmonyWebViewManager : WebViewManager
             "else if(window.external&&typeof window.external.receiveMessage==='function')" +
             "{window.external.receiveMessage(m);}" +
             "return 'ok';})(" +
-            JsonSerializer.Serialize(_pageDocumentId, OpenHarmonySliceJsonContext.Default.String) + "," + JsonSerializer.Serialize(message, OpenHarmonySliceJsonContext.Default.String) + ")",
+            JsonSerializer.Serialize(_pageDocumentId, OpenHarmonyBlazorJsonContext.Default.String) + "," + JsonSerializer.Serialize(message, OpenHarmonyBlazorJsonContext.Default.String) + ")",
             slot, _handler.OverlayWindowId).ConfigureAwait(false);
         OpenHarmonyBridge.WriteStatus(
             $"[maui] blazor eval out ({message.Substring(0, Math.Min(120, message.Length))}) -> {result ?? "<null>"}");

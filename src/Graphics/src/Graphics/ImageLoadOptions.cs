@@ -25,8 +25,8 @@ namespace Microsoft.Maui.Graphics
 		/// </summary>
 		/// <remarks>
 		/// Metadata capture is platform dependent. It is supported by the Android, iOS, Mac Catalyst,
-		/// and Windows platform image implementations; implementations without a metadata backend
-		/// return <see langword="null"/> from <see cref="IImage.Metadata"/>.
+		/// Windows, and OpenHarmony (JPEG EXIF) platform image implementations; implementations
+		/// without a metadata backend return <see langword="null"/> from <see cref="IImage.Metadata"/>.
 		/// </remarks>
 		public bool PreserveMetadata { get; set; }
 	}

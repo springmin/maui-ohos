@@ -1,4 +1,5 @@
 #if OPENHARMONY
+#nullable enable
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -20,6 +21,8 @@ namespace Microsoft.Maui.Graphics.Platform
 		private const int PixelFormatRgb565 = 2;
 		private const int AlphaTypeUnpremultiplied = 3;
 
+		private OpenHarmonyImageMetadata? _metadata;
+
 		private static partial class OpenHarmonyImageNative
 		{
 			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_ImageSourceNative_CreateFromData")]
@@ -36,6 +39,9 @@ namespace Microsoft.Maui.Graphics.Platform
 
 			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_DecodingOptions_SetPixelFormat")]
 			internal static safe partial int DecodingOptionsSetPixelFormat(IntPtr options, int pixelFormat);
+
+			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_DecodingOptions_SetDesiredSize")]
+			internal static safe partial int DecodingOptionsSetDesiredSize(IntPtr options, ref ImageSize desiredSize);
 
 			[LibraryImport(ImageSourceLibrary, EntryPoint = "OH_DecodingOptions_Release")]
 			internal static safe partial int DecodingOptionsRelease(IntPtr options);
@@ -123,6 +129,19 @@ namespace Microsoft.Maui.Graphics.Platform
 			public nuint Size;
 		}
 
+		[StructLayout(LayoutKind.Sequential)]
+		private struct ImageSize
+		{
+			public uint Width;
+			public uint Height;
+		}
+
+		internal PlatformImage(byte[] bytes, ImageFormat originalFormat, OpenHarmonyImageMetadata? metadata)
+			: this(bytes, originalFormat)
+		{
+			_metadata = metadata;
+		}
+
 		private sealed class OpenHarmonyBitmap
 		{
 			public OpenHarmonyBitmap(int width, int height, byte[] rgba)
@@ -194,10 +213,13 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		private IImage ResizeInternal(int targetWidth, int targetHeight, ResizeMode resizeMode)
 		{
-			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes);
-			byte[] pixels = Resample(source, targetWidth, targetHeight, resizeMode);
+			(int decodeWidth, int decodeHeight) = ComputeDecodeSize(_width, _height, targetWidth, targetHeight, resizeMode);
+			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes, decodeWidth, decodeHeight);
+			byte[] pixels = resizeMode == ResizeMode.Stretch && source.Width == targetWidth && source.Height == targetHeight
+				? source.Rgba
+				: ResampleRgba(source.Rgba, source.Width, source.Height, targetWidth, targetHeight, resizeMode);
 			byte[] encoded = EncodeOpenHarmony(pixels, targetWidth, targetHeight, ImageFormat.Png, 1f);
-			return new PlatformImage(encoded, ImageFormat.Png);
+			return new PlatformImage(encoded, ImageFormat.Png, _metadata);
 		}
 
 		private void SaveOpenHarmony(Stream stream, ImageFormat format, float quality)
@@ -212,6 +234,88 @@ namespace Microsoft.Maui.Graphics.Platform
 			stream.Write(encoded, 0, encoded.Length);
 		}
 
+		private static IImage FromStreamOpenHarmony(Stream stream, ImageFormat formatHint)
+			=> FromStreamOpenHarmonyCore(stream, formatHint, new ImageLoadOptions());
+
+		public static IImage FromStream(Stream stream, ImageLoadOptions? options)
+		{
+			options ??= new ImageLoadOptions();
+			return FromStreamOpenHarmonyCore(stream, null, options);
+		}
+
+		private static IImage FromStreamOpenHarmonyCore(Stream stream, ImageFormat? formatHint, ImageLoadOptions options)
+		{
+			ArgumentNullException.ThrowIfNull(stream);
+			byte[] bytes;
+			using (var memoryStream = new MemoryStream())
+			{
+				using (stream)
+				{
+					stream.CopyTo(memoryStream);
+				}
+				bytes = memoryStream.ToArray();
+			}
+
+			ImageFormat format = formatHint ?? DetectImageFormat(bytes, nameof(stream));
+			if (format != ImageFormat.Png && format != ImageFormat.Jpeg)
+			{
+				throw new NotSupportedException($"Image format {format} is not supported on OpenHarmony.");
+			}
+
+			OpenHarmonyImageMetadata? metadata = null;
+			int orientation = 1;
+			if (format == ImageFormat.Jpeg)
+			{
+				orientation = GetExifOrientation(bytes);
+				if (options.PreserveMetadata && TryExtractExif(bytes, out byte[] exifPayload))
+				{
+					metadata = new OpenHarmonyImageMetadata(exifPayload, orientation);
+				}
+			}
+
+			if (!options.DisableRotationNormalization && orientation != 1)
+			{
+				OpenHarmonyBitmap source = DecodeOpenHarmony(bytes);
+				(byte[] pixels, int width, int height) = ApplyExifOrientation(source.Rgba, source.Width, source.Height, orientation);
+				byte[] normalized = EncodeOpenHarmony(pixels, width, height, ImageFormat.Png, 1f);
+				if (metadata is not null)
+				{
+					// Pixels are upright now; saved metadata must report orientation 1.
+					metadata = metadata.WithOrientation(1);
+				}
+				return new PlatformImage(normalized, ImageFormat.Png, metadata);
+			}
+
+			return new PlatformImage(bytes, format, metadata);
+		}
+
+		private static ImageFormat DetectImageFormat(byte[] bytes, string parameterName)
+		{
+			if (bytes is not null && bytes.Length >= 8 &&
+				bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47 &&
+				bytes[4] == 0x0D && bytes[5] == 0x0A && bytes[6] == 0x1A && bytes[7] == 0x0A)
+			{
+				return ImageFormat.Png;
+			}
+			if (bytes is not null && bytes.Length >= 4 && bytes[0] == 0xFF && bytes[1] == 0xD8)
+			{
+				return ImageFormat.Jpeg;
+			}
+			throw new ArgumentException("The stream does not contain a supported PNG or JPEG image.", parameterName);
+		}
+
+		private void SaveWithMetadataOpenHarmony(Stream stream, float quality, OpenHarmonyImageMetadata metadata)
+		{
+			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes);
+			byte[] encoded = EncodeOpenHarmony(source.Rgba, source.Width, source.Height, ImageFormat.Jpeg, quality);
+			byte[] exifPayload = metadata.GetExifPayloadForSave();
+			if (exifPayload.Length > 0 && TryInjectExif(encoded, exifPayload, out byte[] withMetadata))
+			{
+				encoded = withMetadata;
+			}
+			stream.Write(encoded, 0, encoded.Length);
+		}
+
 		private void DrawOpenHarmony(ICanvas canvas, RectF dirtyRect)
 		{
 			if (canvas is null)
@@ -222,7 +326,7 @@ namespace Microsoft.Maui.Graphics.Platform
 			canvas.DrawImage(this, dirtyRect.Left, dirtyRect.Top, dirtyRect.Width, dirtyRect.Height);
 		}
 
-		private static OpenHarmonyBitmap DecodeOpenHarmony(byte[] bytes)
+		private static OpenHarmonyBitmap DecodeOpenHarmony(byte[] bytes, int desiredWidth = 0, int desiredHeight = 0)
 		{
 			if (bytes is null || bytes.Length == 0)
 			{
@@ -252,6 +356,11 @@ namespace Microsoft.Maui.Graphics.Platform
 				{
 					// Request RGBA_8888 so the pixel buffer layout is stable across decoders.
 					_ = OpenHarmonyImageNative.DecodingOptionsSetPixelFormat(options, PixelFormatRgba8888);
+					if (desiredWidth > 0 && desiredHeight > 0)
+					{
+						ImageSize desired = new ImageSize { Width = (uint)desiredWidth, Height = (uint)desiredHeight };
+						_ = OpenHarmonyImageNative.DecodingOptionsSetDesiredSize(options, ref desired);
+					}
 				}
 
 				rc = OpenHarmonyImageNative.ImageSourceCreatePixelmap(source, options, out pixelmap);
@@ -304,22 +413,48 @@ namespace Microsoft.Maui.Graphics.Platform
 					effectiveStride = checked((int)width * bytesPerPixel);
 				}
 				int sourceLength = checked(effectiveStride * (int)height);
-				byte[] sourcePixels = new byte[sourceLength];
-
-				unsafe
+				int rgbaLength = checked((int)width * (int)height * 4);
+				byte[] rgba;
+				if (pixelFormat == PixelFormatRgba8888 && effectiveStride == checked((int)width * 4))
 				{
-					fixed (byte* destPtr = sourcePixels)
+					// The common RGBA_8888 stride matches tightly packed output; read straight
+					// into the final buffer and unpremultiply in place to avoid a second 4-byte
+					// pixel copy (48 MB at 12 MP).
+					rgba = new byte[rgbaLength];
+					unsafe
 					{
-						nuint bufferSize = (nuint)sourcePixels.Length;
-						rc = OpenHarmonyImageNative.PixelmapNativeReadPixels(pixelmap, (IntPtr)destPtr, (IntPtr)(&bufferSize));
+						fixed (byte* destPtr = rgba)
+						{
+							nuint bufferSize = (nuint)rgba.Length;
+							rc = OpenHarmonyImageNative.PixelmapNativeReadPixels(pixelmap, (IntPtr)destPtr, (IntPtr)(&bufferSize));
+						}
+					}
+					if (rc != 0)
+					{
+						throw new PlatformNotSupportedException($"OpenHarmony pixelmap read failed (rc={rc}).");
+					}
+					if (alphaType != AlphaTypeUnpremultiplied)
+					{
+						UnpremultiplyRgbaInPlace(rgba);
 					}
 				}
-				if (rc != 0)
+				else
 				{
-					throw new PlatformNotSupportedException($"OpenHarmony pixelmap read failed (rc={rc}).");
+					byte[] sourcePixels = new byte[sourceLength];
+					unsafe
+					{
+						fixed (byte* destPtr = sourcePixels)
+						{
+							nuint bufferSize = (nuint)sourcePixels.Length;
+							rc = OpenHarmonyImageNative.PixelmapNativeReadPixels(pixelmap, (IntPtr)destPtr, (IntPtr)(&bufferSize));
+						}
+					}
+					if (rc != 0)
+					{
+						throw new PlatformNotSupportedException($"OpenHarmony pixelmap read failed (rc={rc}).");
+					}
+					rgba = ConvertToStraightRgba(sourcePixels, (int)width, (int)height, effectiveStride, pixelFormat, alphaType);
 				}
-
-				byte[] rgba = ConvertToStraightRgba(sourcePixels, (int)width, (int)height, effectiveStride, pixelFormat, alphaType);
 				return new OpenHarmonyBitmap((int)width, (int)height, rgba);
 			}
 			catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
@@ -344,6 +479,21 @@ namespace Microsoft.Maui.Graphics.Platform
 				{
 					_ = OpenHarmonyImageNative.ImageSourceRelease(source);
 				}
+			}
+		}
+
+		private static void UnpremultiplyRgbaInPlace(byte[] rgba)
+		{
+			for (int i = 0; i < rgba.Length; i += 4)
+			{
+				byte a = rgba[i + 3];
+				if (a == 0 || a == 255)
+				{
+					continue;
+				}
+				rgba[i] = (byte)Math.Min(255, (rgba[i] * 255 + a / 2) / a);
+				rgba[i + 1] = (byte)Math.Min(255, (rgba[i + 1] * 255 + a / 2) / a);
+				rgba[i + 2] = (byte)Math.Min(255, (rgba[i + 2] * 255 + a / 2) / a);
 			}
 		}
 
@@ -412,105 +562,6 @@ namespace Microsoft.Maui.Graphics.Platform
 			return rgba;
 		}
 
-		private static byte[] Resample(OpenHarmonyBitmap source, int targetWidth, int targetHeight, ResizeMode resizeMode)
-		{
-			int sourceWidth = source.Width;
-			int sourceHeight = source.Height;
-			byte[] sourcePixels = source.Rgba;
-			byte[] destination = new byte[checked(targetWidth * targetHeight * 4)];
-
-			double scaleX = targetWidth / (double)sourceWidth;
-			double scaleY = targetHeight / (double)sourceHeight;
-			double drawWidth;
-			double drawHeight;
-			if (resizeMode == ResizeMode.Stretch)
-			{
-				drawWidth = targetWidth;
-				drawHeight = targetHeight;
-			}
-			else
-			{
-				double scale = resizeMode == ResizeMode.Bleed
-					? Math.Max(scaleX, scaleY)
-					: Math.Min(scaleX, scaleY);
-				drawWidth = sourceWidth * scale;
-				drawHeight = sourceHeight * scale;
-			}
-			double offsetX = (targetWidth - drawWidth) / 2.0;
-			double offsetY = (targetHeight - drawHeight) / 2.0;
-
-			for (int dy = 0; dy < targetHeight; dy++)
-			{
-				double py = dy + 0.5 - offsetY;
-				bool rowInside = resizeMode != ResizeMode.Fit || (py >= 0 && py < drawHeight);
-				for (int dx = 0; dx < targetWidth; dx++)
-				{
-					double px = dx + 0.5 - offsetX;
-					if (!rowInside || (resizeMode == ResizeMode.Fit && (px < 0 || px >= drawWidth)))
-					{
-						continue; // transparent pixel already zeroed
-					}
-
-					double sourceX = (px * sourceWidth / drawWidth) - 0.5;
-					double sourceY = (py * sourceHeight / drawHeight) - 0.5;
-					SampleBilinear(sourcePixels, sourceWidth, sourceHeight, sourceX, sourceY,
-						destination, (dy * targetWidth + dx) * 4);
-				}
-			}
-			return destination;
-		}
-
-		private static void SampleBilinear(byte[] source, int width, int height, double sourceX, double sourceY, byte[] destination, int destinationIndex)
-		{
-			int x0 = (int)Math.Floor(sourceX);
-			int y0 = (int)Math.Floor(sourceY);
-			double tx = sourceX - x0;
-			double ty = sourceY - y0;
-			int x1 = x0 + 1;
-			int y1 = y0 + 1;
-			x0 = Math.Clamp(x0, 0, width - 1);
-			x1 = Math.Clamp(x1, 0, width - 1);
-			y0 = Math.Clamp(y0, 0, height - 1);
-			y1 = Math.Clamp(y1, 0, height - 1);
-
-			double w00 = (1 - tx) * (1 - ty);
-			double w10 = tx * (1 - ty);
-			double w01 = (1 - tx) * ty;
-			double w11 = tx * ty;
-			double r = 0, g = 0, b = 0, a = 0;
-
-			AccumulateSample(source, (y0 * width + x0) * 4, w00, ref r, ref g, ref b, ref a);
-			AccumulateSample(source, (y0 * width + x1) * 4, w10, ref r, ref g, ref b, ref a);
-			AccumulateSample(source, (y1 * width + x0) * 4, w01, ref r, ref g, ref b, ref a);
-			AccumulateSample(source, (y1 * width + x1) * 4, w11, ref r, ref g, ref b, ref a);
-
-			if (a > 0.000001)
-			{
-				r /= a;
-				g /= a;
-				b /= a;
-			}
-
-			destination[destinationIndex] = (byte)Math.Clamp((int)Math.Round(r), 0, 255);
-			destination[destinationIndex + 1] = (byte)Math.Clamp((int)Math.Round(g), 0, 255);
-			destination[destinationIndex + 2] = (byte)Math.Clamp((int)Math.Round(b), 0, 255);
-			destination[destinationIndex + 3] = (byte)Math.Clamp((int)Math.Round(a * 255.0), 0, 255);
-		}
-
-		private static void AccumulateSample(byte[] source, int index, double weight, ref double r, ref double g, ref double b, ref double a)
-		{
-			if (weight <= 0)
-			{
-				return;
-			}
-
-			double alpha = source[index + 3] / 255.0;
-			double premultiplied = alpha * weight;
-			a += premultiplied;
-			r += source[index] * premultiplied;
-			g += source[index + 1] * premultiplied;
-			b += source[index + 2] * premultiplied;
-		}
 
 		private static byte[] EncodeOpenHarmony(byte[] rgba, int width, int height, ImageFormat format, float quality)
 		{
@@ -523,14 +574,14 @@ namespace Microsoft.Maui.Graphics.Platform
 
 			// OH_PixelmapNative_CreatePixelmap documents its input buffer as BGRA_8888
 			// regardless of the requested format; feed it BGRA-ordered straight-alpha pixels so
-			// ImagePacker emits correct red/blue channels.
-			byte[] bgra = new byte[checked(width * height * 4)];
-			for (int i = 0; i < rgba.Length; i += 4)
+			// ImagePacker emits correct red/blue channels. Callers pass a fresh buffer they do
+			// not reuse after encoding, so swap channels in place and avoid another full-size copy.
+			byte[] bgra = rgba;
+			for (int i = 0; i < bgra.Length; i += 4)
 			{
-				bgra[i] = rgba[i + 2];
-				bgra[i + 1] = rgba[i + 1];
-				bgra[i + 2] = rgba[i];
-				bgra[i + 3] = rgba[i + 3];
+				byte r = bgra[i];
+				bgra[i] = bgra[i + 2];
+				bgra[i + 2] = r;
 			}
 
 			IntPtr initOptions = IntPtr.Zero;
@@ -594,9 +645,11 @@ namespace Microsoft.Maui.Graphics.Platform
 					throw new PlatformNotSupportedException($"OpenHarmony image packer create failed (rc={rc}).");
 				}
 
-				long estimate = (long)width * height * 4L + 1024L * 1024L;
+				// JPEG/PNG output is usually a fraction of raw RGBA; grow on failure instead
+				// of preallocating width*height*4 for a 12 MP image (48 MB).
+				long estimate = (long)width * height / 4L + 131072L;
 				int capacity = (int)Math.Max(65536L, Math.Min(estimate, int.MaxValue));
-				for (int attempt = 0; attempt < 3; attempt++)
+				for (int attempt = 0; attempt < 8; attempt++)
 				{
 					byte[] output = new byte[capacity];
 					nuint outputSize = (nuint)capacity;
@@ -614,7 +667,7 @@ namespace Microsoft.Maui.Graphics.Platform
 						Buffer.BlockCopy(output, 0, result, 0, result.Length);
 						return result;
 					}
-					if (attempt < 2 && capacity <= int.MaxValue / 2)
+					if (attempt < 7 && capacity <= int.MaxValue / 2)
 					{
 						capacity *= 2;
 						continue;
@@ -647,6 +700,7 @@ namespace Microsoft.Maui.Graphics.Platform
 				}
 			}
 		}
+
 	}
 }
 #endif

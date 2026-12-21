@@ -258,6 +258,9 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		public static IImage FromStream(Stream stream, ImageFormat format = ImageFormat.Png)
 		{
+#if OPENHARMONY
+			return FromStreamOpenHarmony(stream, format);
+#else
 			using (var memoryStream = new MemoryStream())
 			{
 				using (stream)
@@ -267,6 +270,7 @@ namespace Microsoft.Maui.Graphics.Platform
 
 				return new PlatformImage(memoryStream.ToArray(), format);
 			}
+#endif
 		}
 
 		public IImage ToPlatformImage()
@@ -274,15 +278,46 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		/// <inheritdoc/>
 #nullable enable
+#if OPENHARMONY
+		public IImageMetadata? Metadata => _metadata;
+#else
 		public IImageMetadata? Metadata => null;
+#endif
 
 		/// <inheritdoc/>
 		public void Save(Stream stream, ImageFormat format, ImageSaveOptions? options)
-			=> Save(stream, format, ClampQuality((options ?? new ImageSaveOptions()).Quality));
+		{
+#if OPENHARMONY
+			ArgumentNullException.ThrowIfNull(stream);
+			options ??= new ImageSaveOptions();
+			float quality = ClampQuality(options.Quality);
+			if (_metadata is not null && format == ImageFormat.Jpeg)
+			{
+				// Options-aware JPEG saves re-encode so PreserveMetadata can either embed the
+				// captured EXIF segment or deliberately strip it when the option is disabled.
+				if (options.PreserveMetadata)
+					SaveWithMetadataOpenHarmony(stream, quality, _metadata);
+				else
+					SaveOpenHarmony(stream, format, quality);
+				return;
+			}
+			Save(stream, format, quality);
+#else
+			Save(stream, format, ClampQuality((options ?? new ImageSaveOptions()).Quality));
+#endif
+		}
 
 		/// <inheritdoc/>
 		public Task SaveAsync(Stream stream, ImageFormat format, ImageSaveOptions? options)
-			=> SaveAsync(stream, format, ClampQuality((options ?? new ImageSaveOptions()).Quality));
+		{
+#if OPENHARMONY
+			ArgumentNullException.ThrowIfNull(stream);
+			options ??= new ImageSaveOptions();
+			return Task.Run(() => Save(stream, format, options));
+#else
+			return SaveAsync(stream, format, ClampQuality((options ?? new ImageSaveOptions()).Quality));
+#endif
+		}
 
 		static float ClampQuality(float quality) => Math.Max(0f, Math.Min(1f, quality));
 #nullable restore

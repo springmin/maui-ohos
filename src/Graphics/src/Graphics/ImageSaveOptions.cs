@@ -20,9 +20,9 @@ namespace Microsoft.Maui.Graphics
 		/// When <see langword="false"/> (the default), metadata is not written.
 		/// </summary>
 		/// <remarks>
-		/// Metadata support is platform and format dependent. Android and Windows support JPEG;
-		/// iOS and Mac Catalyst support JPEG and PNG. Implementations without a metadata backend
-		/// save pixel data only.
+		/// Metadata support is platform and format dependent. Android, Windows, and OpenHarmony
+		/// support JPEG; iOS and Mac Catalyst support JPEG and PNG. Implementations without a
+		/// metadata backend save pixel data only.
 		/// </remarks>
 		public bool PreserveMetadata { get; set; }
 	}

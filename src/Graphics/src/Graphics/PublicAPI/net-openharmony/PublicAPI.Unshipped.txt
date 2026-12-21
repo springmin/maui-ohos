@@ -615,6 +615,10 @@ Microsoft.Maui.Graphics.Platform.PlatformImage.Save(System.IO.Stream! stream, Mi
 Microsoft.Maui.Graphics.Platform.PlatformImage.SaveAsync(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageFormat format, Microsoft.Maui.Graphics.ImageSaveOptions? options) -> System.Threading.Tasks.Task!
 ~Microsoft.Maui.Graphics.Platform.PlatformImage.ToPlatformImage() -> Microsoft.Maui.Graphics.IImage
 Microsoft.Maui.Graphics.Platform.PlatformImage.Width.get -> float
+Microsoft.Maui.Graphics.Platform.PlatformImageLoadingService
+Microsoft.Maui.Graphics.Platform.PlatformImageLoadingService.PlatformImageLoadingService() -> void
+~Microsoft.Maui.Graphics.Platform.PlatformImageLoadingService.FromStream(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat formatHint = Microsoft.Maui.Graphics.ImageFormat.Png) -> Microsoft.Maui.Graphics.IImage
+Microsoft.Maui.Graphics.Platform.PlatformImageLoadingService.FromStream(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageLoadOptions? options) -> Microsoft.Maui.Graphics.IImage!
 Microsoft.Maui.Graphics.Point
 Microsoft.Maui.Graphics.Point.Deconstruct(out double x, out double y) -> void
 Microsoft.Maui.Graphics.Point.Distance(Microsoft.Maui.Graphics.Point other) -> double
@@ -1213,6 +1217,7 @@ static Microsoft.Maui.Graphics.GeometryUtil.RotatePoint(Microsoft.Maui.Graphics.
 ~static Microsoft.Maui.Graphics.PictureWriterExtensions.SaveAsBytesAsync(this Microsoft.Maui.Graphics.IPictureWriter target, Microsoft.Maui.Graphics.IPicture picture) -> System.Threading.Tasks.Task<byte[]>
 ~static Microsoft.Maui.Graphics.PictureWriterExtensions.SaveAsStream(this Microsoft.Maui.Graphics.IPictureWriter target, Microsoft.Maui.Graphics.IPicture picture) -> System.IO.Stream
 ~static Microsoft.Maui.Graphics.Platform.PlatformImage.FromStream(System.IO.Stream stream, Microsoft.Maui.Graphics.ImageFormat format = Microsoft.Maui.Graphics.ImageFormat.Png) -> Microsoft.Maui.Graphics.IImage
+static Microsoft.Maui.Graphics.Platform.PlatformImage.FromStream(System.IO.Stream! stream, Microsoft.Maui.Graphics.ImageLoadOptions? options) -> Microsoft.Maui.Graphics.IImage!
 ~static Microsoft.Maui.Graphics.Point.TryParse(string value, out Microsoft.Maui.Graphics.Point point) -> bool
 static Microsoft.Maui.Graphics.Point.Zero -> Microsoft.Maui.Graphics.Point
 static Microsoft.Maui.Graphics.Point.explicit operator Microsoft.Maui.Graphics.Size(Microsoft.Maui.Graphics.Point pt) -> Microsoft.Maui.Graphics.Size

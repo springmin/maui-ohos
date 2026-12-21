@@ -1,5 +1,6 @@
 #if OPENHARMONY
 using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Compression;
@@ -31,9 +32,11 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 {
 	const string OrangePngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAE0lEQVR4nGP8u5SBgYGBBUTAKQAggQGsd/BKkQAAAABJRU5ErkJggg==";
 	const string AlphaPngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP4z8DQwAAB//8z/Gf4DwAm8gV8MWhVTQAAAABJRU5ErkJggg==";
+	const string ExifJpegBase64 = "/9j/4QA6RXhpZgAASUkqAAgAAAACABIBAwABAAAABgAAAA4BAgAMAAAAJgAAAAAAAABPcGVuSGFybW9ueSH/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMDAgEEBAQEBAQGBAcGAwkGBgYEEQ8IBAwOCRMJCQ0IDQsODBkVFQ0JEg8YGw4RDBYeFg8bDRQbHholJB8cFiT/2wBDAQMDBAMDCQgPFRQLCQwLCwgOFw4IDBwTCxsPEBgcFxkSDw8bERQSFBkbGBgWExcPFw8aGxskGCYeGCIhIyMBHyT/wAARCAADAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAACP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJAGAB7/2Q==";
 
 	readonly Label _status;
 	readonly VerticalStackLayout _layout;
+	readonly bool _runBenchmark;
 	GraphicsView _graphicsView;
 	Map _map;
 	BlazorWebView _blazor;
@@ -49,8 +52,9 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 	bool _ran;
 
 	[DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(OpenHarmonyBlazorSmokeComponent))]
-	public OpenHarmonyProductSmokePage()
+	public OpenHarmonyProductSmokePage(bool runBenchmark = false)
 	{
+		_runBenchmark = runBenchmark;
 		Title = "OpenHarmony Product Smoke";
 		_status = new Label
 		{
@@ -216,6 +220,52 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 		_status.Text = summary;
 		_status.TextColor = _imageOk && mapHandlerOk && blazorHandlerOk && drawOk ? Colors.Green : Colors.Red;
 		OpenHarmonyBridge.RequestRedraw();
+		if (_runBenchmark)
+		{
+			RunPlatformImageBenchmark();
+		}
+	}
+
+	static void RunPlatformImageBenchmark()
+	{
+		try
+		{
+			const int width = 4000;
+			const int height = 3000;
+			using var seed = new PlatformImage(Convert.FromBase64String(OrangePngBase64), ImageFormat.Png);
+			using var generated = seed.Resize(width, height, ResizeMode.Stretch);
+			byte[] largePng = SavePng(generated);
+
+			long wsBefore = Environment.WorkingSet;
+			long allocBefore = GC.GetAllocatedBytesForCurrentThread();
+			var downWatch = Stopwatch.StartNew();
+			using var downInput = new PlatformImage(largePng, ImageFormat.Png);
+			using var down = downInput.Downsize(1024f, 1024f);
+			downWatch.Stop();
+			long downAlloc = GC.GetAllocatedBytesForCurrentThread() - allocBefore;
+
+			long allocBeforeResize = GC.GetAllocatedBytesForCurrentThread();
+			var resizeWatch = Stopwatch.StartNew();
+			using var resizeInput = new PlatformImage(largePng, ImageFormat.Png);
+			using var resized = resizeInput.Resize(1920f, 1080f, ResizeMode.Stretch);
+			resizeWatch.Stop();
+			long resizeAlloc = GC.GetAllocatedBytesForCurrentThread() - allocBeforeResize;
+
+			long allocBeforeSave = GC.GetAllocatedBytesForCurrentThread();
+			var saveWatch = Stopwatch.StartNew();
+			using var jpegStream = new MemoryStream();
+			using var saveInput = new PlatformImage(largePng, ImageFormat.Png);
+			saveInput.Save(jpegStream, ImageFormat.Jpeg, 0.8f);
+			saveWatch.Stop();
+			long saveAlloc = GC.GetAllocatedBytesForCurrentThread() - allocBeforeSave;
+			long wsDelta = Environment.WorkingSet - wsBefore;
+
+			Log($"[PRODUCTBENCH] source={width}x{height} png={largePng.Length} downsize={downWatch.ElapsedMilliseconds}ms alloc={downAlloc} dims={down.Width}x{down.Height} resize={resizeWatch.ElapsedMilliseconds}ms alloc={resizeAlloc} dims={resized.Width}x{resized.Height} saveJpeg={saveWatch.ElapsedMilliseconds}ms alloc={saveAlloc} bytes={jpegStream.Length} wsDelta={wsDelta} overall=ok");
+		}
+		catch (Exception ex)
+		{
+			Log("[PRODUCTBENCH] fail " + ex.GetType().Name + ": " + ex.Message);
+		}
 	}
 
 	static bool RunPlatformImageSmoke(out string details, out Microsoft.Maui.Graphics.IImage drawImage)
@@ -346,9 +396,10 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 		AssertPixel(convertedPixels, 0, 0, 253, 165, 0, 255, 24, "jpeg roundtrip orange");
 
 		ValidatePlatformImageFailures(source);
+		ValidateExifAndLoadingOptions();
 		if (source.Metadata is not null)
 		{
-			throw new InvalidOperationException("metadata should be null without a metadata backend");
+			throw new InvalidOperationException("metadata should be null unless PreserveMetadata was requested");
 		}
 		using var optionsStream = new MemoryStream();
 		source.Save(optionsStream, ImageFormat.Png, new ImageSaveOptions { PreserveMetadata = true, Quality = 0.5f });
@@ -358,8 +409,111 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 		}
 
 		drawImage = fit.Resize(120f, 120f, ResizeMode.Fit);
-		details = $"source=2x3 identity=ok down=1x2 noUpscale=2x3 fit=4x4 bleed=4x4 stretch=4x4 jpeg={jpeg.Length} asyncJpeg={asyncJpegBytes.Length} png={pngAgain.Length} alpha=2x2 pixels=ok validation=ok";
+		details = $"source=2x3 identity=ok down=1x2 noUpscale=2x3 fit=4x4 bleed=4x4 stretch=4x4 jpeg={jpeg.Length} asyncJpeg={asyncJpegBytes.Length} png={pngAgain.Length} alpha=2x2 pixels=ok validation=ok metadata=ok";
 		return true;
+	}
+
+	static void ValidateExifAndLoadingOptions()
+	{
+		byte[] exifJpeg = Convert.FromBase64String(ExifJpegBase64);
+		var loading = new PlatformImageLoadingService();
+		using (Microsoft.Maui.Graphics.IImage normalized = loading.FromStream(new MemoryStream(exifJpeg), new ImageLoadOptions { PreserveMetadata = true }))
+		{
+			if (normalized.Width != 3 || normalized.Height != 2)
+			{
+				throw new InvalidOperationException($"EXIF orientation normalization produced {normalized.Width}x{normalized.Height}");
+			}
+			if (normalized.Metadata is null)
+			{
+				throw new InvalidOperationException("PreserveMetadata did not capture EXIF metadata");
+			}
+
+			using var saved = new MemoryStream();
+			normalized.Save(saved, ImageFormat.Jpeg, new ImageSaveOptions { PreserveMetadata = true, Quality = 0.9f });
+			byte[] savedBytes = saved.ToArray();
+			if (FindSequence(savedBytes, Encoding.ASCII.GetBytes("Exif\0\0")) < 0)
+			{
+				throw new InvalidOperationException("saved JPEG did not embed the preserved EXIF segment");
+			}
+			using Microsoft.Maui.Graphics.IImage reloaded = loading.FromStream(new MemoryStream(savedBytes), new ImageLoadOptions { PreserveMetadata = true });
+			if (reloaded.Width != 3 || reloaded.Height != 2 || reloaded.Metadata is null)
+			{
+				throw new InvalidOperationException($"preserved metadata JPEG reloaded as {reloaded.Width}x{reloaded.Height} metadata={reloaded.Metadata is not null}");
+			}
+
+			using var resizedStream = new MemoryStream();
+			using Microsoft.Maui.Graphics.IImage resized = normalized.Resize(6f, 6f, ResizeMode.Stretch);
+			resized.Save(resizedStream, ImageFormat.Jpeg, new ImageSaveOptions { PreserveMetadata = true, Quality = 0.8f });
+			using Microsoft.Maui.Graphics.IImage resizedReloaded = loading.FromStream(new MemoryStream(resizedStream.ToArray()), new ImageLoadOptions { PreserveMetadata = true });
+			if (resizedReloaded.Width != 6 || resizedReloaded.Height != 6 || resizedReloaded.Metadata is null)
+			{
+				throw new InvalidOperationException("metadata did not survive Resize");
+			}
+
+			using var stripped = new MemoryStream();
+			normalized.Save(stripped, ImageFormat.Jpeg, new ImageSaveOptions { PreserveMetadata = false, Quality = 0.9f });
+			using Microsoft.Maui.Graphics.IImage strippedReloaded = loading.FromStream(new MemoryStream(stripped.ToArray()), new ImageLoadOptions { PreserveMetadata = true });
+			if (strippedReloaded.Metadata is not null)
+			{
+				throw new InvalidOperationException("PreserveMetadata=false still emitted EXIF metadata");
+			}
+		}
+
+		using (Microsoft.Maui.Graphics.IImage raw = loading.FromStream(new MemoryStream(exifJpeg), new ImageLoadOptions { DisableRotationNormalization = true, PreserveMetadata = true }))
+		{
+			if (raw.Width != 2 || raw.Height != 3 || raw.Metadata is null)
+			{
+				throw new InvalidOperationException($"DisableRotationNormalization produced {raw.Width}x{raw.Height} metadata={raw.Metadata is not null}");
+			}
+			using var savedRaw = new MemoryStream();
+			raw.Save(savedRaw, ImageFormat.Jpeg, new ImageSaveOptions { PreserveMetadata = true, Quality = 0.9f });
+			using Microsoft.Maui.Graphics.IImage reloadedRaw = loading.FromStream(new MemoryStream(savedRaw.ToArray()), new ImageLoadOptions { DisableRotationNormalization = true, PreserveMetadata = true });
+			if (reloadedRaw.Width != 2 || reloadedRaw.Height != 3 || reloadedRaw.Metadata is null)
+			{
+				throw new InvalidOperationException("raw-orientation metadata did not round-trip");
+			}
+			using Microsoft.Maui.Graphics.IImage normalizedAgain = loading.FromStream(new MemoryStream(savedRaw.ToArray()), new ImageLoadOptions());
+			if (normalizedAgain.Width != 3 || normalizedAgain.Height != 2)
+			{
+				throw new InvalidOperationException("preserved EXIF orientation was not applied on reload");
+			}
+		}
+
+		using (Microsoft.Maui.Graphics.IImage plain = loading.FromStream(new MemoryStream(exifJpeg), ImageFormat.Jpeg))
+		{
+			if (plain.Width != 3 || plain.Height != 2)
+			{
+				throw new InvalidOperationException($"plain loading service did not normalize orientation: {plain.Width}x{plain.Height}");
+			}
+			if (plain.Metadata is not null)
+			{
+				throw new InvalidOperationException("plain loading service unexpectedly captured metadata");
+			}
+		}
+
+		ExpectThrows<ArgumentNullException>(() => loading.FromStream(null, new ImageLoadOptions()), "loading options null stream");
+		ExpectThrows<ArgumentException>(() => loading.FromStream(new MemoryStream(new byte[] { 1, 2, 3, 4 }), new ImageLoadOptions()), "loading options invalid bytes");
+	}
+
+	static int FindSequence(byte[] data, byte[] needle)
+	{
+		for (int i = 0; i <= data.Length - needle.Length; i++)
+		{
+			bool match = true;
+			for (int j = 0; j < needle.Length; j++)
+			{
+				if (data[i + j] != needle[j])
+				{
+					match = false;
+					break;
+				}
+			}
+			if (match)
+			{
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	static void ValidatePlatformImageFailures(Microsoft.Maui.Graphics.IImage source)
@@ -612,6 +766,7 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 public static partial class MauiProgram
 {
 	static bool s_openHarmonyProductSmoke;
+	static bool s_openHarmonyProductBench;
 
 	static void ListenForOpenHarmonyProductSmoke()
 	{
@@ -623,12 +778,20 @@ public static partial class MauiProgram
 			try
 			{
 				using JsonDocument document = JsonDocument.Parse(activation.Parameters);
-				if (document.RootElement.ValueKind == JsonValueKind.Object &&
-					document.RootElement.TryGetProperty("mauiProductSmoke", out JsonElement value) &&
-					value.ValueKind == JsonValueKind.String &&
-					value.GetString() == "1")
+				if (document.RootElement.ValueKind == JsonValueKind.Object)
 				{
-					s_openHarmonyProductSmoke = true;
+					if (document.RootElement.TryGetProperty("mauiProductSmoke", out JsonElement value) &&
+						value.ValueKind == JsonValueKind.String &&
+						value.GetString() == "1")
+					{
+						s_openHarmonyProductSmoke = true;
+					}
+					if (document.RootElement.TryGetProperty("mauiProductBench", out JsonElement bench) &&
+						bench.ValueKind == JsonValueKind.String &&
+						bench.GetString() == "1")
+					{
+						s_openHarmonyProductBench = true;
+					}
 				}
 			}
 			catch (JsonException)
@@ -640,13 +803,13 @@ public static partial class MauiProgram
 
 	static partial void OverrideMainPage(ref Page mainPage)
 	{
-		if (!s_openHarmonyProductSmoke)
+		if (!s_openHarmonyProductSmoke && !s_openHarmonyProductBench)
 		{
 			return;
 		}
 
 		OpenHarmonyBridge.WriteStatus("[PRODUCTSMOKE] want parameter mauiProductSmoke=1; starting product smoke root page");
-		mainPage = new OpenHarmonyProductSmokePage();
+		mainPage = new OpenHarmonyProductSmokePage(s_openHarmonyProductBench);
 	}
 }
 #endif

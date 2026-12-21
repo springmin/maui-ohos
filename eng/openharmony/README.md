@@ -81,6 +81,15 @@ Until the workload manifest and packs are published to a public feed, the leg is
 OpenHarmony workload repository, which supplies the two assemblies. Do not wire `--tfm` into the
 default MAUI CI job: a missing workload must not fail the platform-neutral build.
 
+## Lightweight PlatformImage host tests
+
+`eng/openharmony/run-platformimage-tests.sh` builds and runs
+`src/Graphics/tests/PlatformImage.Tests` without SkiaSharp native assets or platform TFMs
+(16 tests covering validation, resampling/decode-size helpers, EXIF extraction/injection and all
+eight orientation mappings). It is available as a manual workflow input in
+`.github/workflows/openharmony-platformimage.yml` (requires a .NET 12 SDK tarball URL) and can be
+run locally with `DOTNET=<dotnet12> sh eng/openharmony/run-platformimage-tests.sh`.
+
 ## Test-host note
 
 The default mode prefers the xunit console runner when it is present in the NuGet cache, then

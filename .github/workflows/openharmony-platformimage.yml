@@ -1,0 +1,50 @@
+name: openharmony-platformimage-tests
+
+# Lightweight PlatformImage host regression gate. The test project references only Graphics.csproj
+# and xunit (no SkiaSharp native assets), so it can run on an OpenHarmony / minimal .NET 12 host.
+# .NET 12 SDK tarballs are not on public setup-dotnet yet; like openharmony-slice.yml this job is
+# manual and takes the SDK tarball URL as an input.
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_url:
+        description: ".NET 12 SDK tarball URL for the runner (linux-x64 or linux-arm64)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  platformimage:
+    name: PlatformImage host tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the .NET 12 SDK
+        shell: bash
+        env:
+          SDK_URL: ${{ inputs.sdk_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SDK_URL}" ]; then
+            echo "sdk_url is required (a .NET 12 SDK tarball for the runner)" >&2
+            exit 1
+          fi
+          mkdir -p "${RUNNER_TEMP}/dotnet12"
+          curl -fsSL --retry 3 "${SDK_URL}" -o "${RUNNER_TEMP}/dotnet12.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/dotnet12.tar.gz" -C "${RUNNER_TEMP}/dotnet12"
+          DOTNET="$(find "${RUNNER_TEMP}/dotnet12" -type f -name dotnet -perm -u+x | head -1)"
+          [ -n "${DOTNET}" ] || { echo "the SDK tarball does not contain a dotnet host" >&2; exit 1; }
+          echo "DOTNET_ROOT=$(dirname "${DOTNET}")" >> "${GITHUB_ENV}"
+          echo "DOTNET=${DOTNET}" >> "${GITHUB_ENV}"
+
+      - name: Run PlatformImage host tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="${DOTNET_ROOT}:${PATH}"
+          sh eng/openharmony/run-platformimage-tests.sh

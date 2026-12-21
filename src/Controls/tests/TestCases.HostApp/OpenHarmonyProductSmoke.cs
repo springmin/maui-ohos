@@ -2,6 +2,8 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -291,19 +293,275 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 			throw new InvalidOperationException($"unexpected converted png dimensions {pngImage.Width}x{pngImage.Height}");
 		}
 
-		using var alphaSource = new PlatformImage(Convert.FromBase64String(AlphaPngBase64), ImageFormat.Png);
-		using var alphaResized = alphaSource.Resize(4f, 4f, ResizeMode.Fit);
-		using var alphaPng = new MemoryStream();
-		alphaResized.Save(alphaPng, ImageFormat.Png);
-		using var alphaReloaded = new PlatformImage(alphaPng.ToArray(), ImageFormat.Png);
-		if (alphaReloaded.Width != 4 || alphaReloaded.Height != 4)
+		using var asyncJpegImage = new PlatformImage(asyncJpegBytes, ImageFormat.Jpeg);
+		if (asyncJpegImage.Width != 2 || asyncJpegImage.Height != 3)
 		{
-			throw new InvalidOperationException($"unexpected alpha resize dimensions {alphaReloaded.Width}x{alphaReloaded.Height}");
+			throw new InvalidOperationException($"unexpected async jpeg dimensions {asyncJpegImage.Width}x{asyncJpegImage.Height}");
+		}
+
+		using var alphaSource = new PlatformImage(Convert.FromBase64String(AlphaPngBase64), ImageFormat.Png);
+		using var alphaExact = alphaSource.Resize(2f, 2f, ResizeMode.Stretch);
+		byte[] alphaExactPng = SavePng(alphaExact);
+		DecodedPng alphaExactPixels = DecodePng(alphaExactPng);
+		if (alphaExactPixels.Width != 2 || alphaExactPixels.Height != 2)
+		{
+			throw new InvalidOperationException($"unexpected alpha exact dimensions {alphaExactPixels.Width}x{alphaExactPixels.Height}");
+		}
+		AssertPixel(alphaExactPixels, 0, 0, 255, 0, 0, 128, 2, "alpha red");
+		AssertPixel(alphaExactPixels, 1, 0, 0, 0, 0, 0, 0, "alpha transparent");
+		AssertPixel(alphaExactPixels, 0, 1, 0, 0, 255, 255, 0, "alpha blue");
+		AssertPixel(alphaExactPixels, 1, 1, 0, 255, 0, 255, 0, "alpha green");
+
+		DecodedPng downPixels = DecodePng(SavePng(down));
+		if (downPixels.Width != 1 || downPixels.Height != 2)
+		{
+			throw new InvalidOperationException($"unexpected downsize pixel dimensions {downPixels.Width}x{downPixels.Height}");
+		}
+		AssertPixel(downPixels, 0, 0, 253, 165, 0, 255, 4, "downsize orange top");
+		AssertPixel(downPixels, 0, 1, 253, 165, 0, 255, 4, "downsize orange bottom");
+
+		DecodedPng fitPixels = DecodePng(SavePng(fit));
+		AssertPixel(fitPixels, 0, 0, 0, 0, 0, 0, 0, "fit corner TL");
+		AssertPixel(fitPixels, 3, 0, 0, 0, 0, 0, 0, "fit corner TR");
+		AssertPixel(fitPixels, 0, 3, 0, 0, 0, 0, 0, "fit corner BL");
+		AssertPixel(fitPixels, 3, 3, 0, 0, 0, 0, 0, "fit corner BR");
+		AssertPixel(fitPixels, 1, 1, 253, 165, 0, 255, 4, "fit center");
+		AssertPixel(fitPixels, 2, 2, 253, 165, 0, 255, 4, "fit center2");
+
+		DecodedPng bleedPixels = DecodePng(SavePng(bleed));
+		AssertPixel(bleedPixels, 0, 0, 253, 165, 0, 255, 4, "bleed corner TL");
+		AssertPixel(bleedPixels, 3, 0, 253, 165, 0, 255, 4, "bleed corner TR");
+		AssertPixel(bleedPixels, 0, 3, 253, 165, 0, 255, 4, "bleed corner BL");
+		AssertPixel(bleedPixels, 3, 3, 253, 165, 0, 255, 4, "bleed corner BR");
+
+		DecodedPng stretchPixels = DecodePng(SavePng(stretched));
+		AssertPixel(stretchPixels, 0, 0, 253, 165, 0, 255, 4, "stretch corner TL");
+		AssertPixel(stretchPixels, 3, 3, 253, 165, 0, 255, 4, "stretch corner BR");
+
+		DecodedPng convertedPixels = DecodePng(pngAgain);
+		if (convertedPixels.Width != 2 || convertedPixels.Height != 3)
+		{
+			throw new InvalidOperationException($"unexpected converted png pixel dimensions {convertedPixels.Width}x{convertedPixels.Height}");
+		}
+		AssertPixel(convertedPixels, 0, 0, 253, 165, 0, 255, 24, "jpeg roundtrip orange");
+
+		ValidatePlatformImageFailures(source);
+		if (source.Metadata is not null)
+		{
+			throw new InvalidOperationException("metadata should be null without a metadata backend");
+		}
+		using var optionsStream = new MemoryStream();
+		source.Save(optionsStream, ImageFormat.Png, new ImageSaveOptions { PreserveMetadata = true, Quality = 0.5f });
+		if (!optionsStream.ToArray().AsSpan().SequenceEqual(png))
+		{
+			throw new InvalidOperationException("Save with ImageSaveOptions should preserve the same-format bytes");
 		}
 
 		drawImage = fit.Resize(120f, 120f, ResizeMode.Fit);
-		details = $"source=2x3 identity=ok down=1x2 noUpscale=2x3 fit=4x4 bleed=4x4 stretch=4x4 jpeg={jpeg.Length} asyncJpeg={asyncJpegBytes.Length} png={pngAgain.Length} alpha=4x4";
+		details = $"source=2x3 identity=ok down=1x2 noUpscale=2x3 fit=4x4 bleed=4x4 stretch=4x4 jpeg={jpeg.Length} asyncJpeg={asyncJpegBytes.Length} png={pngAgain.Length} alpha=2x2 pixels=ok validation=ok";
 		return true;
+	}
+
+	static void ValidatePlatformImageFailures(Microsoft.Maui.Graphics.IImage source)
+	{
+		ExpectThrows<ArgumentNullException>(() => new PlatformImage((byte[])null), "null bytes");
+		ExpectThrows<ArgumentException>(() => new PlatformImage(Array.Empty<byte>()), "empty bytes");
+		ExpectThrows<ArgumentException>(() => new PlatformImage(new byte[] { 1, 2, 3 }, ImageFormat.Png), "invalid png header");
+		ExpectThrows<ArgumentException>(() => new PlatformImage(new byte[] { 1, 2, 3, 4 }, ImageFormat.Jpeg), "invalid jpeg header");
+		ExpectThrows<NotSupportedException>(() => new PlatformImage(SavePng(source), ImageFormat.Gif), "unsupported gif ctor");
+		ExpectThrows<NotSupportedException>(() => new PlatformImage(SavePng(source), ImageFormat.Bmp), "unsupported bmp ctor");
+		using var stream = new MemoryStream();
+		ExpectThrows<NotSupportedException>(() => source.Save(stream, ImageFormat.Gif), "unsupported gif save");
+		ExpectThrows<NotSupportedException>(() => source.Save(stream, ImageFormat.Tiff), "unsupported tiff save");
+		ExpectThrows<NotSupportedException>(() => source.Save(stream, ImageFormat.Bmp), "unsupported bmp save");
+		ExpectThrows<ArgumentNullException>(() => source.Save(null), "null save stream");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Save(stream, ImageFormat.Png, 1.01f), "bad save quality");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Save(stream, ImageFormat.Jpeg, -0.01f), "bad jpeg quality");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.SaveAsync(stream, ImageFormat.Jpeg, 2f).GetAwaiter().GetResult(), "bad async quality");
+		ExpectThrows<ArgumentNullException>(() => source.SaveAsync(null, ImageFormat.Jpeg).GetAwaiter().GetResult(), "null async stream");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Resize(0f, 2f), "zero resize width");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Resize(2f, float.NaN), "nan resize height");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Resize(float.PositiveInfinity, 3f), "infinite resize width");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Downsize(float.NaN), "nan downsize");
+		ExpectThrows<ArgumentOutOfRangeException>(() => source.Downsize(2f, float.PositiveInfinity), "infinite downsize");
+	}
+
+	static void ExpectThrows<T>(Action action, string label)
+		where T : Exception
+	{
+		try
+		{
+			action();
+		}
+		catch (T)
+		{
+			return;
+		}
+		catch (Exception ex)
+		{
+			throw new InvalidOperationException($"{label}: expected {typeof(T).Name}, got {ex.GetType().Name}: {ex.Message}");
+		}
+
+		throw new InvalidOperationException($"{label}: expected {typeof(T).Name}, no exception was thrown");
+	}
+
+	static byte[] SavePng(Microsoft.Maui.Graphics.IImage image)
+	{
+		using var stream = new MemoryStream();
+		image.Save(stream, ImageFormat.Png);
+		return stream.ToArray();
+	}
+
+	static void AssertPixel(DecodedPng image, int x, int y, int r, int g, int b, int a, int tolerance, string label)
+	{
+		int index = (y * image.Width + x) * 4;
+		if (index < 0 || index + 3 >= image.Rgba.Length)
+		{
+			throw new InvalidOperationException($"{label}: pixel ({x},{y}) is outside {image.Width}x{image.Height}");
+		}
+
+		int dr = Math.Abs(image.Rgba[index] - r);
+		int dg = Math.Abs(image.Rgba[index + 1] - g);
+		int db = Math.Abs(image.Rgba[index + 2] - b);
+		int da = Math.Abs(image.Rgba[index + 3] - a);
+		if (dr > tolerance || dg > tolerance || db > tolerance || da > tolerance)
+		{
+			throw new InvalidOperationException(
+				$"{label}: pixel ({x},{y}) expected ({r},{g},{b},{a}) got ({image.Rgba[index]},{image.Rgba[index + 1]},{image.Rgba[index + 2]},{image.Rgba[index + 3]}) tolerance={tolerance}");
+		}
+	}
+
+	readonly record struct DecodedPng(int Width, int Height, byte[] Rgba);
+
+	static DecodedPng DecodePng(byte[] png)
+	{
+		ReadOnlySpan<byte> signature = stackalloc byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+		if (png is null || png.Length < 33 || !png.AsSpan(0, 8).SequenceEqual(signature))
+		{
+			throw new InvalidOperationException("PNG pixel probe: invalid signature");
+		}
+
+		int pos = 8;
+		int width = 0;
+		int height = 0;
+		int bitDepth = 0;
+		int colorType = 0;
+		int interlace = 0;
+		using var idat = new MemoryStream();
+		while (pos + 12 <= png.Length)
+		{
+			int length = ReadBigEndianInt32(png, pos);
+			pos += 4;
+			string type = Encoding.ASCII.GetString(png, pos, 4);
+			pos += 4;
+			if (length < 0 || pos + length + 4 > png.Length)
+			{
+				throw new InvalidOperationException($"PNG pixel probe: truncated {type} chunk");
+			}
+
+			if (type == "IHDR")
+			{
+				if (length < 13)
+				{
+					throw new InvalidOperationException("PNG pixel probe: short IHDR");
+				}
+				width = ReadBigEndianInt32(png, pos);
+				height = ReadBigEndianInt32(png, pos + 4);
+				bitDepth = png[pos + 8];
+				colorType = png[pos + 9];
+				interlace = png[pos + 12];
+			}
+			else if (type == "IDAT")
+			{
+				idat.Write(png, pos, length);
+			}
+			else if (type == "IEND")
+			{
+				break;
+			}
+
+			pos += length + 4;
+		}
+
+		if (width <= 0 || height <= 0 || bitDepth != 8 || interlace != 0 || (colorType != 6 && colorType != 2))
+		{
+			throw new InvalidOperationException(
+				$"PNG pixel probe: unsupported PNG {width}x{height} bitDepth={bitDepth} colorType={colorType} interlace={interlace}");
+		}
+
+		int channels = colorType == 6 ? 4 : 3;
+		int stride = checked(width * channels);
+		byte[] raw = new byte[checked(height * (stride + 1))];
+		using (var zlib = new ZLibStream(new MemoryStream(idat.ToArray()), CompressionMode.Decompress))
+		{
+			int read = 0;
+			while (read < raw.Length)
+			{
+				int count = zlib.Read(raw, read, raw.Length - read);
+				if (count <= 0)
+				{
+					break;
+				}
+				read += count;
+			}
+			if (read != raw.Length)
+			{
+				throw new InvalidOperationException($"PNG pixel probe: decompressed {read}/{raw.Length} bytes");
+			}
+		}
+
+		byte[] rgba = new byte[checked(width * height * 4)];
+		byte[] previous = new byte[stride];
+		byte[] current = new byte[stride];
+		int rawPos = 0;
+		for (int y = 0; y < height; y++)
+		{
+			int filter = raw[rawPos++];
+			for (int x = 0; x < stride; x++)
+			{
+				int value = raw[rawPos++];
+				int left = x >= channels ? current[x - channels] : 0;
+				int up = previous[x];
+				int upLeft = x >= channels ? previous[x - channels] : 0;
+				value = filter switch
+				{
+					0 => value,
+					1 => value + left,
+					2 => value + up,
+					3 => value + ((left + up) >> 1),
+					4 => value + Paeth(left, up, upLeft),
+					_ => throw new InvalidOperationException($"PNG pixel probe: unsupported filter {filter}")
+				};
+				current[x] = (byte)(value & 0xFF);
+			}
+
+			int dstRow = y * width * 4;
+			for (int x = 0; x < width; x++)
+			{
+				int src = x * channels;
+				int dst = dstRow + x * 4;
+				rgba[dst] = current[src];
+				rgba[dst + 1] = current[src + 1];
+				rgba[dst + 2] = current[src + 2];
+				rgba[dst + 3] = channels == 4 ? current[src + 3] : (byte)255;
+			}
+
+			(previous, current) = (current, previous);
+		}
+
+		return new DecodedPng(width, height, rgba);
+	}
+
+	static int ReadBigEndianInt32(byte[] data, int offset) =>
+		(data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3];
+
+	static int Paeth(int a, int b, int c)
+	{
+		int p = a + b - c;
+		int pa = Math.Abs(p - a);
+		int pb = Math.Abs(p - b);
+		int pc = Math.Abs(p - c);
+		return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 	}
 
 	public sealed class OpenHarmonyBlazorSmokeComponent : ComponentBase

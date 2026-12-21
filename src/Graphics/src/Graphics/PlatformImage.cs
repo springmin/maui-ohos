@@ -23,6 +23,14 @@ namespace Microsoft.Maui.Graphics.Platform
 		/// <exception cref="ArgumentNullException">Thrown when <paramref name="bytes"/> is null.</exception>
 		public PlatformImage(byte[] bytes, ImageFormat originalFormat = ImageFormat.Png)
 		{
+			if (bytes is null)
+				throw new ArgumentNullException(nameof(bytes));
+			if (bytes.Length == 0)
+				throw new ArgumentException("Image data is empty.", nameof(bytes));
+#if OPENHARMONY
+			if (originalFormat != ImageFormat.Png && originalFormat != ImageFormat.Jpeg)
+				throw new NotSupportedException($"Image format {originalFormat} is not supported on OpenHarmony.");
+#endif
 			_bytes = bytes;
 			_originalFormat = originalFormat;
 
@@ -106,6 +114,7 @@ namespace Microsoft.Maui.Graphics.Platform
 		/// <remarks>The <paramref name="quality"/> value is currently unused.</remarks>
 		public void Save(Stream stream, ImageFormat format = ImageFormat.Png, float quality = 1)
 		{
+			ArgumentNullException.ThrowIfNull(stream);
 			if (quality < 0 || quality > 1)
 				throw new ArgumentOutOfRangeException(nameof(quality), "quality must be in the range of 0..1");
 
@@ -126,13 +135,14 @@ namespace Microsoft.Maui.Graphics.Platform
 		/// <inheritdoc cref="Save(System.IO.Stream, ImageFormat, float)"/>
 		public Task SaveAsync(Stream stream, ImageFormat format = ImageFormat.Png, float quality = 1)
 		{
-#if OPENHARMONY
-			Save(stream, format, quality);
-			return Task.FromResult(true);
-#else
+			ArgumentNullException.ThrowIfNull(stream);
 			if (quality < 0 || quality > 1)
 				throw new ArgumentOutOfRangeException(nameof(quality), "quality must be in the range of 0..1");
-
+#if OPENHARMONY
+			// Encoding/decoding through ImageKit is synchronous native work; run it off the
+			// caller's thread so awaiting callers on the UI dispatcher do not block a frame.
+			return Task.Run(() => Save(stream, format, quality));
+#else
 			if (format == _originalFormat)
 			{
 				Save(stream, format, quality);
@@ -163,6 +173,13 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		private void GetPngDimension(out int width, out int height)
 		{
+			if (_bytes.Length < 24 ||
+				_bytes[0] != 0x89 || _bytes[1] != 0x50 || _bytes[2] != 0x4E || _bytes[3] != 0x47 ||
+				_bytes[4] != 0x0D || _bytes[5] != 0x0A || _bytes[6] != 0x1A || _bytes[7] != 0x0A)
+			{
+				throw new ArgumentException("Invalid PNG image data.", "bytes");
+			}
+
 			width = 0;
 			height = 0;
 
@@ -172,10 +189,14 @@ namespace Microsoft.Maui.Graphics.Platform
 				width = _bytes[i + 16] | width << 8;
 				height = _bytes[i + 20] | height << 8;
 			}
+			if (width <= 0 || height <= 0)
+				throw new ArgumentException("Invalid PNG image data.", "bytes");
 		}
 
 		private void GetJpegDimension(out int width, out int height)
 		{
+			if (_bytes.Length < 4 || _bytes[0] != 0xFF || _bytes[1] != 0xD8)
+				throw new ArgumentException("Invalid JPEG image data.", "bytes");
 			width = 0;
 			height = 0;
 			bool found = false;
@@ -222,6 +243,8 @@ namespace Microsoft.Maui.Graphics.Platform
 
 			reader.Dispose();
 			stream.Dispose();
+			if (!found || width <= 0 || height <= 0)
+				throw new ArgumentException("Invalid JPEG image data.", "bytes");
 		}
 
 		public void Draw(ICanvas canvas, RectF dirtyRect)

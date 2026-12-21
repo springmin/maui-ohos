@@ -139,6 +139,10 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		private IImage DownsizeOpenHarmony(float maxWidth, float maxHeight, bool disposeOriginal)
 		{
+			if (float.IsNaN(maxWidth) || float.IsInfinity(maxWidth))
+				throw new ArgumentOutOfRangeException(nameof(maxWidth), "maxWidth must be a finite value");
+			if (float.IsNaN(maxHeight) || float.IsInfinity(maxHeight))
+				throw new ArgumentOutOfRangeException(nameof(maxHeight), "maxHeight must be a finite value");
 			if (maxWidth <= 0 || maxHeight <= 0 || _width <= 0 || _height <= 0)
 			{
 				return this;
@@ -517,6 +521,18 @@ namespace Microsoft.Maui.Graphics.Platform
 				_ => throw new NotSupportedException($"Image format {format} is not supported on OpenHarmony.")
 			};
 
+			// OH_PixelmapNative_CreatePixelmap documents its input buffer as BGRA_8888
+			// regardless of the requested format; feed it BGRA-ordered straight-alpha pixels so
+			// ImagePacker emits correct red/blue channels.
+			byte[] bgra = new byte[checked(width * height * 4)];
+			for (int i = 0; i < rgba.Length; i += 4)
+			{
+				bgra[i] = rgba[i + 2];
+				bgra[i + 1] = rgba[i + 1];
+				bgra[i + 2] = rgba[i];
+				bgra[i + 3] = rgba[i + 3];
+			}
+
 			IntPtr initOptions = IntPtr.Zero;
 			IntPtr pixelmap = IntPtr.Zero;
 			IntPtr packingOptions = IntPtr.Zero;
@@ -531,14 +547,14 @@ namespace Microsoft.Maui.Graphics.Platform
 				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetWidth(initOptions, (uint)width);
 				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetHeight(initOptions, (uint)height);
 				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetRowStride(initOptions, (uint)(width * 4));
-				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetPixelFormat(initOptions, PixelFormatRgba8888);
+				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetPixelFormat(initOptions, PixelFormatBgra8888);
 				_ = OpenHarmonyImageNative.PixelmapInitializationOptionsSetAlphaType(initOptions, AlphaTypeUnpremultiplied);
 
 				unsafe
 				{
-					fixed (byte* pixelsPtr = rgba)
+					fixed (byte* pixelsPtr = bgra)
 					{
-						rc = OpenHarmonyImageNative.PixelmapNativeCreatePixelmap((IntPtr)pixelsPtr, (nuint)rgba.Length, initOptions, out pixelmap);
+						rc = OpenHarmonyImageNative.PixelmapNativeCreatePixelmap((IntPtr)pixelsPtr, (nuint)bgra.Length, initOptions, out pixelmap);
 					}
 				}
 				if (rc != 0 || pixelmap == IntPtr.Zero)

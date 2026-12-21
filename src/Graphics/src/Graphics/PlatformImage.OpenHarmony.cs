@@ -229,8 +229,7 @@ namespace Microsoft.Maui.Graphics.Platform
 				throw new NotSupportedException($"Image format {format} is not supported on OpenHarmony.");
 			}
 
-			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes);
-			byte[] encoded = EncodeOpenHarmony(source.Rgba, source.Width, source.Height, format, quality);
+			byte[] encoded = EncodeOpenHarmonyFromImageBytes(format, quality);
 			stream.Write(encoded, 0, encoded.Length);
 		}
 
@@ -306,8 +305,7 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		private void SaveWithMetadataOpenHarmony(Stream stream, float quality, OpenHarmonyImageMetadata metadata)
 		{
-			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes);
-			byte[] encoded = EncodeOpenHarmony(source.Rgba, source.Width, source.Height, ImageFormat.Jpeg, quality);
+			byte[] encoded = EncodeOpenHarmonyFromImageBytes(ImageFormat.Jpeg, quality);
 			byte[] exifPayload = metadata.GetExifPayloadForSave();
 			if (exifPayload.Length > 0 && TryInjectExif(encoded, exifPayload, out byte[] withMetadata))
 			{
@@ -563,14 +561,86 @@ namespace Microsoft.Maui.Graphics.Platform
 		}
 
 
-		private static byte[] EncodeOpenHarmony(byte[] rgba, int width, int height, ImageFormat format, float quality)
+		private static string GetMimeType(ImageFormat format)
 		{
-			string mime = format switch
+			return format switch
 			{
 				ImageFormat.Png => "image/png",
 				ImageFormat.Jpeg => "image/jpeg",
 				_ => throw new NotSupportedException($"Image format {format} is not supported on OpenHarmony.")
 			};
+		}
+
+		// Encode straight from an ImageSource-owned PixelMap. ImagePacker handles the
+		// premultiplied source pixel map's alpha unpremultiplication itself (verified on device
+		// with transparent PNG pixels), so format conversions no longer need to ReadPixels into
+		// a managed 48 MB RGBA buffer for a 12 MP image.
+		private byte[] EncodeOpenHarmonyFromImageBytes(ImageFormat format, float quality)
+		{
+			string mime = GetMimeType(format);
+			IntPtr source = IntPtr.Zero;
+			IntPtr decodingOptions = IntPtr.Zero;
+			IntPtr pixelmap = IntPtr.Zero;
+			try
+			{
+				int rc;
+				unsafe
+				{
+					fixed (byte* dataPtr = _bytes)
+					{
+						rc = OpenHarmonyImageNative.ImageSourceCreateFromData((IntPtr)dataPtr, (nuint)_bytes.Length, out source);
+					}
+				}
+				if (rc != 0 || source == IntPtr.Zero)
+				{
+					throw new PlatformNotSupportedException($"OpenHarmony image decode failed to open the source (rc={rc}).");
+				}
+
+				if (OpenHarmonyImageNative.DecodingOptionsCreate(out decodingOptions) == 0 && decodingOptions != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.DecodingOptionsSetPixelFormat(decodingOptions, PixelFormatRgba8888);
+				}
+				rc = OpenHarmonyImageNative.ImageSourceCreatePixelmap(source, decodingOptions, out pixelmap);
+				if (rc != 0 || pixelmap == IntPtr.Zero)
+				{
+					if (decodingOptions != IntPtr.Zero)
+					{
+						OpenHarmonyImageNative.DecodingOptionsRelease(decodingOptions);
+						decodingOptions = IntPtr.Zero;
+					}
+					rc = OpenHarmonyImageNative.ImageSourceCreatePixelmap(source, IntPtr.Zero, out pixelmap);
+					if (rc != 0 || pixelmap == IntPtr.Zero)
+					{
+						throw new PlatformNotSupportedException($"OpenHarmony image decode failed to create a pixelmap (rc={rc}).");
+					}
+				}
+
+				return PackPixelmapOpenHarmony(pixelmap, mime, quality, _width, _height);
+			}
+			catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+			{
+				throw new PlatformNotSupportedException("OpenHarmony ImageKit native libraries are unavailable.", ex);
+			}
+			finally
+			{
+				if (pixelmap != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapNativeRelease(pixelmap);
+				}
+				if (decodingOptions != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.DecodingOptionsRelease(decodingOptions);
+				}
+				if (source != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.ImageSourceRelease(source);
+				}
+			}
+		}
+
+		private static byte[] EncodeOpenHarmony(byte[] rgba, int width, int height, ImageFormat format, float quality)
+		{
+			string mime = GetMimeType(format);
 
 			// OH_PixelmapNative_CreatePixelmap documents its input buffer as BGRA_8888
 			// regardless of the requested format; feed it BGRA-ordered straight-alpha pixels so
@@ -586,8 +656,6 @@ namespace Microsoft.Maui.Graphics.Platform
 
 			IntPtr initOptions = IntPtr.Zero;
 			IntPtr pixelmap = IntPtr.Zero;
-			IntPtr packingOptions = IntPtr.Zero;
-			IntPtr packer = IntPtr.Zero;
 			try
 			{
 				int rc = OpenHarmonyImageNative.PixelmapInitializationOptionsCreate(out initOptions);
@@ -613,7 +681,32 @@ namespace Microsoft.Maui.Graphics.Platform
 					throw new PlatformNotSupportedException($"OpenHarmony pixelmap create failed (rc={rc}).");
 				}
 
-				rc = OpenHarmonyImageNative.PackingOptionsCreate(out packingOptions);
+				return PackPixelmapOpenHarmony(pixelmap, mime, quality, width, height);
+			}
+			catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+			{
+				throw new PlatformNotSupportedException("OpenHarmony ImageKit native libraries are unavailable.", ex);
+			}
+			finally
+			{
+				if (pixelmap != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapNativeRelease(pixelmap);
+				}
+				if (initOptions != IntPtr.Zero)
+				{
+					_ = OpenHarmonyImageNative.PixelmapInitializationOptionsRelease(initOptions);
+				}
+			}
+		}
+
+		private static byte[] PackPixelmapOpenHarmony(IntPtr pixelmap, string mime, float quality, int width, int height)
+		{
+			IntPtr packingOptions = IntPtr.Zero;
+			IntPtr packer = IntPtr.Zero;
+			try
+			{
+				int rc = OpenHarmonyImageNative.PackingOptionsCreate(out packingOptions);
 				if (rc != 0 || packingOptions == IntPtr.Zero)
 				{
 					throw new PlatformNotSupportedException($"OpenHarmony packing options create failed (rc={rc}).");
@@ -689,14 +782,6 @@ namespace Microsoft.Maui.Graphics.Platform
 				if (packingOptions != IntPtr.Zero)
 				{
 					_ = OpenHarmonyImageNative.PackingOptionsRelease(packingOptions);
-				}
-				if (pixelmap != IntPtr.Zero)
-				{
-					_ = OpenHarmonyImageNative.PixelmapNativeRelease(pixelmap);
-				}
-				if (initOptions != IntPtr.Zero)
-				{
-					_ = OpenHarmonyImageNative.PixelmapInitializationOptionsRelease(initOptions);
 				}
 			}
 		}

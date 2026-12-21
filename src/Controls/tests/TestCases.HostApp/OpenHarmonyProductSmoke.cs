@@ -32,6 +32,7 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 {
 	const string OrangePngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAE0lEQVR4nGP8u5SBgYGBBUTAKQAggQGsd/BKkQAAAABJRU5ErkJggg==";
 	const string AlphaPngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP4z8DQwAAB//8z/Gf4DwAm8gV8MWhVTQAAAABJRU5ErkJggg==";
+	const string DistinctPngBase64 = "iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAAAQ0lEQVR42u3OsQ0AMAwCMP5/Ou0PVEoHJ2IFZ5Jp8uABAAAAAAAAlgHl/r1UAQAAAAAAAPgAUFaU+wAAAAAAAAD7gAMYqPHTUQlrRwAAAABJRU5ErkJggg==";
 	const string ExifJpegBase64 = "/9j/4QA6RXhpZgAASUkqAAgAAAACABIBAwABAAAABgAAAA4BAgAMAAAAJgAAAAAAAABPcGVuSGFybW9ueSH/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMDAgEEBAQEBAQGBAcGAwkGBgYEEQ8IBAwOCRMJCQ0IDQsODBkVFQ0JEg8YGw4RDBYeFg8bDRQbHholJB8cFiT/2wBDAQMDBAMDCQgPFRQLCQwLCwgOFw4IDBwTCxsPEBgcFxkSDw8bERQSFBkbGBgWExcPFw8aGxskGCYeGCIhIyMBHyT/wAARCAADAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAACP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJAGAB7/2Q==";
 
 	readonly Label _status;
@@ -260,7 +261,35 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 			long saveAlloc = GC.GetAllocatedBytesForCurrentThread() - allocBeforeSave;
 			long wsDelta = Environment.WorkingSet - wsBefore;
 
-			Log($"[PRODUCTBENCH] source={width}x{height} png={largePng.Length} downsize={downWatch.ElapsedMilliseconds}ms alloc={downAlloc} dims={down.Width}x{down.Height} resize={resizeWatch.ElapsedMilliseconds}ms alloc={resizeAlloc} dims={resized.Width}x{resized.Height} saveJpeg={saveWatch.ElapsedMilliseconds}ms alloc={saveAlloc} bytes={jpegStream.Length} wsDelta={wsDelta} overall=ok");
+			using var largeJpegStream = new MemoryStream();
+			using (var jpegSeed = new PlatformImage(largePng, ImageFormat.Png))
+			{
+				jpegSeed.Save(largeJpegStream, ImageFormat.Jpeg, 0.9f);
+			}
+			byte[] largeJpeg = largeJpegStream.ToArray();
+			long jpegAllocBefore = GC.GetAllocatedBytesForCurrentThread();
+			var jpegDownWatch = Stopwatch.StartNew();
+			using var jpegInput = new PlatformImage(largeJpeg, ImageFormat.Jpeg);
+			using var jpegDown = jpegInput.Downsize(1024f, 1024f);
+			jpegDownWatch.Stop();
+			long jpegDownAlloc = GC.GetAllocatedBytesForCurrentThread() - jpegAllocBefore;
+			long jpegPngAllocBefore = GC.GetAllocatedBytesForCurrentThread();
+			var jpegPngWatch = Stopwatch.StartNew();
+			using var jpegPngStream = new MemoryStream();
+			using (var jpegPngInput = new PlatformImage(largeJpeg, ImageFormat.Jpeg))
+			{
+				jpegPngInput.Save(jpegPngStream, ImageFormat.Png);
+			}
+			jpegPngWatch.Stop();
+			long jpegPngAlloc = GC.GetAllocatedBytesForCurrentThread() - jpegPngAllocBefore;
+			byte[] jpegDownPng = jpegPngStream.ToArray();
+			if (jpegDownPng.Length < 24 || jpegDownPng[0] != 0x89 || jpegDownPng[1] != 0x50 ||
+				ReadBigEndianInt32(jpegDownPng, 16) != width || ReadBigEndianInt32(jpegDownPng, 20) != height)
+			{
+				throw new InvalidOperationException("large JPEG to PNG conversion produced unexpected output");
+			}
+
+			Log($"[PRODUCTBENCH] source={width}x{height} png={largePng.Length} downsize={downWatch.ElapsedMilliseconds}ms alloc={downAlloc} dims={down.Width}x{down.Height} resize={resizeWatch.ElapsedMilliseconds}ms alloc={resizeAlloc} dims={resized.Width}x{resized.Height} saveJpeg={saveWatch.ElapsedMilliseconds}ms alloc={saveAlloc} bytes={jpegStream.Length} jpeg={largeJpeg.Length} jpegDownsize={jpegDownWatch.ElapsedMilliseconds}ms jpegAlloc={jpegDownAlloc} jpegDims={jpegDown.Width}x{jpegDown.Height} jpegPng={jpegPngWatch.ElapsedMilliseconds}ms jpegPngAlloc={jpegPngAlloc} jpegPngBytes={jpegDownPng.Length} wsDelta={wsDelta} overall=ok");
 		}
 		catch (Exception ex)
 		{
@@ -457,6 +486,26 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 			{
 				throw new InvalidOperationException("PreserveMetadata=false still emitted EXIF metadata");
 			}
+
+			using var savedAsync = new MemoryStream();
+			normalized.SaveAsync(savedAsync, ImageFormat.Jpeg, new ImageSaveOptions { PreserveMetadata = true, Quality = 0.9f }).GetAwaiter().GetResult();
+			byte[] savedAsyncBytes = savedAsync.ToArray();
+			if (FindSequence(savedAsyncBytes, Encoding.ASCII.GetBytes("Exif\0\0")) < 0)
+			{
+				throw new InvalidOperationException("async options save did not embed EXIF metadata");
+			}
+			using Microsoft.Maui.Graphics.IImage reloadedAsync = loading.FromStream(new MemoryStream(savedAsyncBytes), new ImageLoadOptions { PreserveMetadata = true });
+			if (reloadedAsync.Width != 3 || reloadedAsync.Height != 2 || reloadedAsync.Metadata is null)
+			{
+				throw new InvalidOperationException("async options save metadata did not round-trip");
+			}
+			using var strippedAsync = new MemoryStream();
+			normalized.SaveAsync(strippedAsync, ImageFormat.Jpeg, new ImageSaveOptions { PreserveMetadata = false, Quality = 0.9f }).GetAwaiter().GetResult();
+			using Microsoft.Maui.Graphics.IImage strippedAsyncReloaded = loading.FromStream(new MemoryStream(strippedAsync.ToArray()), new ImageLoadOptions { PreserveMetadata = true });
+			if (strippedAsyncReloaded.Metadata is not null)
+			{
+				throw new InvalidOperationException("async PreserveMetadata=false still emitted EXIF metadata");
+			}
 		}
 
 		using (Microsoft.Maui.Graphics.IImage raw = loading.FromStream(new MemoryStream(exifJpeg), new ImageLoadOptions { DisableRotationNormalization = true, PreserveMetadata = true }))
@@ -491,8 +540,164 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 			}
 		}
 
+		ValidateExifOrientationFixtures(loading);
 		ExpectThrows<ArgumentNullException>(() => loading.FromStream(null, new ImageLoadOptions()), "loading options null stream");
 		ExpectThrows<ArgumentException>(() => loading.FromStream(new MemoryStream(new byte[] { 1, 2, 3, 4 }), new ImageLoadOptions()), "loading options invalid bytes");
+	}
+
+	static void ValidateExifOrientationFixtures(PlatformImageLoadingService loading)
+	{
+		using var distinctSource = new PlatformImage(Convert.FromBase64String(DistinctPngBase64), ImageFormat.Png);
+		using var baseJpegStream = new MemoryStream();
+		distinctSource.Save(baseJpegStream, ImageFormat.Jpeg, 1f);
+		byte[] baseJpeg = baseJpegStream.ToArray();
+		byte[] exifJpeg = Convert.FromBase64String(ExifJpegBase64);
+		byte[] exifSegment = ExtractExifSegment(exifJpeg);
+		byte[] exifHeader = Encoding.ASCII.GetBytes("Exif\0\0");
+		if (FindSequence(baseJpeg, exifHeader) >= 0)
+		{
+			throw new InvalidOperationException("base JPEG unexpectedly already contains EXIF");
+		}
+
+		(int R, int G, int B)[] colors =
+		{
+			(255, 0, 0),
+			(0, 255, 0),
+			(0, 0, 255),
+			(255, 255, 0),
+			(0, 255, 255),
+			(255, 0, 255),
+		};
+		int[][] expectedOrders =
+		{
+			new[] { 0, 1, 2, 3, 4, 5 },
+			new[] { 1, 0, 3, 2, 5, 4 },
+			new[] { 5, 4, 3, 2, 1, 0 },
+			new[] { 4, 5, 2, 3, 0, 1 },
+			new[] { 0, 2, 4, 1, 3, 5 },
+			new[] { 4, 2, 0, 5, 3, 1 },
+			new[] { 5, 3, 1, 4, 2, 0 },
+			new[] { 1, 3, 5, 0, 2, 4 },
+		};
+
+		for (int orientation = 1; orientation <= 8; orientation++)
+		{
+			byte[] jpeg = PrependExifSegment(baseJpeg, WithExifOrientation(exifSegment, orientation));
+			using Microsoft.Maui.Graphics.IImage normalized = loading.FromStream(new MemoryStream(jpeg), new ImageLoadOptions { PreserveMetadata = true });
+			int outWidth = orientation >= 5 ? 48 : 32;
+			int outHeight = orientation >= 5 ? 32 : 48;
+			if (normalized.Width != outWidth || normalized.Height != outHeight || normalized.Metadata is null)
+			{
+				throw new InvalidOperationException($"orientation {orientation} produced {normalized.Width}x{normalized.Height} metadata={normalized.Metadata is not null}");
+			}
+			DecodedPng decoded = DecodePng(SavePng(normalized));
+			if (decoded.Width != outWidth || decoded.Height != outHeight)
+			{
+				throw new InvalidOperationException($"orientation {orientation} PNG probe produced {decoded.Width}x{decoded.Height}");
+			}
+
+			int cols = orientation >= 5 ? 3 : 2;
+			int rows = orientation >= 5 ? 2 : 3;
+			int blockWidth = outWidth / cols;
+			int blockHeight = outHeight / rows;
+			int[] order = expectedOrders[orientation - 1];
+			for (int row = 0; row < rows; row++)
+			{
+				for (int col = 0; col < cols; col++)
+				{
+					int x = col * blockWidth + blockWidth / 2;
+					int y = row * blockHeight + blockHeight / 2;
+					int index = (y * decoded.Width + x) * 4;
+					int r = decoded.Rgba[index];
+					int g = decoded.Rgba[index + 1];
+					int b = decoded.Rgba[index + 2];
+					int best = -1;
+					long bestDistance = long.MaxValue;
+					for (int c = 0; c < colors.Length; c++)
+					{
+						long dr = r - colors[c].R;
+						long dg = g - colors[c].G;
+						long db = b - colors[c].B;
+						long distance = dr * dr + dg * dg + db * db;
+						if (distance < bestDistance)
+						{
+							bestDistance = distance;
+							best = c;
+						}
+					}
+					int expected = order[row * cols + col];
+					if (best != expected || bestDistance > 90L * 90L * 3L)
+					{
+						throw new InvalidOperationException($"orientation {orientation} block ({col},{row}) expected color {expected} got {best} rgb=({r},{g},{b})");
+					}
+				}
+			}
+		}
+	}
+
+	static byte[] ExtractExifSegment(byte[] jpeg)
+	{
+		int exif = FindSequence(jpeg, Encoding.ASCII.GetBytes("Exif\0\0"));
+		if (exif < 4)
+		{
+			throw new InvalidOperationException("fixture has no EXIF APP1 segment");
+		}
+		int segmentStart = exif - 4;
+		int length = (jpeg[exif - 2] << 8) | jpeg[exif - 1];
+		int total = 2 + length;
+		if (total < 4 || segmentStart + total > jpeg.Length)
+		{
+			throw new InvalidOperationException("fixture EXIF APP1 segment is truncated");
+		}
+		byte[] segment = new byte[total];
+		Buffer.BlockCopy(jpeg, segmentStart, segment, 0, total);
+		return segment;
+	}
+
+	static byte[] WithExifOrientation(byte[] segment, int orientation)
+	{
+		byte[] copy = (byte[])segment.Clone();
+		int exif = FindSequence(copy, Encoding.ASCII.GetBytes("Exif\0\0"));
+		int tiff = exif + 6;
+		bool littleEndian = copy[tiff] == (byte)'I';
+		ushort Read16(int offset) => littleEndian
+			? (ushort)(copy[offset] | (copy[offset + 1] << 8))
+			: (ushort)((copy[offset] << 8) | copy[offset + 1]);
+		uint Read32(int offset) => littleEndian
+			? (uint)(copy[offset] | (copy[offset + 1] << 8) | (copy[offset + 2] << 16) | (copy[offset + 3] << 24))
+			: (uint)((copy[offset] << 24) | (copy[offset + 1] << 16) | (copy[offset + 2] << 8) | copy[offset + 3]);
+
+		int ifd = tiff + (int)Read32(tiff + 4);
+		int count = Read16(ifd);
+		for (int i = 0; i < count; i++)
+		{
+			int entry = ifd + 2 + i * 12;
+			if (Read16(entry) != 0x0112)
+			{
+				continue;
+			}
+			if (littleEndian)
+			{
+				copy[entry + 8] = (byte)orientation;
+				copy[entry + 9] = 0;
+			}
+			else
+			{
+				copy[entry + 8] = 0;
+				copy[entry + 9] = (byte)orientation;
+			}
+			return copy;
+		}
+		throw new InvalidOperationException("fixture EXIF has no Orientation entry");
+	}
+
+	static byte[] PrependExifSegment(byte[] jpeg, byte[] segment)
+	{
+		using var output = new MemoryStream(jpeg.Length + segment.Length);
+		output.Write(jpeg, 0, 2);
+		output.Write(segment, 0, segment.Length);
+		output.Write(jpeg, 2, jpeg.Length - 2);
+		return output.ToArray();
 	}
 
 	static int FindSequence(byte[] data, byte[] needle)

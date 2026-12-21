@@ -213,6 +213,30 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		private IImage ResizeInternal(int targetWidth, int targetHeight, ResizeMode resizeMode)
 		{
+			// Aspect-preserving Stretch (including Downsize) can stay in ImageKit end-to-end:
+			// decode directly at the target size and pack the native PixelMap to PNG without a
+			// managed ReadPixels round trip. Fit/Bleed, aspect-changing Stretch and upscales keep
+			// the managed resampler path so their pixel mapping is unchanged.
+			if (resizeMode == ResizeMode.Stretch &&
+				(long)targetWidth * targetHeight <= (long)_width * _height &&
+				(long)_width * targetHeight == (long)_height * targetWidth)
+			{
+				try
+				{
+					byte[] scaled = EncodeOpenHarmonyFromImageBytes(ImageFormat.Png, 1f, targetWidth, targetHeight);
+					var scaledImage = new PlatformImage(scaled, ImageFormat.Png, _metadata);
+					if (scaledImage.Width == targetWidth && scaledImage.Height == targetHeight)
+					{
+						return scaledImage;
+					}
+					scaledImage.Dispose();
+				}
+				catch (PlatformNotSupportedException)
+				{
+					// Fall back to the managed path for any ImageKit scaling limitation.
+				}
+			}
+
 			(int decodeWidth, int decodeHeight) = ComputeDecodeSize(_width, _height, targetWidth, targetHeight, resizeMode);
 			OpenHarmonyBitmap source = DecodeOpenHarmony(_bytes, decodeWidth, decodeHeight);
 			byte[] pixels = resizeMode == ResizeMode.Stretch && source.Width == targetWidth && source.Height == targetHeight
@@ -575,7 +599,7 @@ namespace Microsoft.Maui.Graphics.Platform
 		// premultiplied source pixel map's alpha unpremultiplication itself (verified on device
 		// with transparent PNG pixels), so format conversions no longer need to ReadPixels into
 		// a managed 48 MB RGBA buffer for a 12 MP image.
-		private byte[] EncodeOpenHarmonyFromImageBytes(ImageFormat format, float quality)
+		private byte[] EncodeOpenHarmonyFromImageBytes(ImageFormat format, float quality, int desiredWidth = 0, int desiredHeight = 0)
 		{
 			string mime = GetMimeType(format);
 			IntPtr source = IntPtr.Zero;
@@ -599,6 +623,11 @@ namespace Microsoft.Maui.Graphics.Platform
 				if (OpenHarmonyImageNative.DecodingOptionsCreate(out decodingOptions) == 0 && decodingOptions != IntPtr.Zero)
 				{
 					_ = OpenHarmonyImageNative.DecodingOptionsSetPixelFormat(decodingOptions, PixelFormatRgba8888);
+					if (desiredWidth > 0 && desiredHeight > 0)
+					{
+						ImageSize desired = new ImageSize { Width = (uint)desiredWidth, Height = (uint)desiredHeight };
+						_ = OpenHarmonyImageNative.DecodingOptionsSetDesiredSize(decodingOptions, ref desired);
+					}
 				}
 				rc = OpenHarmonyImageNative.ImageSourceCreatePixelmap(source, decodingOptions, out pixelmap);
 				if (rc != 0 || pixelmap == IntPtr.Zero)
@@ -615,7 +644,12 @@ namespace Microsoft.Maui.Graphics.Platform
 					}
 				}
 
-				return PackPixelmapOpenHarmony(pixelmap, mime, quality, _width, _height);
+				return PackPixelmapOpenHarmony(
+					pixelmap,
+					mime,
+					quality,
+					desiredWidth > 0 ? desiredWidth : _width,
+					desiredHeight > 0 ? desiredHeight : _height);
 			}
 			catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
 			{

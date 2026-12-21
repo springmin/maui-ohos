@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<MemorySafetyRulesVersion>2</MemorySafetyRulesVersion>
+		<OutputType>Exe</OutputType>
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+		<TargetFramework>$(_MauiDotNetTfm)</TargetFramework>
+		<IsPackable>false</IsPackable>
+		<!-- Reuse the Graphics.Tests internals grant without pulling SkiaSharp or its native assets. -->
+		<AssemblyName>Graphics.Tests</AssemblyName>
+		<RootNamespace>Microsoft.Maui.Graphics.Tests</RootNamespace>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="xunit.v3.mtp-v2" Version="$(XunitPackageVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Graphics\Graphics.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\Graphics.Tests\PlatformImageTests.cs" Link="PlatformImageTests.cs" />
+	</ItemGroup>
+
+</Project>

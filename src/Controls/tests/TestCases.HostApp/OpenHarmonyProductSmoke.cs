@@ -580,6 +580,44 @@ public sealed class OpenHarmonyProductSmokePage : ContentPage
 			new[] { 1, 3, 5, 0, 2, 4 },
 		};
 
+		using var distinctDown = distinctSource.Resize(16f, 24f, ResizeMode.Stretch);
+		DecodedPng distinctDownPixels = DecodePng(SavePng(distinctDown));
+		if (distinctDownPixels.Width != 16 || distinctDownPixels.Height != 24)
+		{
+			throw new InvalidOperationException($"distinct aspect-preserving resize produced {distinctDownPixels.Width}x{distinctDownPixels.Height}");
+		}
+		for (int blockRow = 0; blockRow < 3; blockRow++)
+		{
+			for (int blockCol = 0; blockCol < 2; blockCol++)
+			{
+				int expected = blockRow * 2 + blockCol;
+				int px = blockCol * 8 + 4;
+				int py = blockRow * 8 + 4;
+				int index = (py * distinctDownPixels.Width + px) * 4;
+				int r = distinctDownPixels.Rgba[index];
+				int g = distinctDownPixels.Rgba[index + 1];
+				int b = distinctDownPixels.Rgba[index + 2];
+				int best = -1;
+				long bestDistance = long.MaxValue;
+				for (int c = 0; c < colors.Length; c++)
+				{
+					long dr = r - colors[c].R;
+					long dg = g - colors[c].G;
+					long db = b - colors[c].B;
+					long distance = dr * dr + dg * dg + db * db;
+					if (distance < bestDistance)
+					{
+						bestDistance = distance;
+						best = c;
+					}
+				}
+				if (best != expected)
+				{
+					throw new InvalidOperationException($"distinct downsize block ({blockCol},{blockRow}) expected {expected} got {best} rgb=({r},{g},{b})");
+				}
+			}
+		}
+
 		for (int orientation = 1; orientation <= 8; orientation++)
 		{
 			byte[] jpeg = PrependExifSegment(baseJpeg, WithExifOrientation(exifSegment, orientation));

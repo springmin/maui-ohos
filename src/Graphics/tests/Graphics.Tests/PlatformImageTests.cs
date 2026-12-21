@@ -6,6 +6,8 @@ namespace Microsoft.Maui.Graphics.Tests;
 
 public class PlatformImageTests
 {
+	const string ExifOrientation6JpegBase64 = "/9j/4QA6RXhpZgAASUkqAAgAAAACABIBAwABAAAABgAAAA4BAgAMAAAAJgAAAAAAAABPcGVuSGFybW9ueSH/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMDAgEEBAQEBAQGBAcGAwkGBgYEEQ8IBAwOCRMJCQ0IDQsODBkVFQ0JEg8YGw4RDBYeFg8bDRQbHholJB8cFiT/2wBDAQMDBAMDCQgPFRQLCQwLCwgOFw4IDBwTCxsPEBgcFxkSDw8bERQSFBkbGBgWExcPFw8aGxskGCYeGCIhIyMBHyT/wAARCAADAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAACP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJAGAB7/2Q==";
+
 	[Theory]
 	[InlineData(true)]
 	[InlineData(false)]
@@ -122,7 +124,7 @@ public class PlatformImageTests
 	[Fact]
 	public void ExifExtractionPatchAndInjectionRoundTrip()
 	{
-		byte[] jpeg = Convert.FromBase64String("/9j/4QA6RXhpZgAASUkqAAgAAAACABIBAwABAAAABgAAAA4BAgAMAAAAJgAAAAAAAABPcGVuSGFybW9ueSH/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMDAgEEBAQEBAQGBAcGAwkGBgYEEQ8IBAwOCRMJCQ0IDQsODBkVFQ0JEg8YGw4RDBYeFg8bDRQbHholJB8cFiT/2wBDAQMDBAMDCQgPFRQLCQwLCwgOFw4IDBwTCxsPEBgcFxkSDw8bERQSFBkbGBgWExcPFw8aGxskGCYeGCIhIyMBHyT/wAARCAADAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAACP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJAGAB7/2Q==");
+		byte[] jpeg = Convert.FromBase64String(ExifOrientation6JpegBase64);
 		Assert.Equal(6, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientation(jpeg));
 		Assert.True(Microsoft.Maui.Graphics.Platform.PlatformImage.TryExtractExif(jpeg, out byte[] exif));
 		Assert.Equal((byte)'E', exif[0]);
@@ -191,6 +193,146 @@ public class PlatformImageTests
 		Assert.Equal((800, 600), Microsoft.Maui.Graphics.Platform.PlatformImage.ComputeDecodeSize(4000, 3000, 800, 800, ResizeMode.Fit));
 		Assert.Equal((1067, 800), Microsoft.Maui.Graphics.Platform.PlatformImage.ComputeDecodeSize(4000, 3000, 800, 800, ResizeMode.Bleed));
 		Assert.Equal((0, 0), Microsoft.Maui.Graphics.Platform.PlatformImage.ComputeDecodeSize(2, 3, 100, 100, ResizeMode.Stretch));
+	}
+
+	[Fact]
+	public void ExifBigEndianOrientationRoundTripAndExtraTagsSurvive()
+	{
+		byte[] bigEndian = BuildBigEndianExifPayload(6);
+		Assert.Equal(6, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(bigEndian));
+		byte[] patchedBig = Microsoft.Maui.Graphics.Platform.PlatformImage.SetExifOrientation(bigEndian, 3);
+		Assert.Equal(3, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(patchedBig));
+		Assert.Equal(6, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(bigEndian));
+		Assert.Equal(bigEndian.Length, patchedBig.Length);
+
+		byte[] jpeg = Convert.FromBase64String(ExifOrientation6JpegBase64);
+		Assert.True(Microsoft.Maui.Graphics.Platform.PlatformImage.TryExtractExif(jpeg, out byte[] littleEndian));
+		byte[] description = System.Text.Encoding.ASCII.GetBytes("OpenHarmony!");
+		int originalDescription = IndexOfBytes(littleEndian, description);
+		Assert.True(originalDescription > 0);
+		byte[] patchedLittle = Microsoft.Maui.Graphics.Platform.PlatformImage.SetExifOrientation(littleEndian, 1);
+		Assert.Equal(1, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(patchedLittle));
+		Assert.Equal(littleEndian.Length, patchedLittle.Length);
+		Assert.Equal(originalDescription, IndexOfBytes(patchedLittle, description));
+		Assert.Equal(littleEndian.Length, patchedLittle.Length);
+	}
+
+	[Fact]
+	public void ExifMalformedAndOversizedPayloadsAreRejectedOrIgnored()
+	{
+		Assert.Equal(1, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(Array.Empty<byte>()));
+		Assert.Equal(1, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(new byte[] { 1, 2, 3, 4 }));
+		byte[] malformed = new byte[] { (byte)'E', (byte)'x', (byte)'i', (byte)'f', 0, 0, 0x49, 0x49, 0x2A, 0x00, 0xFF, 0xFF };
+		Assert.Equal(1, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientationFromExifPayload(malformed));
+		Assert.Equal(malformed, Microsoft.Maui.Graphics.Platform.PlatformImage.SetExifOrientation(malformed, 1));
+		Assert.False(Microsoft.Maui.Graphics.Platform.PlatformImage.TryExtractExif(new byte[] { 1, 2, 3 }, out _));
+		Assert.Equal(1, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientation(new byte[] { 0xFF, 0xD8, 0xFF, 0xD9 }));
+
+		byte[] jpeg = Convert.FromBase64String(ExifOrientation6JpegBase64);
+		byte[] oversized = new byte[65534];
+		System.Text.Encoding.ASCII.GetBytes("Exif\0\0").CopyTo(oversized, 0);
+		Assert.False(Microsoft.Maui.Graphics.Platform.PlatformImage.TryInjectExif(jpeg, oversized, out _));
+	}
+
+	[Fact]
+	public void ExifInjectionReplacesExistingExifApp1Segments()
+	{
+		byte[] jpeg = Convert.FromBase64String(ExifOrientation6JpegBase64);
+		byte[] exifSegment = ExtractExifSegment(jpeg);
+		byte[] duplicateJpeg = new byte[jpeg.Length + exifSegment.Length];
+		Buffer.BlockCopy(jpeg, 0, duplicateJpeg, 0, 2);
+		Buffer.BlockCopy(exifSegment, 0, duplicateJpeg, 2, exifSegment.Length);
+		Buffer.BlockCopy(jpeg, 2, duplicateJpeg, 2 + exifSegment.Length, jpeg.Length - 2);
+		Assert.Equal(2, CountBytes(duplicateJpeg, System.Text.Encoding.ASCII.GetBytes("Exif\0\0")));
+
+		Assert.True(Microsoft.Maui.Graphics.Platform.PlatformImage.TryExtractExif(jpeg, out byte[] originalExif));
+		byte[] patched = Microsoft.Maui.Graphics.Platform.PlatformImage.SetExifOrientation(originalExif, 3);
+		Assert.True(Microsoft.Maui.Graphics.Platform.PlatformImage.TryInjectExif(duplicateJpeg, patched, out byte[] injected));
+		Assert.Equal(1, CountBytes(injected, System.Text.Encoding.ASCII.GetBytes("Exif\0\0")));
+		Assert.Equal(3, Microsoft.Maui.Graphics.Platform.PlatformImage.GetExifOrientation(injected));
+		Assert.True(Microsoft.Maui.Graphics.Platform.PlatformImage.TryExtractExif(injected, out byte[] roundTripped));
+		Assert.Equal(patched, roundTripped);
+	}
+
+	static byte[] BuildBigEndianExifPayload(byte orientation)
+	{
+		byte[] payload = new byte[32];
+		System.Text.Encoding.ASCII.GetBytes("Exif\0\0").CopyTo(payload, 0);
+		int tiff = 6;
+		payload[tiff] = (byte)'M';
+		payload[tiff + 1] = (byte)'M';
+		payload[tiff + 2] = 0;
+		payload[tiff + 3] = 0x2A;
+		payload[tiff + 4] = 0;
+		payload[tiff + 5] = 0;
+		payload[tiff + 6] = 0;
+		payload[tiff + 7] = 8;
+		int ifd = tiff + 8;
+		payload[ifd] = 0;
+		payload[ifd + 1] = 1;
+		int entry = ifd + 2;
+		payload[entry] = 0x01;
+		payload[entry + 1] = 0x12;
+		payload[entry + 2] = 0;
+		payload[entry + 3] = 3;
+		payload[entry + 4] = 0;
+		payload[entry + 5] = 0;
+		payload[entry + 6] = 0;
+		payload[entry + 7] = 1;
+		payload[entry + 8] = 0;
+		payload[entry + 9] = orientation;
+		payload[entry + 10] = 0;
+		payload[entry + 11] = 0;
+		return payload;
+	}
+
+	static byte[] ExtractExifSegment(byte[] jpeg)
+	{
+		int exif = IndexOfBytes(jpeg, System.Text.Encoding.ASCII.GetBytes("Exif\0\0"));
+		int segmentStart = exif - 4;
+		int length = (jpeg[exif - 2] << 8) | jpeg[exif - 1];
+		int total = 2 + length;
+		byte[] segment = new byte[total];
+		Buffer.BlockCopy(jpeg, segmentStart, segment, 0, total);
+		return segment;
+	}
+
+	static int IndexOfBytes(byte[] data, byte[] needle)
+	{
+		for (int i = 0; i <= data.Length - needle.Length; i++)
+		{
+			bool match = true;
+			for (int j = 0; j < needle.Length; j++)
+			{
+				if (data[i + j] != needle[j])
+				{
+					match = false;
+					break;
+				}
+			}
+			if (match)
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	static int CountBytes(byte[] data, byte[] needle)
+	{
+		int count = 0;
+		int offset = 0;
+		while (offset <= data.Length - needle.Length)
+		{
+			int relative = IndexOfBytes(data[offset..], needle);
+			if (relative < 0)
+			{
+				break;
+			}
+			count++;
+			offset += relative + needle.Length;
+		}
+		return count;
 	}
 
 	static void AssertPixel(byte[] rgba, int width, int x, int y, int r, int g, int b, int a, int tolerance)

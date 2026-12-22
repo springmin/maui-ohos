@@ -86,9 +86,24 @@ default MAUI CI job: a missing workload must not fail the platform-neutral build
 `eng/openharmony/run-platformimage-tests.sh` builds and runs
 `src/Graphics/tests/PlatformImage.Tests` without SkiaSharp native assets or platform TFMs
 (16 tests covering validation, resampling/decode-size helpers, EXIF extraction/injection and all
-eight orientation mappings). It is available as a manual workflow input in
-`.github/workflows/openharmony-platformimage.yml` (requires a .NET 12 SDK tarball URL) and can be
-run locally with `DOTNET=<dotnet12> sh eng/openharmony/run-platformimage-tests.sh`.
+eight orientation mappings). `.github/workflows/openharmony-platformimage.yml` runs this gate
+automatically on push/pull requests touching Graphics/PlatformImage, the workflow or the script.
+Because public `setup-dotnet` does not offer a .NET 12 SDK yet, automatic runs install the
+public .NET 11 SDK and pass `PLATFORMIMAGE_TEST_TFM=net11.0` (the script maps that to the repo's
+`_MauiDotNetVersionMajor`/`Minor` host TFM override). The same 16 tests pass locally on both
+.NET 11.0.101/`net11.0` and .NET 12.0.100/`net12.0`; a manual `workflow_dispatch` run can still
+supply an optional `.NET 12 SDK tarball URL` (`sdk_url`) to run the exact `net12.0` target.
+Local runs:
+
+```sh
+# Default repo target (requires .NET 12 SDK)
+DOTNET=<dotnet12> sh eng/openharmony/run-platformimage-tests.sh
+# Public SDK fallback (e.g. .NET 11 SDK)
+DOTNET=<dotnet11> PLATFORMIMAGE_TEST_TFM=net11.0 sh eng/openharmony/run-platformimage-tests.sh
+```
+
+To make it a required PR check, add `PlatformImage host tests` to the branch protection/ruleset
+required checks in GitHub repository settings.
 
 ## Test-host note
 

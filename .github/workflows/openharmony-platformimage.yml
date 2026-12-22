@@ -1,15 +1,36 @@
 name: openharmony-platformimage-tests
 
 # Lightweight PlatformImage host regression gate. The test project references only Graphics.csproj
-# and xunit (no SkiaSharp native assets), so it can run on an OpenHarmony / minimal .NET 12 host.
-# .NET 12 SDK tarballs are not on public setup-dotnet yet; like openharmony-slice.yml this job is
-# manual and takes the SDK tarball URL as an input.
+# and xunit (no SkiaSharp native assets), so it can run on an OpenHarmony / minimal host.
+#
+# Automatic push/PR runs use the public .NET 11 SDK with the net11.0 host override
+# (PLATFORMIMAGE_TEST_TFM=net11.0) because .NET 12 SDK tarballs are not in public setup-dotnet
+# yet. A manual workflow_dispatch can still supply a .NET 12 SDK tarball URL to run the exact
+# net12.0 target.
 on:
+  push:
+    paths:
+      - 'src/Graphics/src/Graphics/**'
+      - 'src/Graphics/tests/Graphics.Tests/PlatformImageTests.cs'
+      - 'src/Graphics/tests/PlatformImage.Tests/**'
+      - 'eng/openharmony/run-platformimage-tests.sh'
+      - '.github/workflows/openharmony-platformimage.yml'
+      - 'Directory.Build.props'
+      - 'eng/Versions.props'
+  pull_request:
+    paths:
+      - 'src/Graphics/src/Graphics/**'
+      - 'src/Graphics/tests/Graphics.Tests/PlatformImageTests.cs'
+      - 'src/Graphics/tests/PlatformImage.Tests/**'
+      - 'eng/openharmony/run-platformimage-tests.sh'
+      - '.github/workflows/openharmony-platformimage.yml'
+      - 'Directory.Build.props'
+      - 'eng/Versions.props'
   workflow_dispatch:
     inputs:
       sdk_url:
-        description: ".NET 12 SDK tarball URL for the runner (linux-x64 or linux-arm64)"
-        required: true
+        description: "Optional .NET 12 SDK tarball URL (linux-x64 or linux-arm64) for an exact net12.0 run"
+        required: false
         type: string
 
 permissions:
@@ -24,14 +45,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download the .NET 12 SDK
+      - name: Setup public .NET 11 SDK
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.sdk_url == '' }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Download optional .NET 12 SDK
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.sdk_url != '' }}
         shell: bash
         env:
-          SDK_URL: ${{ inputs.sdk_url }}
+          SDK_URL: ${{ github.event.inputs.sdk_url }}
         run: |
           set -euo pipefail
           if [ -z "${SDK_URL}" ]; then
-            echo "sdk_url is required (a .NET 12 SDK tarball for the runner)" >&2
+            echo "sdk_url is empty" >&2
             exit 1
           fi
           mkdir -p "${RUNNER_TEMP}/dotnet12"
@@ -44,7 +72,12 @@ jobs:
 
       - name: Run PlatformImage host tests
         shell: bash
+        env:
+          PLATFORMIMAGE_TEST_TFM: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.sdk_url != '' && 'net12.0' || 'net11.0' }}
         run: |
           set -euo pipefail
-          export PATH="${DOTNET_ROOT}:${PATH}"
+          if [ -n "${DOTNET_ROOT:-}" ]; then
+            export PATH="${DOTNET_ROOT}:${PATH}"
+          fi
+          echo "Running PlatformImage host tests with target framework ${PLATFORMIMAGE_TEST_TFM}"
           sh eng/openharmony/run-platformimage-tests.sh

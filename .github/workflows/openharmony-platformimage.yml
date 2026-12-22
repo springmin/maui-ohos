@@ -6,26 +6,11 @@ name: openharmony-platformimage-tests
 # Automatic push/PR runs use the public .NET 11 SDK with the net11.0 host override
 # (PLATFORMIMAGE_TEST_TFM=net11.0) because .NET 12 SDK tarballs are not in public setup-dotnet
 # yet. A manual workflow_dispatch can still supply a .NET 12 SDK tarball URL to run the exact
-# net12.0 target.
+# net12.0 target. The workflow deliberately has no path filter so the "PlatformImage host tests"
+# check always reports on PRs and can be made a required branch-protection/ruleset check.
 on:
   push:
-    paths:
-      - 'src/Graphics/src/Graphics/**'
-      - 'src/Graphics/tests/Graphics.Tests/PlatformImageTests.cs'
-      - 'src/Graphics/tests/PlatformImage.Tests/**'
-      - 'eng/openharmony/run-platformimage-tests.sh'
-      - '.github/workflows/openharmony-platformimage.yml'
-      - 'Directory.Build.props'
-      - 'eng/Versions.props'
   pull_request:
-    paths:
-      - 'src/Graphics/src/Graphics/**'
-      - 'src/Graphics/tests/Graphics.Tests/PlatformImageTests.cs'
-      - 'src/Graphics/tests/PlatformImage.Tests/**'
-      - 'eng/openharmony/run-platformimage-tests.sh'
-      - '.github/workflows/openharmony-platformimage.yml'
-      - 'Directory.Build.props'
-      - 'eng/Versions.props'
   workflow_dispatch:
     inputs:
       sdk_url:

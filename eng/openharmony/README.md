@@ -87,8 +87,9 @@ default MAUI CI job: a missing workload must not fail the platform-neutral build
 `src/Graphics/tests/PlatformImage.Tests` without SkiaSharp native assets or platform TFMs
 (16 tests covering validation, resampling/decode-size helpers, EXIF extraction/injection and all
 eight orientation mappings). `.github/workflows/openharmony-platformimage.yml` runs this gate
-automatically on push/pull requests touching Graphics/PlatformImage, the workflow or the script.
-Because public `setup-dotnet` does not offer a .NET 12 SDK yet, automatic runs install the
+automatically on push and pull requests (no path filter, so the check always reports and can be
+marked required in branch protection/rulesets). Because public `setup-dotnet` does not offer a
+.NET 12 SDK yet, automatic runs install the
 public .NET 11 SDK and pass `PLATFORMIMAGE_TEST_TFM=net11.0` (the script maps that to the repo's
 `_MauiDotNetVersionMajor`/`Minor` host TFM override). The same 16 tests pass locally on both
 .NET 11.0.101/`net11.0` and .NET 12.0.100/`net12.0`; a manual `workflow_dispatch` run can still

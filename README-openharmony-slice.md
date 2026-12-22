@@ -62,11 +62,12 @@ The verifier harness exposes the same knob as `-p:MauiSliceDir=...` / `MAUI_SLIC
 
 ### B. Full tree — TFM gating (`MultiTargeting.targets`)
 
-The slice is compiled into `Microsoft.Maui.Core` only for `net11.0-openharmony*`:
+The slice is compiled into `Microsoft.Maui.Core` only for `net11.0-openharmony*` /
+`net12.0-openharmony*` (see `Directory.Build.props` for the active `_MauiDotNetVersionMajor`):
 
 - `Directory.Build.props`: `IncludeOpenHarmonyTargetFrameworks=true` (auto-enabled when the
   `microsoft.net.sdk.openharmony` workload manifest is installed); `MauiPlatforms` then gets
-  `net11.0-openharmony20.0` (the public SDK band; override with
+  `net11.0-openharmony20.0` (or the net12 equivalent; the public SDK band, override with
   `-p:OpenHarmonyTargetFrameworkVersion=26.0` for the device SDK), and `OPENHARMONY` is defined.
 - `src/MultiTargeting.targets`: `**/OpenHarmony/**/*.cs` and `*.OpenHarmony.cs` are removed for
   every TFM where `_MauiTargetPlatformIsOpenHarmony != True`, so the `Microsoft.OpenHarmony.*`

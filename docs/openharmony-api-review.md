@@ -3,6 +3,13 @@
 Status: baseline moved to the slice's real assembly and validated; the remaining item is the
 upstream API review of the public feature/handler surface.
 
+**Updated 2026-12-22:** baseline line counts refreshed (Controls 8,678 lines / 42 types,
+Core 3,689 lines / 57 types after PlatformImage P1/API baseline updates); type counts remain
+41 Controls-bound + `MauiOpenHarmonyExtensions`, and 48 OpenHarmony Core + 9 stock types. XML
+docs for the 7 handler gaps and accessibility node/enum were added; API board visibility
+decisions and upstream PR preparation remain pending; see
+`runtime-ohos/docs/plans/2026-12-22-ohos-longterm-platform-schedule.md` (L10).
+
 ## Current baseline
 
 > **Count clarification (2026-11-12).** The Controls baseline has **42** public types: the 41
@@ -14,11 +21,11 @@ upstream API review of the public feature/handler surface.
 > accounted for. Details: [`openharmony-api-review-controls-41.md`](openharmony-api-review-controls-41.md).
 
 - `src/Controls/src/Core/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt`
-  - 8,082 lines total (the full `Microsoft.Maui.Controls` OpenHarmony API).
+  - 8,678 lines total (the full `Microsoft.Maui.Controls` OpenHarmony API; updated 2026-12-22).
   - 41 OpenHarmony public types remain here: the Controls-bound handlers, host, shell/window,
     accessibility and renderer surface.
 - `src/Core/src/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt`
-  - 3,601 lines: Core's platform-neutral API plus the dependency-clean OpenHarmony slice.
+  - 3,689 lines: Core's platform-neutral API plus the dependency-clean OpenHarmony slice (updated 2026-12-22).
   - 48 OpenHarmony public types: `OpenHarmonyView`/`OpenHarmonyViewHandler`, the
     ActivityIndicator/CheckBox/IndicatorView/ProgressBar/Switch/Border/GraphicsView/Shape/
     Slider/Stepper/DatePicker/TimePicker/Picker/ScrollView handlers, and the service/feature

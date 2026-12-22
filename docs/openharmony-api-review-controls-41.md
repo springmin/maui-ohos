@@ -1,14 +1,17 @@
 # Controls 41 public-type API review
 
 Status: technical review complete; the visibility decisions still need the MAUI API board.
-The PublicAPI baselines are the source of truth.
+The PublicAPI baselines are the source of truth. **Updated 2026-12-22:** line counts refreshed
+(Controls 8,678 / Core 3,689; type counts unchanged at 42 / 57) after PlatformImage P1;
+`OpenHarmonyCollectionViewExtensions` proposal count is now 4 (drift resolved); XML docs and
+board decisions remain open.
 
 ## 1. Count reconciliation
 
 | Scope | Baseline | Types | Lines | Notes |
 |---|---|---:|---:|---|
-| Controls | `src/Controls/src/Core/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt` | **42** | 8,082 | 41 Controls-bound types + `MauiOpenHarmonyExtensions` (entry point, 0 members) |
-| Core | `src/Core/src/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt` | **57** | 3,601 | 48 OpenHarmony types + 9 stock MAUI platform-neutral types |
+| Controls | `src/Controls/src/Core/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt` | **42** | 8,678 | 41 Controls-bound types + `MauiOpenHarmonyExtensions` (entry point, 0 members) |
+| Core | `src/Core/src/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt` | **57** | 3,689 | 48 OpenHarmony types + 9 stock MAUI platform-neutral types |
 | Proposal | `docs/openharmony-api-proposal.md` | **90** | — | 48 Core + 41 Controls + 1 entry point; every proposal type exists in a baseline |
 
 The documented "41 Controls" is correct for the Controls-bound surface; the baseline's 42nd type
@@ -55,26 +58,29 @@ extension points.
 The Controls baseline has get/init accessors only; no `set ->` entries. Good for API review and
 thread-safety.
 
-### 2.5 XML documentation gaps
+### 2.5 XML documentation gaps (resolved 2026-12-22)
 
-These public handler files contain no `///` XML docs (roughly the generated one-constructor
-handlers): `OpenHarmonyBoxViewHandler.cs`, `OpenHarmonyContentViewHandler.cs`,
-`OpenHarmonyFrameHandler.cs`, `OpenHarmonyPageHandler.cs`, `OpenHarmonyRefreshViewHandler.cs`,
-`OpenHarmonySearchBarHandler.cs`, `OpenHarmonyLayoutHandler.cs`. Add at least a type summary and
-constructor summary before an upstream PR. The media/accessibility/host files already carry docs.
+These public handler files previously had no `///` XML docs: `OpenHarmonyBoxViewHandler.cs`,
+`OpenHarmonyContentViewHandler.cs`, `OpenHarmonyFrameHandler.cs`, `OpenHarmonyPageHandler.cs`,
+`OpenHarmonyRefreshViewHandler.cs`, `OpenHarmonySearchBarHandler.cs`,
+`OpenHarmonyLayoutHandler.cs`. Type and constructor summaries were added on 2026-12-22, and the
+public accessibility node/enum now carry XML docs. The media/accessibility/host files already
+documented their contracts.
 
-### 2.6 Proposal count drift
+### 2.6 Proposal count drift (resolved 2026-12-22)
 
 `OpenHarmonyCollectionViewExtensions` is listed with 0 members but has four public extension
 methods (`SetGroupCollapsed`, `IsGroupCollapsed`, `ToggleGroupCollapsed`,
-`SetGroupHeaderTogglesCollapse`). Update the proposal's member count. The extension methods are
+`SetGroupHeaderTogglesCollapse`). The proposal now lists 4; the extension methods are
 app-facing and should stay public.
 
-### 2.7 Enums are API too
+### 2.7 Enums are API too (docs added 2026-12-22)
 
 `OpenHarmonyAccessibilityAction` (13 values), `OpenHarmonyOpenWindowResult` (4 values) and
-`OpenHarmonyMediaAspect` (2 values) are public enums; their values are part of the contract and
-need docs/stability review.
+`OpenHarmonyMediaAspect` (2 values) are public enums; their values are part of the contract.
+`OpenHarmonyOpenWindowResult`/`OpenHarmonyMediaAspect` already had value docs and
+`OpenHarmonyAccessibilityAction` members received XML docs on 2026-12-22; stability review with
+the API board remains part of the decision packet.
 
 ## 3. Recommended disposition
 
@@ -97,7 +103,8 @@ need docs/stability review.
    `DetachOverlay`/`Arrange`/`SetAspect`/`SetSource` while keeping playback/events public.
 3. Confirm that the feature APIs (Core: Map/Push/Account/LiveView/TTS/SecureStorage/SubWindow)
    stay public; that is the separate 48-type review.
-4. Require XML docs for the public types/enums before the upstream PR.
+4. Require XML docs for the public types/enums before the upstream PR (handler/enum/node docs
+   added 2026-12-22; keep current as API changes land).
 
 ## 5. Reproduction
 

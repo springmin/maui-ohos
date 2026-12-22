@@ -8,11 +8,13 @@ using Microsoft.OpenHarmony.Hosting;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Generic handler for <see cref="Page"/> that arranges presented page content and safe areas on OpenHarmony.</summary>
 public sealed class OpenHarmonyPageHandler : OpenHarmonyViewHandler<Page>
 {
     public static readonly IPropertyMapper<Page, OpenHarmonyPageHandler> Mapper =
         new PropertyMapper<Page, OpenHarmonyPageHandler>(ViewMapper);
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonyPageHandler"/> class.</summary>
     public OpenHarmonyPageHandler() : base(Mapper) { }
 
     protected override OpenHarmonyView CreatePlatformView() => new();

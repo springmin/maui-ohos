@@ -17,10 +17,17 @@ The real-TFM gate `eng/openharmony/verify-slice.sh --tfm` builds `Microsoft.Maui
 is in progress and independent of the render route.
 
 The platform block (`Directory.Build.props`) enables the
-`net11.0-openharmony<api>` TFM automatically when the
+`net11.0-openharmony<api>` / `net12.0-openharmony<api>` TFM automatically when the
 `microsoft.net.sdk.openharmony` workload is installed (`IncludeOpenHarmonyTargetFrameworks`),
 defines `OPENHARMONY` for compiled code, and the `maui-openharmony` workload extends
 `["maui-blazor", "openharmony"]`.
+
+**Status update (2026-12-22):** slice builds for both `net11.0` and `net12.0` OpenHarmony TFMs;
+public API analyzer/baseline gate passes; `test/maui-platform-verify` remains 826/829. HostApp
+rooted NativeAOT/HAP product smoke (PlatformImage P1/EXIF/benchmark, Maps, BlazorWebView) passed
+on API 26 and API 22 real devices; PlatformImage 16 host tests are wired to automatic
+`openharmony-platformimage.yml` (run `50934402137` success). API board visibility decisions,
+XML docs and upstream PR preparation remain open; see `docs/openharmony-api-review*.md`.
 
 ## What the platform workload provides (already implemented)
 

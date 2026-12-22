@@ -7,6 +7,7 @@ using Microsoft.Maui.Handlers;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Handler for <see cref="RefreshView"/> that supports pull-to-refresh, the refresh spinner, and content arrangement on OpenHarmony.</summary>
 public sealed class OpenHarmonyRefreshViewHandler : OpenHarmonyViewHandler<RefreshView>
 {
     public static readonly IPropertyMapper<RefreshView, OpenHarmonyRefreshViewHandler> Mapper =
@@ -16,6 +17,7 @@ public sealed class OpenHarmonyRefreshViewHandler : OpenHarmonyViewHandler<Refre
             [nameof(RefreshView.RefreshColor)] = MapRefreshColor,
         };
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonyRefreshViewHandler"/> class.</summary>
     public OpenHarmonyRefreshViewHandler() : base(Mapper) { }
 
     protected override OpenHarmonyView CreatePlatformView()

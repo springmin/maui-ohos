@@ -5,6 +5,7 @@ using Microsoft.Maui.Handlers;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Handler for <see cref="BoxView"/> that draws a plain color rectangle on OpenHarmony.</summary>
 public sealed class OpenHarmonyBoxViewHandler : OpenHarmonyViewHandler<BoxView>
 {
     public static readonly IPropertyMapper<BoxView, OpenHarmonyBoxViewHandler> Mapper =
@@ -14,6 +15,7 @@ public sealed class OpenHarmonyBoxViewHandler : OpenHarmonyViewHandler<BoxView>
             [nameof(BoxView.CornerRadius)] = MapColor,
         };
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonyBoxViewHandler"/> class.</summary>
     public OpenHarmonyBoxViewHandler() : base(Mapper) { }
 
     protected override OpenHarmonyView CreatePlatformView() => new();

@@ -6,6 +6,7 @@ using Microsoft.OpenHarmony.Hosting;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Handler for <see cref="ISearchBar"/> that provides an entry-shaped search input using the OpenHarmony soft-keyboard bridge.</summary>
 public sealed class OpenHarmonySearchBarHandler : OpenHarmonyViewHandler<ISearchBar>
 {
     public static readonly IPropertyMapper<ISearchBar, OpenHarmonySearchBarHandler> Mapper =
@@ -23,6 +24,7 @@ public sealed class OpenHarmonySearchBarHandler : OpenHarmonyViewHandler<ISearch
             [nameof(ITextAlignment.HorizontalTextAlignment)] = MapHorizontalTextAlignment,
         };
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonySearchBarHandler"/> class.</summary>
     public OpenHarmonySearchBarHandler() : base(Mapper) { }
 
     protected override OpenHarmonyView CreatePlatformView()

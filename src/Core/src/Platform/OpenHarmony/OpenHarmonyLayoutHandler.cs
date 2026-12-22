@@ -4,11 +4,13 @@ using Microsoft.Maui.Graphics;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Handler for <see cref="ILayout"/> that keeps the OpenHarmony compositor's child list in sync with MAUI layout children.</summary>
 public sealed class OpenHarmonyLayoutHandler : OpenHarmonyViewHandler<ILayout>, ILayoutHandler
 {
     public static readonly IPropertyMapper<ILayout, OpenHarmonyLayoutHandler> Mapper =
         new PropertyMapper<ILayout, OpenHarmonyLayoutHandler>(ViewMapper);
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonyLayoutHandler"/> class.</summary>
     public OpenHarmonyLayoutHandler() : base(Mapper) { }
 
     // ILayoutHandler redeclares PlatformView as non-nullable in the platform contract.

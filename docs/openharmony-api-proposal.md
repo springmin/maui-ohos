@@ -2,6 +2,8 @@
 Status: proposal for MAUI API review. This document covers the public slice surface after the
 Phase 2/3 internalization. The authoritative signatures are in
 `src/Controls/src/Core/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt`.
+**Updated 2026-12-22:** line counts refreshed after PlatformImage P1 (Controls 8,678 / Core
+3,689); type counts remain 42 / 57; board decisions and XML docs still pending.
 
 ## Surface summary
 
@@ -12,7 +14,7 @@ Phase 2/3 internalization. The authoritative signatures are in
 
 - The slice is split by `src/Core/src/Platform/OpenHarmony/OpenHarmonyCoreSlice.props`:
   **41 OpenHarmony public types in Controls**, **48 in Core**.
-- Controls baseline: 8,082 lines; Core baseline: 3,601 lines.
+- Controls baseline: 8,678 lines; Core baseline: 3,689 lines (updated 2026-12-22).
 - The Core types are the view/handler base, the fourteen Core-interface handlers and the
   service/feature APIs; the remaining types need Controls concrete types.
 - `PublicApiAnalyzers` Validate passes for both assemblies.
@@ -205,6 +207,10 @@ CollectionView platform behavior.
 1. Public vs internal for the feature APIs (Map/Push/Account/LiveView/TTS/SecureStorage/SubWindow).
 2. Public vs internal for the handler set as a whole (all-or-nothing with the view base).
 3. Whether the 322-member `OpenHarmonyView` should expose only the members handlers/apps need.
+4. Media surface reduction (see `openharmony-api-review-controls-41.md`): keep playback/events
+   public while internalizing handler-only lifecycle methods (`Attach`/`Detach`/`AttachOverlay`/
+   `DetachOverlay`/`Arrange`/`SetAspect`/`SetSource`).
 
-After the review, regenerate the Controls baseline and re-run
-`eng/openharmony/verify-slice.sh --tfm` (PublicApiAnalyzers Validate).
+XML docs for the missing handler files and public enums are required before an upstream PR. After
+the review, regenerate the Controls/Core baselines and re-run `eng/openharmony/verify-slice.sh --tfm`
+(PublicApiAnalyzers Validate).

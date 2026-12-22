@@ -17,6 +17,19 @@ namespace Microsoft.Maui.Platform;
 /// never satisfy "RangeMin &lt;= RangeMax" (the host's validity test). Checked is 0/1 for
 /// switch/checkBox and -1 when the role has no check state.
 /// </summary>
+/// <param name="Id">One-based node id in the published frame (root first).</param>
+/// <param name="ParentId">Parent node id, or 0 for the root.</param>
+/// <param name="Role">Accessibility role name (for example <c>button</c>, <c>text</c>, <c>textInput</c>).</param>
+/// <param name="Text">Node text for text roles, or <c>null</c>.</param>
+/// <param name="Description">Semantic description, or <c>null</c>.</param>
+/// <param name="Hint">Hint text, or <c>null</c>.</param>
+/// <param name="Bounds">Bounds in canvas coordinates, or empty when not laid out.</param>
+/// <param name="IsEnabled">Whether the node accepts interaction.</param>
+/// <param name="IsFocusable">Whether the node can receive accessibility focus.</param>
+/// <param name="RangeMin">Minimum range value for slider/progress roles (otherwise <see cref="double.NaN"/>).</param>
+/// <param name="RangeMax">Maximum range value for slider/progress roles (otherwise <see cref="double.NaN"/>).</param>
+/// <param name="RangeCurrent">Current range value for slider/progress roles.</param>
+/// <param name="Checked">Check state: 1 checked, 0 unchecked, -1 not applicable.</param>
 public sealed record OpenHarmonyAccessibilityNode(
     int Id,
     int ParentId,
@@ -35,18 +48,31 @@ public sealed record OpenHarmonyAccessibilityNode(
 /// <summary>Action codes from the ArkUI NDK (ArkUI_Accessibility_ActionType).</summary>
 public enum OpenHarmonyAccessibilityAction
 {
+    /// <summary>No valid action (0).</summary>
     Invalid = 0,
+    /// <summary>Click/tap the node.</summary>
     Click = 0x00000010,
+    /// <summary>Long-press the node (not published by this slice).</summary>
     LongClick = 0x00000020,
+    /// <summary>Move accessibility focus to the node.</summary>
     GainFocus = 0x00000040,
+    /// <summary>Clear accessibility focus from the node.</summary>
     ClearFocus = 0x00000080,
+    /// <summary>Scroll the node forward.</summary>
     ScrollForward = 0x00000100,
+    /// <summary>Scroll the node backward.</summary>
     ScrollBackward = 0x00000200,
+    /// <summary>Copy the node's text.</summary>
     Copy = 0x00000400,
+    /// <summary>Paste into the node.</summary>
     Paste = 0x00000800,
+    /// <summary>Cut the node's text.</summary>
     Cut = 0x00001000,
+    /// <summary>Select the node's text.</summary>
     SelectText = 0x00002000,
+    /// <summary>Set the node's text (not published; action callback has no value payload).</summary>
     SetText = 0x00004000,
+    /// <summary>Set the text cursor position (not published; action callback has no value payload).</summary>
     SetCursorPosition = 0x00100000,
 }
 

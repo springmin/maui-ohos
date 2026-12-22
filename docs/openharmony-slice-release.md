@@ -9,8 +9,13 @@ platform code and must not depend on a fork's branch/tag/release layout.
 | Item | Value |
 |---|---|
 | Branch | `feature/openharmony` |
-| Tag / asset | `ohos-slice-1.0.1` → `ohos-slice-1.0.1.tar.gz` + `.sha256` |
+| Tag / asset | `ohos-slice-1.0.1` → `ohos-slice-1.0.1.tar.gz` + `.sha256` (historical slice release; current branch also carries PlatformImage P1 and net12 updates) |
 | Directory | `src/Core/src/Platform/OpenHarmony/` |
+
+> **2026-12-22 status:** the `ohos-slice-1.0.1` tag/asset remains historical. Current branch
+> development includes PlatformImage P1/EXIF/host tests, automatic PlatformImage CI, and API 22/26
+> HostApp product validation; API board review/upstream PR is still pending. New releases must
+> follow `v<version>-openharmony` naming and must not create new `-ohos` tags.
 
 Clone the slice branch (the default branch does not carry the slice):
 

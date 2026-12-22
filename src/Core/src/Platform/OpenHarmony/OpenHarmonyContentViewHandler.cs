@@ -8,11 +8,13 @@ using Microsoft.Maui.Handlers;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Handler for <see cref="TemplatedView"/> that arranges the presented content inside the view's frame on OpenHarmony.</summary>
 public sealed class OpenHarmonyContentViewHandler : OpenHarmonyViewHandler<TemplatedView>
 {
     public static readonly IPropertyMapper<TemplatedView, OpenHarmonyContentViewHandler> Mapper =
         new PropertyMapper<TemplatedView, OpenHarmonyContentViewHandler>(ViewMapper);
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonyContentViewHandler"/> class.</summary>
     public OpenHarmonyContentViewHandler() : base(Mapper) { }
 
     protected override OpenHarmonyView CreatePlatformView() => new();

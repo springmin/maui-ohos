@@ -8,6 +8,7 @@ using Microsoft.Maui.Handlers;
 
 namespace Microsoft.Maui.Platform;
 
+/// <summary>Handler for the obsolete <see cref="Frame"/> control: draws a border and corner radius around content on OpenHarmony.</summary>
 public sealed class OpenHarmonyFrameHandler : OpenHarmonyViewHandler<Frame>
 {
     public static readonly IPropertyMapper<Frame, OpenHarmonyFrameHandler> Mapper =
@@ -17,6 +18,7 @@ public sealed class OpenHarmonyFrameHandler : OpenHarmonyViewHandler<Frame>
             [nameof(Frame.CornerRadius)] = MapBorder,
         };
 
+    /// <summary>Initializes a new instance of the <see cref="OpenHarmonyFrameHandler"/> class.</summary>
     public OpenHarmonyFrameHandler() : base(Mapper) { }
 
     protected override OpenHarmonyView CreatePlatformView() => new();

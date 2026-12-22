@@ -7,8 +7,10 @@ upstream API review of the public feature/handler surface.
 Core 3,689 lines / 57 types after PlatformImage P1/API baseline updates); type counts remain
 41 Controls-bound + `MauiOpenHarmonyExtensions`, and 48 OpenHarmony Core + 9 stock types. XML
 docs for the 7 handler gaps and accessibility node/enum were added; API board visibility
-decisions and upstream PR preparation remain pending; see
-`runtime-ohos/docs/plans/2026-12-22-ohos-longterm-platform-schedule.md` (L10).
+decisions and upstream PR preparation remain pending. The ready-to-submit decision packet is
+[`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md); documented UI
+limits are triaged in [`openharmony-ui-limits-triage.md`](openharmony-ui-limits-triage.md);
+see also `runtime-ohos/docs/plans/2026-12-22-ohos-longterm-platform-schedule.md` (L10).
 
 ## Current baseline
 

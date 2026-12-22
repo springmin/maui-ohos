@@ -106,6 +106,16 @@ DOTNET=<dotnet11> PLATFORMIMAGE_TEST_TFM=net11.0 sh eng/openharmony/run-platform
 To make it a required PR check, add `PlatformImage host tests` to the branch protection/ruleset
 required checks in GitHub repository settings.
 
+**Status 2026-12-22:** `feature/openharmony` is currently unprotected (GitHub API reports no
+branch protection and no rulesets); the `openharmony-platformimage.yml` workflow runs on every
+push/PR with check name `PlatformImage host tests` and Run `50934402137` was green. Making the
+check required is a repository-policy decision: if PR-based flow is adopted, add a ruleset
+requiring status check context `PlatformImage host tests` on the target branch(es) (avoid
+blocking direct maintenance pushes unless PR flow is intended). Example non-destructive ruleset
+creation (review before applying; requires admin): `gh api repos/springmin/maui-ohos/rulesets
+--method POST --input ruleset.json` with a ruleset containing a `required_status_checks` rule
+whose `required_status_checks[].context` is `PlatformImage host tests`.
+
 ## Test-host note
 
 The default mode prefers the xunit console runner when it is present in the NuGet cache, then

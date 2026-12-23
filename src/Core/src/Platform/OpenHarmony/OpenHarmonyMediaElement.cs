@@ -54,8 +54,7 @@ public enum OpenHarmonyMediaAspect
 /// The slice-local media element contract (the CommunityToolkit.Maui MediaElement adapter is
 /// the intended consumer; the interface is slice-local because the toolkit package is not a
 /// dependency of this assembly). A control implements it and the slice registers
-/// <see cref="OpenHarmonyMediaElementHandler"/> for it, or a custom handler drives an
-/// <see cref="OpenHarmonyMediaElementSurface"/> directly.
+/// <see cref="OpenHarmonyMediaElementHandler"/> for it.
 /// </summary>
 public interface IOpenHarmonyMediaElementView : IView
 {
@@ -125,10 +124,11 @@ public sealed class OpenHarmonyMediaSizeChangedEventArgs : EventArgs
 }
 
 /// <summary>
-/// One media element on one ArkWeb overlay slot. Public so a toolkit adapter (or any custom
-/// handler) can own it; <see cref="OpenHarmonyMediaElementHandler"/> is the ready-made handler
-/// over <see cref="IOpenHarmonyMediaElementView"/>. Never throws: a missing host library, slot
-/// or page answers Unavailable/Failed instead.
+/// One media element on one ArkWeb overlay slot. The playback and event API stays public for
+/// apps and toolkit adapters, while the handler-owned lifecycle plumbing is internal.
+/// <see cref="OpenHarmonyMediaElementHandler"/> is the ready-made handler over
+/// <see cref="IOpenHarmonyMediaElementView"/>. Never throws: a missing host library, slot or
+/// page answers Unavailable/Failed instead.
 /// </summary>
 public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwner
 {
@@ -174,11 +174,11 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     private bool _muted;
 
     /// <summary>
-    /// Creates a surface. <paramref name="windowIdResolver"/> answers the managed window the
-    /// owning control belongs to (the handler passes <c>OpenHarmonyMauiAppHost.ResolveWindowId</c>);
-    /// absent/null means the primary window.
+    /// Creates a handler-owned surface. <paramref name="windowIdResolver"/> answers the managed
+    /// window the owning control belongs to (the handler passes
+    /// <c>OpenHarmonyMauiAppHost.ResolveWindowId</c>); absent/null means the primary window.
     /// </summary>
-    public OpenHarmonyMediaElementSurface(Func<string>? windowIdResolver = null)
+    internal OpenHarmonyMediaElementSurface(Func<string>? windowIdResolver = null)
     {
         _windowIdResolver = windowIdResolver;
         lock (s_sync)
@@ -236,7 +236,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     /// Claims the overlay slot and arms the shell bridge. Called by the handler when the control
     /// connects; idempotent. Without a slot (a full window pool) the element stays Failed.
     /// </summary>
-    public void Attach()
+    internal void Attach()
     {
         _attached = true;
         _windowClosed = false;
@@ -251,7 +251,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     /// Releases the overlay slot (hide + pool release) and stops driving the page. Called by the
     /// handler when the control disconnects; idempotent.
     /// </summary>
-    public void Detach()
+    internal void Detach()
     {
         _attached = false;
         DetachOverlay();
@@ -261,7 +261,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     /// AUTODISCONNECT: the control left the visual tree while its handler stayed connected. The
     /// slot is hidden and released; a later <see cref="AttachOverlay"/> re-claims and replays.
     /// </summary>
-    public void DetachOverlay()
+    internal void DetachOverlay()
     {
         ResetPage();
         if (_slot < 0)
@@ -281,7 +281,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     /// AUTODISCONNECT: the control re-entered the visual tree. A detached/preempted element
     /// re-claims a slot and replays its registration; a live claim is only touched (LRU).
     /// </summary>
-    public void AttachOverlay()
+    internal void AttachOverlay()
     {
         if (_slot >= 0)
         {
@@ -303,7 +303,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     /// Places the element's overlay on its arranged frame (MAUI DIP applied as ArkUI vp). A
     /// suspended element without a slot ignores the frame; its next use restores it.
     /// </summary>
-    public void Arrange(Rect frame)
+    internal void Arrange(Rect frame)
     {
         RefreshWindow();
         if (_slot < 0 && (_detached || _preempted) && EnsureSlot())
@@ -325,7 +325,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     /// shell re-loads the media page on this element's slot and the page loads the effective URL
     /// once it is ready; an invalid source fails the call and the element stays without media.
     /// </summary>
-    public void SetSource(OpenHarmonyMediaSource source)
+    internal void SetSource(OpenHarmonyMediaSource source)
     {
         if (!NormalizeSource(source, out OpenHarmonyMediaSourceKind kind, out string location, out string reason))
         {
@@ -348,7 +348,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     }
 
     /// <summary>Applies fit/fill to the page's video element (best effort; never throws).</summary>
-    public void SetAspect(OpenHarmonyMediaAspect aspect)
+    internal void SetAspect(OpenHarmonyMediaAspect aspect)
     {
         _aspect = aspect;
         _ = RunCommandAsync($"window.__ohMedia.setAspect(\"{(aspect == OpenHarmonyMediaAspect.AspectFill ? "fill" : "fit")}\")");
@@ -610,7 +610,7 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
     }
 
     /// <summary>LRU preemption hook (IOpenHarmonyOverlaySlotOwner): drop the claim, stay suspended until reused.</summary>
-    public void OnOverlaySlotPreempted(int slot)
+    internal void OnOverlaySlotPreempted(int slot)
     {
         if (_slot != slot)
         {
@@ -623,8 +623,12 @@ public sealed class OpenHarmonyMediaElementSurface : IOpenHarmonyOverlaySlotOwne
         OpenHarmonyBridge.WriteStatus($"[maui] media overlay preempted: slot {slot}");
     }
 
+    void IOpenHarmonyOverlaySlotOwner.OnOverlaySlotPreempted(int slot) => OnOverlaySlotPreempted(slot);
+
     /// <summary>True while this element's overlay is showing (idle owners are preempted first).</summary>
-    public bool IsOverlaySlotEngaged => _slot >= 0 && _engaged;
+    internal bool IsOverlaySlotEngaged => _slot >= 0 && _engaged;
+
+    bool IOpenHarmonyOverlaySlotOwner.IsOverlaySlotEngaged => IsOverlaySlotEngaged;
 
     private bool EnsureSlot()
     {

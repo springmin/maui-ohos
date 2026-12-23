@@ -5319,28 +5319,18 @@ Microsoft.Maui.Platform.OpenHarmonyMediaElementHandler.SetVolumeAsync(double vol
 Microsoft.Maui.Platform.OpenHarmonyMediaElementHandler.StopAsync() -> System.Threading.Tasks.Task<Microsoft.Maui.Platform.OpenHarmonyMediaResult>!
 Microsoft.Maui.Platform.OpenHarmonyMediaElementHandler.Surface.get -> Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface!
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Arrange(Microsoft.Maui.Graphics.Rect frame) -> void
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Attach() -> void
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.AttachOverlay() -> void
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Detach() -> void
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.DetachOverlay() -> void
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Duration.get -> System.TimeSpan
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.DurationChanged -> System.EventHandler<Microsoft.Maui.Platform.OpenHarmonyMediaDurationChangedEventArgs!>?
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Ended -> System.EventHandler<Microsoft.Maui.Platform.OpenHarmonyMediaEndedEventArgs!>?
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Failed -> System.EventHandler<Microsoft.Maui.Platform.OpenHarmonyMediaFailedEventArgs!>?
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.IsOverlaySlotEngaged.get -> bool
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.IsSupported.get -> bool
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.MediaOpened -> System.EventHandler<Microsoft.Maui.Platform.OpenHarmonyMediaOpenedEventArgs!>?
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.OnOverlaySlotPreempted(int slot) -> void
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.OpenHarmonyMediaElementSurface(System.Func<string!>? windowIdResolver = null) -> void
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.PauseAsync() -> System.Threading.Tasks.Task<Microsoft.Maui.Platform.OpenHarmonyMediaResult>!
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.PlayAsync() -> System.Threading.Tasks.Task<Microsoft.Maui.Platform.OpenHarmonyMediaResult>!
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.Position.get -> System.TimeSpan
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.PositionChanged -> System.EventHandler<Microsoft.Maui.Platform.OpenHarmonyMediaPositionChangedEventArgs!>?
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.SeekAsync(System.TimeSpan position) -> System.Threading.Tasks.Task<Microsoft.Maui.Platform.OpenHarmonyMediaResult>!
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.SetAspect(Microsoft.Maui.Platform.OpenHarmonyMediaAspect aspect) -> void
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.SetMutedAsync(bool muted) -> System.Threading.Tasks.Task<Microsoft.Maui.Platform.OpenHarmonyMediaResult>!
-Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.SetSource(Microsoft.Maui.Platform.OpenHarmonyMediaSource source) -> void
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.SetVolumeAsync(double volume) -> System.Threading.Tasks.Task<Microsoft.Maui.Platform.OpenHarmonyMediaResult>!
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.SizeChanged -> System.EventHandler<Microsoft.Maui.Platform.OpenHarmonyMediaSizeChangedEventArgs!>?
 Microsoft.Maui.Platform.OpenHarmonyMediaElementSurface.State.get -> Microsoft.Maui.Platform.OpenHarmonyMediaPlaybackState

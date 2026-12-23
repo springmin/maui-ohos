@@ -13,6 +13,10 @@
          the string-marshalling helpers as unsafe code, so the compile vehicle must allow it
          (the full-tree build already sets AllowUnsafeBlocks on the net*-openharmony TFM). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The slice uses C# memory-safety v2 (`safe` partial LibraryImport declarations).
+         Mirror Core/Controls opt-in; Directory.Build.targets maps this to preview + the legacy
+         compiler feature flag on the .NET 11 SDK and .NET 12+ consumes it natively. -->
+    <MemorySafetyRulesVersion>2</MemorySafetyRulesVersion>
     <!-- The platform bridge (Microsoft.OpenHarmony.Hosting) and the slice's graphics backend
          (Microsoft.OpenHarmony.Maui.Graphics) ship in the OpenHarmony platform workload packs.
          This compile vehicle deliberately has no hard-coded sibling-checkout path: pass the

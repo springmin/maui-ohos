@@ -449,6 +449,8 @@ public class OpenHarmonyView
     private int _imageGeneration;
     private int _imageStageGeneration = -1;   // generation whose preview/final pass already ran
     private int _imageFailedGeneration = -1;  // generation whose decode failed (placeholder shown)
+    private int _imagePixelWidth;
+    private int _imagePixelHeight;
 
     /// <summary>
     /// Encoded image bytes drawn by this view. A different array starts a new image generation:
@@ -469,8 +471,22 @@ public class OpenHarmonyView
             ImageDecodePasses = 0;
             _imageStageGeneration = -1;
             _imageFailedGeneration = -1;
+            if (value is { Length: > 0 } && OpenHarmonyImageDimensions.TryGetSize(value, out int pixelWidth, out int pixelHeight))
+            {
+                _imagePixelWidth = pixelWidth;
+                _imagePixelHeight = pixelHeight;
+            }
+            else
+            {
+                _imagePixelWidth = 0;
+                _imagePixelHeight = 0;
+            }
         }
     }
+
+    /// <summary>Intrinsic pixel dimensions parsed from <see cref="ImageBytes"/> (0 when unknown).</summary>
+    internal int ImagePixelWidth => _imagePixelWidth;
+    internal int ImagePixelHeight => _imagePixelHeight;
 
     public Aspect ImageAspect { get; set; } = Aspect.AspectFit;
 
@@ -2160,22 +2176,38 @@ public class OpenHarmonyView
     /// bounded), then the display-size decode on the frame the redraw requests. A small
     /// destination skips the preview; a failed decode falls back to a neutral placeholder.
     /// </summary>
-    private void DrawImage(MauiCanvas canvas, RectF frame)
+    /// <summary>
+    /// Computes the draw destination: AspectFit scales by the intrinsic image aspect when known
+    /// (falling back to the historical square fit when unknown); other aspects keep the frame.
+    /// </summary>
+    internal static RectF ComputeImageDestination(RectF frame, Aspect aspect, int pixelWidth, int pixelHeight)
     {
-        float imageWidth = frame.Width;
-        float imageHeight = frame.Height;
         float x = frame.X;
         float y = frame.Y;
-        // Aspect fitting is limited to what the platform view knows (intrinsic size is not
-        // tracked yet): AspectFill/Center keep the frame, Fit preserves the square case.
-        if (ImageAspect == Aspect.AspectFit && Math.Abs(imageWidth - imageHeight) > 0.5f)
+        float width = frame.Width;
+        float height = frame.Height;
+        if (aspect == Aspect.AspectFit && width > 0 && height > 0)
         {
-            float side = Math.Min(imageWidth, imageHeight);
-            x += (imageWidth - side) / 2f;
-            y += (imageHeight - side) / 2f;
-            imageWidth = imageHeight = side;
+            if (pixelWidth > 0 && pixelHeight > 0)
+            {
+                float scale = Math.Min(width / pixelWidth, height / pixelHeight);
+                float fitWidth = pixelWidth * scale;
+                float fitHeight = pixelHeight * scale;
+                return new RectF(x + (width - fitWidth) / 2f, y + (height - fitHeight) / 2f,
+                    fitWidth, fitHeight);
+            }
+            if (Math.Abs(width - height) > 0.5f)
+            {
+                float side = Math.Min(width, height);
+                return new RectF(x + (width - side) / 2f, y + (height - side) / 2f, side, side);
+            }
         }
-        var destination = new RectF(x, y, imageWidth, imageHeight);
+        return new RectF(x, y, width, height);
+    }
+
+    private void DrawImage(MauiCanvas canvas, RectF frame)
+    {
+        RectF destination = ComputeImageDestination(frame, ImageAspect, _imagePixelWidth, _imagePixelHeight);
         ImageDrawn?.Invoke(destination);
         if (destination.Width <= 0.5f || destination.Height <= 0.5f)
         {
@@ -3087,6 +3119,182 @@ public class OpenHarmonyView
 /// itself happens in <c>OpenHarmonyWindowRenderer</c> through
 /// <see cref="OpenHarmonyView.DrawShadow"/>, which reads the virtual view's shadow directly.
 /// </summary>
+/// <summary>
+/// Header-only image dimension parsing for the draw/layout paths (no decode allocation):
+/// PNG, JPEG, GIF, BMP and WebP. Unknown/truncated data falls back to unknown dimensions.
+/// </summary>
+internal static class OpenHarmonyImageDimensions
+{
+    internal static bool TryGetSize(byte[]? bytes, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+        if (bytes is null || bytes.Length < 10)
+        {
+            return false;
+        }
+        ReadOnlySpan<byte> data = bytes;
+        if (TryPng(data, out width, out height) ||
+            TryJpeg(data, out width, out height) ||
+            TryGif(data, out width, out height) ||
+            TryBmp(data, out width, out height) ||
+            TryWebP(data, out width, out height))
+        {
+            return width > 0 && height > 0;
+        }
+        width = 0;
+        height = 0;
+        return false;
+    }
+
+    private static bool TryPng(ReadOnlySpan<byte> data, out int width, out int height)
+    {
+        width = height = 0;
+        if (data.Length < 24 ||
+            data[0] != 0x89 || data[1] != 0x50 || data[2] != 0x4E || data[3] != 0x47 ||
+            data[4] != 0x0D || data[5] != 0x0A || data[6] != 0x1A || data[7] != 0x0A ||
+            data[12] != 'I' || data[13] != 'H' || data[14] != 'D' || data[15] != 'R')
+        {
+            return false;
+        }
+        width = (data[16] << 24) | (data[17] << 16) | (data[18] << 8) | data[19];
+        height = (data[20] << 24) | (data[21] << 16) | (data[22] << 8) | data[23];
+        return width > 0 && height > 0;
+    }
+
+    private static bool TryJpeg(ReadOnlySpan<byte> data, out int width, out int height)
+    {
+        width = height = 0;
+        if (data.Length < 4 || data[0] != 0xFF || data[1] != 0xD8)
+        {
+            return false;
+        }
+        int pos = 2;
+        while (pos + 1 < data.Length)
+        {
+            if (data[pos] != 0xFF)
+            {
+                pos++;
+                continue;
+            }
+            while (pos < data.Length && data[pos] == 0xFF)
+            {
+                pos++;
+            }
+            if (pos >= data.Length)
+            {
+                return false;
+            }
+            int marker = data[pos++];
+            if (marker == 0xD8 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7))
+            {
+                continue;
+            }
+            if (marker == 0xD9 || marker == 0xDA || pos + 2 > data.Length)
+            {
+                return false;
+            }
+            int segmentLength = (data[pos] << 8) | data[pos + 1];
+            if (segmentLength < 2)
+            {
+                return false;
+            }
+            bool isStartOfFrame = marker is 0xC0 or 0xC1 or 0xC2 or 0xC3
+                or 0xC5 or 0xC6 or 0xC7 or 0xC9 or 0xCA or 0xCB or 0xCD or 0xCE or 0xCF;
+            if (isStartOfFrame)
+            {
+                if (pos + 7 > data.Length)
+                {
+                    return false;
+                }
+                height = (data[pos + 3] << 8) | data[pos + 4];
+                width = (data[pos + 5] << 8) | data[pos + 6];
+                return width > 0 && height > 0;
+            }
+            if (pos + segmentLength > data.Length)
+            {
+                return false;
+            }
+            pos += segmentLength;
+        }
+        return false;
+    }
+
+    private static bool TryGif(ReadOnlySpan<byte> data, out int width, out int height)
+    {
+        width = height = 0;
+        if (data.Length < 10 ||
+            data[0] != 'G' || data[1] != 'I' || data[2] != 'F' ||
+            data[3] != '8' || (data[4] != '7' && data[4] != '9') || data[5] != 'a')
+        {
+            return false;
+        }
+        width = data[6] | (data[7] << 8);
+        height = data[8] | (data[9] << 8);
+        return width > 0 && height > 0;
+    }
+
+    private static bool TryBmp(ReadOnlySpan<byte> data, out int width, out int height)
+    {
+        width = height = 0;
+        if (data.Length < 26 || data[0] != 'B' || data[1] != 'M')
+        {
+            return false;
+        }
+        width = data[18] | (data[19] << 8) | (data[20] << 16) | (data[21] << 24);
+        int rawHeight = data[22] | (data[23] << 8) | (data[24] << 16) | (data[25] << 24);
+        if (rawHeight == int.MinValue)
+        {
+            return false;
+        }
+        height = rawHeight < 0 ? -rawHeight : rawHeight;
+        return width > 0 && height > 0;
+    }
+
+    private static bool TryWebP(ReadOnlySpan<byte> data, out int width, out int height)
+    {
+        width = height = 0;
+        if (data.Length < 16 ||
+            data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[3] != 'F' ||
+            data[8] != 'W' || data[9] != 'E' || data[10] != 'B' || data[11] != 'P')
+        {
+            return false;
+        }
+        if (data[12] == 'V' && data[13] == 'P' && data[14] == '8' && data[15] == 'X')
+        {
+            if (data.Length < 30)
+            {
+                return false;
+            }
+            width = 1 + (data[24] | (data[25] << 8) | (data[26] << 16));
+            height = 1 + (data[27] | (data[28] << 8) | (data[29] << 16));
+            return width > 0 && height > 0;
+        }
+        if (data[12] == 'V' && data[13] == 'P' && data[14] == '8' && data[15] == 'L')
+        {
+            if (data.Length < 25 || data[20] != 0x2F)
+            {
+                return false;
+            }
+            uint bits = (uint)(data[21] | (data[22] << 8) | (data[23] << 16) | (data[24] << 24));
+            width = 1 + (int)(bits & 0x3FFF);
+            height = 1 + (int)((bits >> 14) & 0x3FFF);
+            return width > 0 && height > 0;
+        }
+        if (data[12] == 'V' && data[13] == 'P' && data[14] == '8' && data[15] == ' ')
+        {
+            if (data.Length < 30 || data[23] != 0x9D || data[24] != 0x01 || data[25] != 0x2A)
+            {
+                return false;
+            }
+            width = (data[26] | (data[27] << 8)) & 0x3FFF;
+            height = (data[28] | (data[29] << 8)) & 0x3FFF;
+            return width > 0 && height > 0;
+        }
+        return false;
+    }
+}
+
 internal static class OpenHarmonyShadow
 {
     private static bool s_installed;

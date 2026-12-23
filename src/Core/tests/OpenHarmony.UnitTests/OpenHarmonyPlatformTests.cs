@@ -1,4 +1,5 @@
 using Microsoft.Maui;
+using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform;
 using Xunit;
 
@@ -100,5 +101,164 @@ public class OpenHarmonyPlatformTests
     public void IsSafeFilePath_AcceptsOnlyAbsoluteSandboxPaths(string path, bool expected)
     {
         Assert.Equal(expected, OpenHarmonyMediaElementSurface.IsSafeFilePath(path, out _));
+    }
+
+    [Fact]
+    public void ImageDimensions_ParseSupportedHeaders()
+    {
+        AssertImageSize(PngHeader(320, 180), 320, 180);
+        AssertImageSize(JpegHeader(640, 480), 640, 480);
+        AssertImageSize(GifHeader(120, 90), 120, 90);
+        AssertImageSize(BmpHeader(200, 100, topDown: true), 200, 100);
+        AssertImageSize(WebPVp8xHeader(800, 600), 800, 600);
+        AssertImageSize(WebPVp8lHeader(1024, 768), 1024, 768);
+        AssertImageSize(WebPVp8Header(480, 360), 480, 360);
+        Assert.False(OpenHarmonyImageDimensions.TryGetSize(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, out _, out _));
+    }
+
+    [Fact]
+    public void ComputeImageDestination_AspectFitUsesIntrinsicAspectAndCenters()
+    {
+        RectF square = OpenHarmonyView.ComputeImageDestination(new RectF(0, 0, 200, 100), Aspect.AspectFit, 100, 100);
+        Assert.Equal(50f, square.X);
+        Assert.Equal(0f, square.Y);
+        Assert.Equal(100f, square.Width);
+        Assert.Equal(100f, square.Height);
+
+        RectF tall = OpenHarmonyView.ComputeImageDestination(new RectF(0, 0, 200, 100), Aspect.AspectFit, 100, 200);
+        Assert.Equal(75f, tall.X);
+        Assert.Equal(0f, tall.Y);
+        Assert.Equal(50f, tall.Width);
+        Assert.Equal(100f, tall.Height);
+
+        RectF wide = OpenHarmonyView.ComputeImageDestination(new RectF(0, 0, 200, 100), Aspect.AspectFit, 200, 100);
+        Assert.Equal(new RectF(0, 0, 200, 100), wide);
+
+        RectF fallback = OpenHarmonyView.ComputeImageDestination(new RectF(0, 0, 200, 100), Aspect.AspectFit, 0, 0);
+        Assert.Equal(50f, fallback.X);
+        Assert.Equal(100f, fallback.Width);
+
+        RectF fill = OpenHarmonyView.ComputeImageDestination(new RectF(0, 0, 200, 100), Aspect.AspectFill, 100, 200);
+        Assert.Equal(new RectF(0, 0, 200, 100), fill);
+    }
+
+    static void AssertImageSize(byte[] data, int expectedWidth, int expectedHeight)
+    {
+        Assert.True(OpenHarmonyImageDimensions.TryGetSize(data, out int width, out int height));
+        Assert.Equal(expectedWidth, width);
+        Assert.Equal(expectedHeight, height);
+    }
+
+    static byte[] PngHeader(int width, int height)
+    {
+        byte[] data = new byte[24];
+        data[0] = 0x89;
+        data[1] = 0x50;
+        data[2] = 0x4E;
+        data[3] = 0x47;
+        data[4] = 0x0D;
+        data[5] = 0x0A;
+        data[6] = 0x1A;
+        data[7] = 0x0A;
+        data[12] = (byte)'I';
+        data[13] = (byte)'H';
+        data[14] = (byte)'D';
+        data[15] = (byte)'R';
+        data[16] = (byte)(width >> 24);
+        data[17] = (byte)(width >> 16);
+        data[18] = (byte)(width >> 8);
+        data[19] = (byte)width;
+        data[20] = (byte)(height >> 24);
+        data[21] = (byte)(height >> 16);
+        data[22] = (byte)(height >> 8);
+        data[23] = (byte)height;
+        return data;
+    }
+
+    static byte[] JpegHeader(int width, int height) => new byte[]
+    {
+        0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08,
+        (byte)(height >> 8), (byte)height,
+        (byte)(width >> 8), (byte)width,
+        0x00, 0x00,
+    };
+
+    static byte[] GifHeader(int width, int height) => new byte[]
+    {
+        (byte)'G', (byte)'I', (byte)'F', (byte)'8', (byte)'9', (byte)'a',
+        (byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8),
+    };
+
+    static byte[] BmpHeader(int width, int height, bool topDown)
+    {
+        byte[] data = new byte[26];
+        data[0] = (byte)'B';
+        data[1] = (byte)'M';
+        data[18] = (byte)width;
+        data[19] = (byte)(width >> 8);
+        data[20] = (byte)(width >> 16);
+        data[21] = (byte)(width >> 24);
+        int storedHeight = topDown ? -height : height;
+        data[22] = (byte)storedHeight;
+        data[23] = (byte)(storedHeight >> 8);
+        data[24] = (byte)(storedHeight >> 16);
+        data[25] = (byte)(storedHeight >> 24);
+        return data;
+    }
+
+    static byte[] WebPVp8xHeader(int width, int height)
+    {
+        byte[] data = new byte[30];
+        WriteAscii(data, 0, "RIFF");
+        WriteAscii(data, 8, "WEBP");
+        WriteAscii(data, 12, "VP8X");
+        int w = width - 1;
+        int h = height - 1;
+        data[24] = (byte)w;
+        data[25] = (byte)(w >> 8);
+        data[26] = (byte)(w >> 16);
+        data[27] = (byte)h;
+        data[28] = (byte)(h >> 8);
+        data[29] = (byte)(h >> 16);
+        return data;
+    }
+
+    static byte[] WebPVp8lHeader(int width, int height)
+    {
+        byte[] data = new byte[25];
+        WriteAscii(data, 0, "RIFF");
+        WriteAscii(data, 8, "WEBP");
+        WriteAscii(data, 12, "VP8L");
+        data[20] = 0x2F;
+        uint bits = (uint)(width - 1) | ((uint)(height - 1) << 14);
+        data[21] = (byte)bits;
+        data[22] = (byte)(bits >> 8);
+        data[23] = (byte)(bits >> 16);
+        data[24] = (byte)(bits >> 24);
+        return data;
+    }
+
+    static byte[] WebPVp8Header(int width, int height)
+    {
+        byte[] data = new byte[30];
+        WriteAscii(data, 0, "RIFF");
+        WriteAscii(data, 8, "WEBP");
+        WriteAscii(data, 12, "VP8 ");
+        data[23] = 0x9D;
+        data[24] = 0x01;
+        data[25] = 0x2A;
+        data[26] = (byte)width;
+        data[27] = (byte)(width >> 8);
+        data[28] = (byte)height;
+        data[29] = (byte)(height >> 8);
+        return data;
+    }
+
+    static void WriteAscii(byte[] data, int offset, string text)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            data[offset + i] = (byte)text[i];
+        }
     }
 }

@@ -28,6 +28,23 @@ public sealed class OpenHarmonyImageHandler : OpenHarmonyViewHandler<IImage>
             Size glyph = OpenHarmonyFontImageSource.Measure(fontSource);
             return new Size(Math.Min(glyph.Width, widthConstraint), Math.Min(glyph.Height, heightConstraint));
         }
+        if (PlatformView.ImagePixelWidth > 0 && PlatformView.ImagePixelHeight > 0)
+        {
+            double width = PlatformView.ImagePixelWidth;
+            double height = PlatformView.ImagePixelHeight;
+            double scale = 1;
+            if (!double.IsNaN(widthConstraint) && !double.IsInfinity(widthConstraint) &&
+                widthConstraint >= 0 && width > widthConstraint)
+            {
+                scale = Math.Min(scale, widthConstraint / width);
+            }
+            if (!double.IsNaN(heightConstraint) && !double.IsInfinity(heightConstraint) &&
+                heightConstraint >= 0 && height > heightConstraint)
+            {
+                scale = Math.Min(scale, heightConstraint / height);
+            }
+            return new Size(width * scale, height * scale);
+        }
         return new(Math.Min(200, widthConstraint), Math.Min(200, heightConstraint));
     }
 

@@ -26,26 +26,66 @@ public sealed class OpenHarmonyImageHandler : OpenHarmonyViewHandler<IImage>
         if ((VirtualView as IImageSourcePart)?.Source is FontImageSource fontSource && !fontSource.IsEmpty)
         {
             Size glyph = OpenHarmonyFontImageSource.Measure(fontSource);
-            return new Size(Math.Min(glyph.Width, widthConstraint), Math.Min(glyph.Height, heightConstraint));
+            return ApplyExplicitSize(
+                Math.Min(glyph.Width, widthConstraint),
+                Math.Min(glyph.Height, heightConstraint));
         }
         if (PlatformView.ImagePixelWidth > 0 && PlatformView.ImagePixelHeight > 0)
         {
-            double width = PlatformView.ImagePixelWidth;
-            double height = PlatformView.ImagePixelHeight;
-            double scale = 1;
-            if (!double.IsNaN(widthConstraint) && !double.IsInfinity(widthConstraint) &&
-                widthConstraint >= 0 && width > widthConstraint)
+            // Match the platform handlers' contract: an explicit WidthRequest/HeightRequest
+            // replaces that axis' available-space constraint and allows the image to grow past
+            // its intrinsic size (the historical fallback ignored explicit requests outright).
+            IView? view = VirtualView as IView;
+            bool widthExplicit = view is not null && !double.IsNaN(view.Width);
+            bool heightExplicit = view is not null && !double.IsNaN(view.Height);
+            double measuredWidthConstraint = widthExplicit ? view!.Width : widthConstraint;
+            double measuredHeightConstraint = heightExplicit ? view!.Height : heightConstraint;
+            double widthRatio = ConstraintRatio(measuredWidthConstraint, PlatformView.ImagePixelWidth);
+            double heightRatio = ConstraintRatio(measuredHeightConstraint, PlatformView.ImagePixelHeight);
+            double scale = Math.Min(widthRatio, heightRatio);
+            if (!widthExplicit && !heightExplicit)
             {
-                scale = Math.Min(scale, widthConstraint / width);
+                scale = Math.Min(scale, 1);
             }
-            if (!double.IsNaN(heightConstraint) && !double.IsInfinity(heightConstraint) &&
-                heightConstraint >= 0 && height > heightConstraint)
+            if (double.IsInfinity(scale) || double.IsNaN(scale))
             {
-                scale = Math.Min(scale, heightConstraint / height);
+                scale = 1;
             }
-            return new Size(width * scale, height * scale);
+            return ApplyExplicitSize(
+                PlatformView.ImagePixelWidth * scale,
+                PlatformView.ImagePixelHeight * scale);
         }
-        return new(Math.Min(200, widthConstraint), Math.Min(200, heightConstraint));
+        return ApplyExplicitSize(Math.Min(200, widthConstraint), Math.Min(200, heightConstraint));
+    }
+
+    private static double ConstraintRatio(double constraint, double intrinsicSize)
+        => double.IsNaN(constraint) || double.IsPositiveInfinity(constraint)
+            ? double.PositiveInfinity
+            : Math.Max(0, constraint) / intrinsicSize;
+
+    private Size ApplyExplicitSize(double measuredWidth, double measuredHeight)
+    {
+        if (VirtualView is not IView view)
+        {
+            return new Size(measuredWidth, measuredHeight);
+        }
+        return new Size(
+            ResolveConstraint(measuredWidth, view.Width, view.MinimumWidth, view.MaximumWidth),
+            ResolveConstraint(measuredHeight, view.Height, view.MinimumHeight, view.MaximumHeight));
+    }
+
+    private static double ResolveConstraint(double measured, double requested, double minimum, double maximum)
+    {
+        double resolved = double.IsNaN(requested) ? measured : requested;
+        if (!double.IsNaN(maximum) && resolved > maximum)
+        {
+            resolved = maximum;
+        }
+        if (!double.IsNaN(minimum) && resolved < minimum)
+        {
+            resolved = minimum;
+        }
+        return resolved;
     }
 
     public static void MapSource(OpenHarmonyImageHandler handler, IImage image)

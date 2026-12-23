@@ -1,5 +1,7 @@
 using Microsoft.Maui;
+using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 using Xunit;
 
@@ -140,6 +142,80 @@ public class OpenHarmonyPlatformTests
 
         RectF fill = OpenHarmonyView.ComputeImageDestination(new RectF(0, 0, 200, 100), Aspect.AspectFill, 100, 200);
         Assert.Equal(new RectF(0, 0, 200, 100), fill);
+    }
+
+    [Fact]
+    public void ImageHandler_ExplicitSizeOverridesIntrinsicImageAndConstraints()
+    {
+        var image = new Image { WidthRequest = 640, HeightRequest = 480 };
+        var handler = new OpenHarmonyImageHandler();
+        handler.SetVirtualView(image);
+        var view = (OpenHarmonyView)handler.PlatformView;
+        view.ImageBytes = PngHeader(1, 1);
+
+        Size explicitSize = handler.GetDesiredSize(1032, double.PositiveInfinity);
+        Assert.Equal(640, explicitSize.Width, 3);
+        Assert.Equal(480, explicitSize.Height, 3);
+
+        // An explicit request overrides the available-space constraints on that axis, matching
+        // the Android/iOS image handlers.
+        Size underConstraint = handler.GetDesiredSize(200, 100);
+        Assert.Equal(640, underConstraint.Width, 3);
+        Assert.Equal(480, underConstraint.Height, 3);
+
+        image.MaximumWidthRequest = 500;
+        image.MinimumHeightRequest = 500;
+        Size bounded = handler.GetDesiredSize(1032, double.PositiveInfinity);
+        Assert.Equal(500, bounded.Width, 3);
+        Assert.Equal(500, bounded.Height, 3);
+    }
+
+    [Fact]
+    public void ImageHandler_IntrinsicAspectScalesToConstraintsAndExplicitWidth()
+    {
+        var image = new Image();
+        var handler = new OpenHarmonyImageHandler();
+        handler.SetVirtualView(image);
+        var view = (OpenHarmonyView)handler.PlatformView;
+        view.ImageBytes = PngHeader(2048, 1536);
+
+        Size widthFit = handler.GetDesiredSize(1032, double.PositiveInfinity);
+        Assert.Equal(1032, widthFit.Width, 3);
+        Assert.Equal(774, widthFit.Height, 3);
+
+        Size bothFit = handler.GetDesiredSize(100, 100);
+        Assert.Equal(100, bothFit.Width, 3);
+        Assert.Equal(75, bothFit.Height, 3);
+
+        // Explicit width grows past the intrinsic width while preserving the aspect ratio.
+        image.WidthRequest = 4096;
+        Size explicitWidth = handler.GetDesiredSize(1032, double.PositiveInfinity);
+        Assert.Equal(4096, explicitWidth.Width, 3);
+        Assert.Equal(3072, explicitWidth.Height, 3);
+    }
+
+    [Fact]
+    public void ImageHandler_UnknownHeaderUsesSquareFallbackAndExplicitSize()
+    {
+        var image = new Image();
+        var handler = new OpenHarmonyImageHandler();
+        handler.SetVirtualView(image);
+        var view = (OpenHarmonyView)handler.PlatformView;
+        view.ImageBytes = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+
+        Size fallback = handler.GetDesiredSize(1000, 1000);
+        Assert.Equal(200, fallback.Width, 3);
+        Assert.Equal(200, fallback.Height, 3);
+
+        Size constrainedFallback = handler.GetDesiredSize(100, 80);
+        Assert.Equal(100, constrainedFallback.Width, 3);
+        Assert.Equal(80, constrainedFallback.Height, 3);
+
+        image.WidthRequest = 320;
+        image.HeightRequest = 240;
+        Size explicitFallback = handler.GetDesiredSize(1000, 1000);
+        Assert.Equal(320, explicitFallback.Width, 3);
+        Assert.Equal(240, explicitFallback.Height, 3);
     }
 
     static void AssertImageSize(byte[] data, int expectedWidth, int expectedHeight)

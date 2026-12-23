@@ -236,9 +236,10 @@ out of the same LRU/byte budget. A local bench of a 3.27 MB JPEG (3400x2550, tar
 34.7 MB vs 0.8 MB; the 4.77 MB 4000x3000 case was 117.3 ms vs 88.2 ms (48.0 MB vs 3.5 MB
 retained). See the packaging doc's P2b-IMG section for the on-device commands.
 
-Limits: `AspectFit` centers a square only (the platform view does not track intrinsic size
-yet), the placeholder is the documented undecodable fallback, and animated formats are not
-sampled - a still frame is drawn.
+Limits: `AspectFit` scales with the intrinsic image aspect when the header dimensions are
+known (PNG/JPEG/GIF/BMP/WebP; unknown headers keep the historical square centering), the
+placeholder is the documented undecodable fallback, and animated formats are not sampled - a
+still frame is drawn.
 
 ## Flow direction / RTL (`OpenHarmonyFlowDirection`, `OpenHarmonyView.CanvasFrame`)
 
@@ -488,10 +489,13 @@ self-test still answers status op 6). On a runtime with the player API the same 
 playback; that path is verified off-device by the interaction suite and was exercised on device up
 to the kit boundary.
 
-Limits (recorded once): one player per process (a multi-player extension would add a player id to
-the payloads); volume/speed/loop have no mapping yet (the MediaElement handler can add ops);
-position ticks follow the SDK's timeUpdate cadence. The toolkit control itself is not part of this
-slice - a handler maps its IMediaElement surface onto this transport.
+Limits (recorded once): this MediaKit bridge (`OpenHarmonyMediaPlayer`) owns one AVPlayer per
+process (a multi-player extension would add a player id to the payloads) and has no
+volume/speed/loop ops; position ticks follow the SDK's timeUpdate cadence. The toolkit control
+itself is not part of this slice — the MediaElement shape uses `OpenHarmonyMediaElementSurface`
+(overlay page `media.html`), which maps `Volume`/`Muted` through `SetVolumeAsync`/`SetMutedAsync`
+and the handler mappers; `media.html` accepts an initial `loop` option, but the surface does
+not expose loop/speed setters yet.
 
 Pinned by four interaction checks in ohos-workload/test/maui-platform-verify: the three-pack shell
 pins (sink registration, lazy import, AVPlayer calls, event records) plus the host exports/NAPI

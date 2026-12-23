@@ -5,8 +5,13 @@ The PublicAPI baselines are the source of truth. **Updated 2026-12-23:** correct
 counts (43 handler types total: 42 concrete handlers + `OpenHarmonyViewHandler<TVirtualView>`),
 refined the D2 lifecycle member list and workload harness caller evidence, and clarified the
 D4 stable-release trim constraint; line counts remain Controls 8,678 / Core 3,689, type counts
-42 / 57, and `OpenHarmonyCollectionViewExtensions` proposal count 4. XML docs are complete;
-board decisions remain open.
+42 / 57, and `OpenHarmonyCollectionViewExtensions` proposal count 4. A reversible reference
+implementation on `proposal/openharmony-api-board-disposition` (`bb0b341766`) internalizes the
+10 D2 members (proposal Controls baseline 8,668 lines; surface 29 -> 19 public members) and adds
+the D1/D3 alternative impact analysis + D4 member classification in
+[`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md);
+`feature/openharmony` and upstream remain untouched, board decisions remain open. XML docs are
+complete.
 
 ## 1. Count reconciliation
 
@@ -43,6 +48,12 @@ app-facing playback/event members public; the board should confirm whether direc
 of the surface is needed (constructor stays public if so). This is the largest safe reduction in
 the Controls surface; it needs an API-board decision because a media app may use the surface
 directly today.
+
+Proposal branch implementation (2026-12-23): all 10 members (including the constructor) are
+internal on `proposal/openharmony-api-board-disposition` (`bb0b341766`); the surface type and 19
+playback/event members stay public, explicit `IOpenHarmonyOverlaySlotOwner` implementations keep
+the slot pool working, and the Controls baseline moves 8,678 -> 8,668 lines. The paired
+`ohos-workload` proposal branch updates only the `maui-platform-verify` source pins.
 
 Caller evidence (2026-12-23): `OpenHarmonyMediaElementHandler` (same assembly) calls
 `Attach`/`Detach`/`SetSource`/`SetAspect`/`AttachOverlay`/`DetachOverlay`/

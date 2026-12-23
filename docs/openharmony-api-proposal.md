@@ -6,7 +6,12 @@ Phase 2/3 internalization. The authoritative signatures are in
 total: 42 concrete handlers + `OpenHarmonyViewHandler<TVirtualView>`; see
 `openharmony-api-decision-packet.md` for D1–D4). Line counts refreshed after PlatformImage P1
 (Controls 8,678 / Core 3,689); type counts remain 42 / 57; XML docs completed 2026-12-22;
-board decisions remain pending.
+board decisions remain pending. A reversible reference implementation on
+`proposal/openharmony-api-board-disposition` (`bb0b341766`) applies only the recommended D2
+internalization (Controls 8,668 lines / surface 29 -> 19 public members) and adds the D1/D3
+alternative impact analysis and D4 classification; see
+[`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md).
+It is unshipped, not merged and no upstream action.
 
 ## Surface summary
 
@@ -216,4 +221,8 @@ CollectionView platform behavior.
 
 XML docs for the missing handler files and public enums are required before an upstream PR. After
 the review, regenerate the Controls/Core baselines and re-run `eng/openharmony/verify-slice.sh --tfm`
-(PublicApiAnalyzers Validate).
+(PublicApiAnalyzers Validate). The proposal reference implementation and alternative impact
+analysis are in
+[`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md),
+with the D4 member classification in
+[`openharmony-view-member-classification.md`](openharmony-view-member-classification.md).

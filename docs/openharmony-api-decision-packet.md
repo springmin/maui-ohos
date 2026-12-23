@@ -2,8 +2,13 @@
 
 **Date:** 2026-12-22
 **Updated:** 2026-12-23 (corrected handler counts, D2 member list/caller evidence, D3
-entry-vs-capability split, and D4 stable-release trim constraint; no visibility changes)
-**Status:** ready for MAUI API board review; no visibility changes were applied in this pass.
+entry-vs-capability split, and D4 stable-release trim constraint; proposal reference branch
+implements the recommended D1–D4 assumption, D2 only as a reversible visibility change)
+**Status:** ready for MAUI API board review; `feature/openharmony` has no visibility changes.
+The proposal branch `proposal/openharmony-api-board-disposition` (`bb0b341766`) implements D2 and
+adds the D1/D3 alternative impact analysis + D4 classification, see
+[`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md).
+It is not merged, not shipped, and no upstream action was taken.
 **Guide:** `docs/openharmony-api-review.md`,
 `docs/openharmony-api-review-controls-41.md`, `docs/openharmony-api-proposal.md`.
 **Authority:** `src/Core/src/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt` and
@@ -82,6 +87,13 @@ Proposed internalization (handler lifecycle plumbing; 10 members incl. construct
 - constructor: `OpenHarmonyMediaElementSurface(Func<string>? windowIdResolver = null)`
   (handler-owned window resolver; board to confirm whether apps need direct construction).
 
+Proposal reference implementation (2026-12-23, branch only): the 10 members above are internal
+on `proposal/openharmony-api-board-disposition` (`bb0b341766`); Controls baseline moves
+8,678 -> 8,668 lines (`OpenHarmonyMediaElementSurface` 29 -> 19 public members), the type and
+playback/event surface stay public, and explicit `IOpenHarmonyOverlaySlotOwner` implementations
+preserve slot-pool behavior. The paired `ohos-workload` proposal branch updates the harness source
+pins only. Board should still confirm whether direct surface construction is needed.
+
 Caller evidence (2026-12-23):
 - `OpenHarmonyMediaElementHandler` (same assembly) calls
   `Attach`/`Detach`/`SetSource`/`SetAspect`/`AttachOverlay`/`DetachOverlay`/
@@ -156,9 +168,14 @@ platform tests.
       already documented.
 - [x] Proposal count drift resolved (`OpenHarmonyCollectionViewExtensions` = 4).
 - [x] PublicApiAnalyzers validate gate wired into `eng/openharmony/verify-slice.sh --tfm`.
+- [x] Proposal reference branch implements recommended D1–D4 assumption (D2 internalized; D1/D3/
+      D4 unchanged), D1/D3 alternative impact analysis, and D4 member classification + pre-stable
+      trim plan; `verify-slice.sh --tfm` passed locally.
+- [x] Paired workload proposal branch updates `maui-platform-verify` source pins.
 - [ ] API board disposition for D1–D4.
-- [ ] Visibility edits + baseline regeneration + `verify-slice.sh --tfm` (after disposition).
-- [ ] Workload harness/app caller updates if anything is internalized.
+- [ ] Final visibility edits + baseline regeneration + `verify-slice.sh --tfm` after disposition.
+- [ ] Final workload harness/app caller updates if the board changes anything beyond the
+      proposal.
 - [ ] Upstream PR (only after explicit confirmation; preserve history; no fork-only policy).
 
 ## 5. Validation commands after board disposition

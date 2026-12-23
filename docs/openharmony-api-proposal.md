@@ -2,8 +2,11 @@
 Status: proposal for MAUI API review. This document covers the public slice surface after the
 Phase 2/3 internalization. The authoritative signatures are in
 `src/Controls/src/Core/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt`.
-**Updated 2026-12-22:** line counts refreshed after PlatformImage P1 (Controls 8,678 / Core
-3,689); type counts remain 42 / 57; board decisions and XML docs still pending.
+**Updated 2026-12-23:** decision packet counts/scope corrections recorded (43 handler types
+total: 42 concrete handlers + `OpenHarmonyViewHandler<TVirtualView>`; see
+`openharmony-api-decision-packet.md` for D1–D4). Line counts refreshed after PlatformImage P1
+(Controls 8,678 / Core 3,689); type counts remain 42 / 57; XML docs completed 2026-12-22;
+board decisions remain pending.
 
 ## Surface summary
 

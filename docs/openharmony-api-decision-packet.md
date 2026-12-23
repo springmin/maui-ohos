@@ -1,6 +1,8 @@
 # OpenHarmony slice — MAUI API board decision packet
 
 **Date:** 2026-12-22
+**Updated:** 2026-12-23 (corrected handler counts, D2 member list/caller evidence, D3
+entry-vs-capability split, and D4 stable-release trim constraint; no visibility changes)
 **Status:** ready for MAUI API board review; no visibility changes were applied in this pass.
 **Guide:** `docs/openharmony-api-review.md`,
 `docs/openharmony-api-review-controls-41.md`, `docs/openharmony-api-proposal.md`.
@@ -11,12 +13,12 @@
 
 | # | Decision | Recommendation | Why / impact if internalized |
 | --- | --- | --- | --- |
-| D1 | **Handler set + view base**: keep the 29 `OpenHarmony*Handler` classes, `OpenHarmonyView`, `OpenHarmonyViewHandler<TVirtualView>` public (MAUI handler pattern), or internalize them as one group | **Keep public** (current proposal) | Matches every MAUI platform's customizable handler/mapper model and `UseOpenHarmony` registration. Internalizing the group would also internalize `OpenHarmonyView` and mapper extension points; apps/custom handlers would lose the extension surface. If the board chooses internalize-as-one-group, regenerate Core/Controls baselines and update workload harness/app callers. |
-| D2 | **Media surface reduction**: `OpenHarmonyMediaElementSurface` currently exposes 29 members (15 methods, 14 properties/events), including handler lifecycle plumbing | **Keep playback/events public; internalize handler-only lifecycle methods** (`Attach`, `Detach`, `AttachOverlay`, `DetachOverlay`, `Arrange`, `SetAspect`, `SetSource`; board may confirm the exact member list against the baseline) | Playback/event API (`PlayAsync`, `PauseAsync`, `StopAsync`, `SeekAsync`, `SetVolumeAsync`, `SetMutedAsync`, states/events/source types) stays app-facing. Lifecycle plumbing is handler-owned and not a useful app contract. This is the largest safe Controls surface reduction. |
-| D3 | **Feature APIs** (Core): keep `OpenHarmonyMap`/`OpenHarmonyMapLauncher`/`OpenHarmonyPush`/`OpenHarmonyAccount`/`OpenHarmonyLiveView`/`OpenHarmonyTextToSpeech`/`OpenHarmonySecureStorage`/`OpenHarmonySubWindow` and their result/status/event types public (plus Map/Push/etc. helpers), or internalize them and expose only via MAUI interfaces/extensions | **Keep public** for the initial platform surface | They expose OpenHarmony-only device capabilities with no cross-platform MAUI interface equivalent (Map/Push/Account/LiveView/TTS/SecureStorage/SubWindow). Internalizing would force workload/harness and app callers to use reflection or slice internals; the public types are additive and unshipped. If internalized, update the workload harness/apps and baseline in the same PR. |
-| D4 | **`OpenHarmonyView` 322-member surface**: keep the full public member set or trim to members handlers/apps actually need | **Accept baseline for initial platform PR; schedule a follow-up trim** | The view base carries the compositor/handler-extension surface; immediately removing members risks app/harness compatibility and delays upstreaming. Document member categories and revisit after initial PR feedback/usage data. |
+| D1 | **Handler set + view base**: keep all 42 concrete `OpenHarmony*Handler` classes plus `OpenHarmonyView` and `OpenHarmonyViewHandler<TVirtualView>` public (43 handler types total: Core 15 including `OpenHarmonyViewHandler<TVirtualView>`, Controls 28; MAUI handler pattern), or internalize them as one group | **Keep public** (current proposal) | Matches every MAUI platform's customizable handler/mapper model and `UseOpenHarmony` registration. Internalizing the group would also internalize `OpenHarmonyView` and mapper extension points; apps/custom handlers would lose the extension surface. If the board chooses internalize-as-one-group, regenerate Core/Controls baselines and update workload harness/app callers. |
+| D2 | **Media surface reduction**: `OpenHarmonyMediaElementSurface` currently exposes 29 members (15 methods incl. constructor, 14 properties/events), including handler lifecycle plumbing | **Keep playback/events public; internalize handler-only lifecycle members** (`Attach`, `Detach`, `AttachOverlay`, `DetachOverlay`, `Arrange`, `SetAspect`, `SetSource`, `OnOverlaySlotPreempted`, `IsOverlaySlotEngaged`, and the `windowIdResolver` constructor; board to confirm the final list) | Playback/event API (`PlayAsync`, `PauseAsync`, `StopAsync`, `SeekAsync`, `SetVolumeAsync`, `SetMutedAsync`, states/events/source types) stays app-facing; the 10 proposed internal members are handler-owned lifecycle plumbing. This is the largest safe Controls surface reduction. The workload `maui-platform-verify` source harness directly constructs the surface and calls `Attach`/`SetSource`/`Detach`; verify/update it with the baseline change. |
+| D3 | **Feature APIs** (Core): keep the 3 entry/platform types public and the 23 OpenHarmony capability types (Map 7, Account 3, Push 3, LiveView 3, TTS/SecureStorage/SubWindow/result 7) public, or internalize capability groups and expose only via MAUI interfaces/extensions | **Keep public** for the initial platform surface; entry/platform types are mandatory public; revisit capability grouping only if the board prefers a separate platform extension package | The capability APIs expose OpenHarmony-only device features with no cross-platform MAUI interface equivalent. Contract scan shows `OpenHarmonyMauiAppHost` is resolved by `TestCases.HostApp` and the capability groups are referenced across `ohos-workload` templates/workflows/docs; internalizing now would force reflection/slice internals and workload updates. The public types are additive and unshipped. If internalized, update all callers and regenerate the Core/Controls baselines in the same PR. |
+| D4 | **`OpenHarmonyView` 322-member surface**: keep the full public member set or trim to members handlers/apps actually need | **Accept baseline for initial platform PR; record member categories; plan any trim before the first stable API ship (or under an explicit preview/breaking policy)** | The view base carries the compositor/handler-extension surface (152 properties + 33 methods); immediately removing members risks app/harness compatibility and delays upstreaming. Public removal after the first stable release would be a breaking change, so a post-stable trim cannot be assumed as an ordinary follow-up. If the board requires trimming before merge, split it into a separate no-behavior-change PR with usage evidence. |
 
-## 2. Baseline facts (verified 2026-12-22)
+## 2. Baseline facts (verified 2026-12-22; counts corrected 2026-12-23)
 
 - **Core baseline:** 57 public types / 3,689 lines:
   - 48 OpenHarmony types;
@@ -26,6 +28,16 @@
 - **Controls baseline:** 42 public types / 8,678 lines:
   - 41 Controls-bound OpenHarmony types;
   - `MauiOpenHarmonyExtensions` entry point (0 members, counted separately from the 41).
+- **Handler type counts:** 43 handler types across the two baselines:
+  - Core: 15 types = 14 concrete `OpenHarmony*Handler` classes + `OpenHarmonyViewHandler<TVirtualView>`;
+  - Controls: 28 concrete `OpenHarmony*Handler` classes;
+  - 42 concrete handlers total. The earlier "29 handler classes" wording was imprecise
+    (Controls' 28 concrete handlers + `OpenHarmonyViewHandler<TVirtualView>`).
+- **`OpenHarmonyView` baseline:** 322 public member entries = 152 properties
+  (137 read-write, 15 read-only; 289 accessor lines) + 33 methods (including the constructor);
+  no public events or fields.
+- **`OpenHarmonyMediaElementSurface` baseline:** 29 members = 15 methods (including the
+  constructor) + 14 property/event entries.
 - Proposal `docs/openharmony-api-proposal.md`: 90 types (48 Core + 41 Controls + entry point);
   every proposal type exists in a baseline.
 - All entries live in `PublicAPI.Unshipped.txt` (no shipped API compatibility burden until
@@ -42,13 +54,18 @@
 
 ### D1 — Handler set and view base
 
-The 29 handlers follow the MAUI pattern (public parameterless constructor + static mapper,
-registered by `MauiOpenHarmonyExtensions.UseOpenHarmony`). Keeping them public preserves custom
+The handler set is 42 concrete handlers (14 in Core, 28 in Controls) plus
+`OpenHarmonyViewHandler<TVirtualView>` (43 handler types total) and `OpenHarmonyView`. They
+follow the MAUI pattern (public parameterless constructor + static mapper, registered by
+`MauiOpenHarmonyExtensions.UseOpenHarmony`). Keeping them public preserves custom
 handler/mapper extension, consistent with Windows/Android/iOS/OSX handlers. The only viable
 alternate disposition is internalizing the handlers **and** `OpenHarmonyView` +
 `OpenHarmonyViewHandler<TVirtualView>` together. The packet recommends public.
 
 ### D2 — Media surface member reduction
+
+`OpenHarmonyMediaElementSurface` has 29 members: 19 app-facing members and 10 proposed
+internalization candidates (9 handler lifecycle members + the handler-owned constructor).
 
 Media app-facing surface to keep public:
 - Properties/events: `IsSupported`, `State`, `Position`, `Duration`, `VideoWidth`,
@@ -58,43 +75,82 @@ Media app-facing surface to keep public:
   `SetVolumeAsync`, `SetMutedAsync`;
 - source/result/status/event/result event-arg types and `IOpenHarmonyMediaElementView`.
 
-Proposed internalization (handler lifecycle plumbing):
-`Attach`, `Detach`, `AttachOverlay`, `DetachOverlay`, `Arrange`, `SetAspect`, `SetSource`.
-If approved, update the baseline and the workload `maui-platform-verify` pins/tests that call
-those methods directly (if any) in the same change, then re-run the analyzer gate.
+Proposed internalization (handler lifecycle plumbing; 10 members incl. constructor):
+- lifecycle methods: `Attach`, `Detach`, `AttachOverlay`, `DetachOverlay`, `Arrange`,
+  `SetAspect`, `SetSource`, `OnOverlaySlotPreempted`;
+- overlay state: `IsOverlaySlotEngaged`;
+- constructor: `OpenHarmonyMediaElementSurface(Func<string>? windowIdResolver = null)`
+  (handler-owned window resolver; board to confirm whether apps need direct construction).
+
+Caller evidence (2026-12-23):
+- `OpenHarmonyMediaElementHandler` (same assembly) calls
+  `Attach`/`Detach`/`SetSource`/`SetAspect`/`AttachOverlay`/`DetachOverlay`/
+  `OnOverlaySlotPreempted`/`IsOverlaySlotEngaged`; `OpenHarmonyWebViewHandler` uses
+  `ReleaseWindowOverlays`/`OnJsMessage` inside the slice.
+- `ohos-workload/test/maui-platform-verify/Program.cs` directly constructs
+  `new OpenHarmonyMediaElementSurface()` and calls `Attach`/`SetSource`/`Detach` (plus the
+  playback/event surface) for A-M1 verification. That harness currently compiles the slice
+  sources into its own assembly, so internal members remain visible there, but it must be
+  rechecked/updated if it switches to reference assemblies.
+- No other direct callers of the lifecycle methods were found in the slice tests.
+
+If approved, update the Controls baseline and any affected workload/harness inputs in the same
+change, then re-run the analyzer gate.
 
 ### D3 — Feature APIs (Core)
 
-Keep public for initial surface:
+D3 covers 26 types in two layers:
+
+**Entry/platform types — must stay public:**
+- `MauiOpenHarmonyExtensions`, `OpenHarmonyMauiAppHost`,
+  `OpenHarmonyPlatformApplication`.
+
+**OpenHarmony device capability groups — proposed keep public for initial PR (23 types):**
 - Map: `OpenHarmonyMap`, `OpenHarmonyMapCapability`, `OpenHarmonyMapLauncher`,
   `OpenHarmonyMapMarker`, `OpenHarmonyMapMarkerClickEventArgs`, `OpenHarmonyMapRegion`,
-  `OpenHarmonyMapRegionEventArgs`;
+  `OpenHarmonyMapRegionEventArgs` (7);
 - Account/identity: `OpenHarmonyAccount`, `OpenHarmonyAccountResult`,
-  `OpenHarmonyAccountStatus`;
-- Push: `OpenHarmonyPush`, `OpenHarmonyPushStatus`, `OpenHarmonyPushToken`;
-- LiveView: `OpenHarmonyLiveView`, `OpenHarmonyLiveViewStatus`, `OpenHarmonyLiveViewUpdate`;
+  `OpenHarmonyAccountStatus` (3);
+- Push: `OpenHarmonyPush`, `OpenHarmonyPushStatus`, `OpenHarmonyPushToken` (3);
+- LiveView: `OpenHarmonyLiveView`, `OpenHarmonyLiveViewStatus`, `OpenHarmonyLiveViewUpdate` (3);
 - TTS/SecureStorage/SubWindow: `OpenHarmonyTextToSpeech`, `OpenHarmonySecureStorage`,
   `OpenHarmonySubWindow`, `OpenHarmonySubWindowEventArgs`, `OpenHarmonySubWindowEventKind`,
-  `OpenHarmonySubWindowTouchEventArgs`, `OpenHarmonyOpenWindowResult`;
-- entry/platform: `OpenHarmonyPlatformApplication`, `OpenHarmonyMauiAppHost`,
-  `MauiOpenHarmonyExtensions`.
+  `OpenHarmonySubWindowTouchEventArgs`, `OpenHarmonyOpenWindowResult` (7).
 
-If the board chooses internalization for any group, the PR must update all callers in
-`ohos-workload` test apps/verification harness and regenerate `Core`/`Controls`
-`PublicAPI.Unshipped.txt`.
+Caller/contract evidence (2026-12-23):
+- `maui-ohos/src/Controls/tests/TestCases.HostApp/OpenHarmonyAotEntry.cs` resolves
+  `OpenHarmonyMauiAppHost` from the app host;
+- `ohos-workload` templates, HAP packaging docs, and interaction/host-export/pixel workflows
+  reference the Map/Push/Account/LiveView/TTS/SecureStorage/SubWindow capability contracts.
+
+If the board prefers a separate platform extension package, revisit capability grouping after
+the initial PR. If the board chooses internalization now, the PR must update all callers in
+`ohos-workload` test apps/verification harness and regenerate the `Core`/`Controls`
+`PublicAPI.Unshipped.txt` baselines.
 
 ### D4 — `OpenHarmonyView` trims
 
-`OpenHarmonyView` exposes the platform view/compositor hooks and properties consumed by the
-slice handlers and custom handler extension points. The packet recommends landing the initial
-platform PR with the existing surface and doing a follow-up trim after board/consumer feedback;
-record accepted member categories rather than deleting API without usage evidence. If the board
-requires trimming before merge, split into a separate no-behavior-change PR that removes only
-members unused by handlers, workload harness, and platform tests.
+`OpenHarmonyView` exposes 322 public members: 152 properties (137 read-write, 15 read-only) and
+33 methods (including the constructor); it has no public events/fields. The surface includes
+per-control state (calendar, flyout, toolbar, graphics, text/input, scroll, swipe, shell) and
+compositor/handler-extension hooks consumed by the slice handlers and custom handler extension
+points.
+
+The packet recommends landing the initial platform PR with the existing surface; record
+accepted member categories (app-facing / handler-facing / compositor-internal) rather than
+deleting API without usage evidence. Any follow-up trim must happen before the first stable API
+ship or under an explicit preview/breaking-change policy; a post-stable public-member removal
+would be breaking. If the board requires trimming before merge, split it into a separate
+no-behavior-change PR that removes only members unused by handlers, workload harness, and
+platform tests.
 
 ## 4. API review checklist / evidence
 
 - [x] Count reconciliation documented (Core 57 / Controls 42; 48+9 and 41+1 buckets).
+- [x] Handler count corrected (43 handler types: 42 concrete + `OpenHarmonyViewHandler<TVirtualView>`).
+- [x] D2 member list and direct workload-harness caller evidence documented.
+- [x] D3 entry/platform vs device-capability layers documented.
+- [x] D4 stable-release trim constraint documented.
 - [x] No mutable public setters in Controls baseline.
 - [x] XML docs added for 7 handlers + accessibility node/enum; media/accessibility/host types
       already documented.

@@ -1,9 +1,11 @@
 # Controls 41 public-type API review
 
 Status: technical review complete; the visibility decisions still need the MAUI API board.
-The PublicAPI baselines are the source of truth. **Updated 2026-12-22:** line counts refreshed
-(Controls 8,678 / Core 3,689; type counts unchanged at 42 / 57) after PlatformImage P1;
-`OpenHarmonyCollectionViewExtensions` proposal count is now 4 (drift resolved); XML docs and
+The PublicAPI baselines are the source of truth. **Updated 2026-12-23:** corrected handler
+counts (43 handler types total: 42 concrete handlers + `OpenHarmonyViewHandler<TVirtualView>`),
+refined the D2 lifecycle member list and workload harness caller evidence, and clarified the
+D4 stable-release trim constraint; line counts remain Controls 8,678 / Core 3,689, type counts
+42 / 57, and `OpenHarmonyCollectionViewExtensions` proposal count 4. XML docs are complete;
 board decisions remain open.
 
 ## 1. Count reconciliation
@@ -28,15 +30,28 @@ issue, not missing API. Recommend spelling the three buckets out in both review 
 
 ### 2.1 Media surface is the only large Controls implementation surface
 
-`OpenHarmonyMediaElementSurface` has 29 members (15 methods, 14 properties/events). Several
-methods are handler lifecycle plumbing rather than app API:
+`OpenHarmonyMediaElementSurface` has 29 members (15 methods including the constructor, 14
+properties/events). Ten are handler lifecycle/plumbing rather than app API:
 
-`Attach`, `Detach`, `AttachOverlay`, `DetachOverlay`, `Arrange`, `SetAspect`, `SetSource`, ...
+`Attach`, `Detach`, `AttachOverlay`, `DetachOverlay`, `Arrange`, `SetAspect`, `SetSource`,
+`OnOverlaySlotPreempted`, `IsOverlaySlotEngaged`, and the
+`OpenHarmonyMediaElementSurface(Func<string>? windowIdResolver = null)` constructor.
 
 The handler already exposes `PlayAsync`/`PauseAsync`/`SeekAsync`/`StopAsync` and the event
-surface. **Recommendation:** internalize the handler-only lifecycle methods and keep the
-app-facing playback/event members public. This is the largest safe reduction in the Controls
-surface; it needs an API-board decision because a media app may use the surface directly today.
+surface. **Recommendation:** internalize the handler-only lifecycle members and keep the
+app-facing playback/event members public; the board should confirm whether direct construction
+of the surface is needed (constructor stays public if so). This is the largest safe reduction in
+the Controls surface; it needs an API-board decision because a media app may use the surface
+directly today.
+
+Caller evidence (2026-12-23): `OpenHarmonyMediaElementHandler` (same assembly) calls
+`Attach`/`Detach`/`SetSource`/`SetAspect`/`AttachOverlay`/`DetachOverlay`/
+`OnOverlaySlotPreempted`/`IsOverlaySlotEngaged`. The `ohos-workload` `maui-platform-verify`
+source harness directly constructs `new OpenHarmonyMediaElementSurface()` and calls
+`Attach`/`SetSource`/`Detach` (and playback/events) for A-M1 verification; it compiles slice
+sources into its own assembly today, so internal members remain visible there, but it must be
+rechecked/updated if it switches to reference assemblies. No other direct callers of the
+lifecycle members were found in the slice tests.
 
 ### 2.2 Accessibility contract is coherent
 
@@ -47,11 +62,14 @@ enums and node properties.
 
 ### 2.3 Handler set follows the MAUI pattern
 
-29 `OpenHarmony*Handler` classes expose one public constructor each (Application/Layout/Media/
-WebView/Window have additional mapper members). This matches the MAUI platform-handler pattern
-and `UseOpenHarmony` registration. Keep public; internalizing them as a group remains a valid
-alternative for the API board, but it would also internalize `OpenHarmonyView` and the mapper
-extension points.
+The baselines contain 43 handler types: 42 concrete `OpenHarmony*Handler` classes (14 in Core,
+28 in Controls) plus `OpenHarmonyViewHandler<TVirtualView>`. The concrete handlers expose one
+public constructor each (Application/Layout/Media/WebView/Window have additional mapper
+members). This matches the MAUI platform-handler pattern and `UseOpenHarmony` registration.
+Keep public; internalizing them as a group remains a valid alternative for the API board, but
+it would also internalize `OpenHarmonyView` and the mapper extension points. The earlier
+"29 handler classes" label was Controls' 28 concrete handlers plus
+`OpenHarmonyViewHandler<TVirtualView>`, not the total across both baselines.
 
 ### 2.4 No mutable public setters
 
@@ -88,19 +106,21 @@ the API board remains part of the decision packet.
 |---|---|---|
 | Entry point | `MauiOpenHarmonyExtensions` | public (counted separately from the 41) |
 | Host/window/layout | `OpenHarmonyMauiAppHost`, `OpenHarmonyWindowHandler`, `OpenHarmonyLayoutHandler`, `OpenHarmonyPlatformApplication` | public |
-| Handlers (29) | `OpenHarmony*Handler` | public (MAUI pattern) |
+| Handlers (43 handler types: 42 concrete + `OpenHarmonyViewHandler<TVirtualView>`) | `OpenHarmony*Handler` | public (MAUI pattern) |
 | Accessibility | `OpenHarmonyAccessibility`, `OpenHarmonyAccessibilityAction`, `OpenHarmonyAccessibilityNode` | public + docs |
 | Media | `OpenHarmonyMediaElementHandler`, event/result types, `IOpenHarmonyMediaElementView` | public |
-| Media surface | `OpenHarmonyMediaElementSurface` | keep app-facing playback/events public; internalize handler-only lifecycle methods |
+| Media surface | `OpenHarmonyMediaElementSurface` | keep app-facing playback/events public; internalize handler-only lifecycle members (`Attach`/`Detach`/`AttachOverlay`/`DetachOverlay`/`Arrange`/`SetAspect`/`SetSource`/`OnOverlaySlotPreempted`/`IsOverlaySlotEngaged`; constructor pending board confirm) |
 | CollectionView helpers | `OpenHarmonyCollectionViewExtensions` | public |
 | Result/enums | `OpenHarmonyOpenWindowResult`, `OpenHarmonyMediaAspect` | public + docs |
 
 ## 4. Requested decisions
 
-1. Approve the handler set as public (current proposal) or internalize the handler + view base as
-   one group.
+1. Approve the handler set as public (42 concrete handlers + `OpenHarmonyViewHandler<TVirtualView>`
+   + `OpenHarmonyView`, current proposal) or internalize the handler + view base as one group.
 2. Approve the media-surface reduction: internalize `Attach`/`Detach`/`AttachOverlay`/
-   `DetachOverlay`/`Arrange`/`SetAspect`/`SetSource` while keeping playback/events public.
+   `DetachOverlay`/`Arrange`/`SetAspect`/`SetSource`/`OnOverlaySlotPreempted`/`IsOverlaySlotEngaged`
+   (and confirm whether the `windowIdResolver` constructor stays public) while keeping
+   playback/events public.
 3. Confirm that the feature APIs (Core: Map/Push/Account/LiveView/TTS/SecureStorage/SubWindow)
    stay public; that is the separate 48-type review.
 4. Require XML docs for the public types/enums before the upstream PR (handler/enum/node docs

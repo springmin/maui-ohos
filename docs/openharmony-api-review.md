@@ -3,13 +3,16 @@
 Status: baseline moved to the slice's real assembly and validated; the remaining item is the
 upstream API review of the public feature/handler surface.
 
-**Updated 2026-12-22:** baseline line counts refreshed (Controls 8,678 lines / 42 types,
-Core 3,689 lines / 57 types after PlatformImage P1/API baseline updates); type counts remain
+**Updated 2026-12-23:** decision packet corrected (43 handler types total: 42 concrete handlers
++ `OpenHarmonyViewHandler<TVirtualView>`, D2 lifecycle/constructor member list and workload
+harness caller evidence, D3 entry/platform vs device-capability split, and D4 stable-release
+trim constraint). Baseline counts remain Controls 8,678 lines / 42 types and Core 3,689
+lines / 57 types after PlatformImage P1/API baseline updates; type counts remain
 41 Controls-bound + `MauiOpenHarmonyExtensions`, and 48 OpenHarmony Core + 9 stock types. XML
-docs for the 7 handler gaps and accessibility node/enum were added; API board visibility
-decisions and upstream PR preparation remain pending. The ready-to-submit decision packet is
-[`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md); documented UI
-limits are triaged in [`openharmony-ui-limits-triage.md`](openharmony-ui-limits-triage.md);
+docs for the 7 handler gaps and accessibility node/enum were added on 2026-12-22; API board
+visibility decisions and upstream PR preparation remain pending. The ready-to-submit decision
+packet is [`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md); documented
+UI limits are triaged in [`openharmony-ui-limits-triage.md`](openharmony-ui-limits-triage.md);
 see also `runtime-ohos/docs/plans/2026-12-22-ohos-longterm-platform-schedule.md` (L10).
 
 ## Current baseline

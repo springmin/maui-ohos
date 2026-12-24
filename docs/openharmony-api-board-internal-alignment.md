@@ -6,8 +6,11 @@ ownership principle; MAUI API board / upstream maintainer disposition still pend
 **Proposal evidence:** [`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md),
 [`openharmony-view-member-classification.md`](openharmony-view-member-classification.md),
 [`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md).  
-**Boundary:** this is an internal alignment record only. It does not mark shipped API, merge the
-proposal branch into `feature/openharmony`, or open any upstream PR/comment/branch/tag.
+**Upstream review request:** opened as [`dotnet/maui#42384`](https://github.com/dotnet/maui/issues/42384)
+on 2026-12-24 (with the proposal branch links and D1–D4 asks); awaiting API board/maintainer
+response. No upstream implementation PR was opened.
+**Boundary:** this is an internal alignment record only. It does not mark shipped API or merge the
+proposal branch into `feature/openharmony`.
 
 ## 1. Long-term maintenance ownership principle
 

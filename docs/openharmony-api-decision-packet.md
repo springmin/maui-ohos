@@ -11,7 +11,9 @@ adds the D1/D3 alternative impact analysis + D4 classification, see
 Internal fork/product/workload alignment was completed on 2026-12-24 under the long-term
 maintenance ownership split, see
 [`openharmony-api-board-internal-alignment.md`](openharmony-api-board-internal-alignment.md).
-It is not merged, not shipped, and no upstream action was taken.
+It is not merged, not shipped, and no upstream implementation PR was opened; the API review
+request was opened as [`dotnet/maui#42384`](https://github.com/dotnet/maui/issues/42384) on
+2026-12-24 and awaits board/maintainer disposition.
 **Guide:** `docs/openharmony-api-review.md`,
 `docs/openharmony-api-review-controls-41.md`, `docs/openharmony-api-proposal.md`.
 **Authority:** `src/Core/src/PublicAPI/net-openharmony/PublicAPI.Unshipped.txt` and

@@ -9,6 +9,8 @@
 **Paired workload branch:** `springmin/ohos-workload`
 `proposal/openharmony-api-board-disposition` (`64a441f1f7`, based on
 `feature/openharmony-12` `1826c55658`)  
+**Upstream review request:** [`dotnet/maui#42384`](https://github.com/dotnet/maui/issues/42384)
+(opened 2026-12-24; awaiting API board/maintainer disposition).
 **Related:** [`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md),
 [`openharmony-api-review.md`](openharmony-api-review.md),
 [`openharmony-api-proposal.md`](openharmony-api-proposal.md),

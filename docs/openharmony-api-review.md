@@ -19,7 +19,9 @@ docs for the 7 handler gaps and accessibility node/enum were added on 2026-12-22
 visibility decisions and upstream PR preparation remain pending. The ready-to-submit decision
 packet is [`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md), with the
 proposal evidence in
-[`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md);
+[`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md)
+and internal long-term ownership alignment in
+[`openharmony-api-board-internal-alignment.md`](openharmony-api-board-internal-alignment.md);
 documented UI limits are triaged in
 [`openharmony-ui-limits-triage.md`](openharmony-ui-limits-triage.md); see also
 `runtime-ohos/docs/plans/2026-12-22-ohos-longterm-platform-schedule.md` (L10).

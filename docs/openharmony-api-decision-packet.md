@@ -8,6 +8,9 @@ implements the recommended D1–D4 assumption, D2 only as a reversible visibilit
 The proposal branch `proposal/openharmony-api-board-disposition` (`bb0b341766`) implements D2 and
 adds the D1/D3 alternative impact analysis + D4 classification, see
 [`openharmony-api-board-proposal-implementation.md`](openharmony-api-board-proposal-implementation.md).
+Internal fork/product/workload alignment was completed on 2026-12-24 under the long-term
+maintenance ownership split, see
+[`openharmony-api-board-internal-alignment.md`](openharmony-api-board-internal-alignment.md).
 It is not merged, not shipped, and no upstream action was taken.
 **Guide:** `docs/openharmony-api-review.md`,
 `docs/openharmony-api-review-controls-41.md`, `docs/openharmony-api-proposal.md`.
@@ -172,6 +175,9 @@ platform tests.
       D4 unchanged), D1/D3 alternative impact analysis, and D4 member classification + pre-stable
       trim plan; `verify-slice.sh --tfm` passed locally.
 - [x] Paired workload proposal branch updates `maui-platform-verify` source pins.
+- [x] Internal fork/product/workload alignment completed (D1 keep public, D2 all 10 internal,
+      D3 public initial + owned capability contract, D4 pre-stable trim ownership), recorded in
+      [`openharmony-api-board-internal-alignment.md`](openharmony-api-board-internal-alignment.md).
 - [ ] API board disposition for D1–D4.
 - [ ] Final visibility edits + baseline regeneration + `verify-slice.sh --tfm` after disposition.
 - [ ] Final workload harness/app caller updates if the board changes anything beyond the

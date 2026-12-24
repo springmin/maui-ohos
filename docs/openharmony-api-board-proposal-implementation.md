@@ -12,7 +12,8 @@
 **Related:** [`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md),
 [`openharmony-api-review.md`](openharmony-api-review.md),
 [`openharmony-api-proposal.md`](openharmony-api-proposal.md),
-[`openharmony-view-member-classification.md`](openharmony-view-member-classification.md).
+[`openharmony-view-member-classification.md`](openharmony-view-member-classification.md),
+[`openharmony-api-board-internal-alignment.md`](openharmony-api-board-internal-alignment.md).
 
 ## 1. Purpose and assumption
 

@@ -17,22 +17,24 @@ namespace Microsoft.Maui.Controls
 	public partial class Frame : ContentView, IElementConfiguration<Frame>, IPaddingElement, IBorderElement, IView, IContentView
 	{
 		/// <summary>Bindable property for <see cref="BorderColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty BorderColorProperty = BorderElement.BorderColorProperty;
 
 		/// <summary>Bindable property for <see cref="HasShadow"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty HasShadowProperty = BindableProperty<bool>.CreateCompatible(nameof(HasShadow), typeof(Frame), true);
 
 		/// <summary>Bindable property for <see cref="CornerRadius"/>.</summary>
+		[BindableProperty<float>]
 		public static readonly BindableProperty CornerRadiusProperty = BindableProperty<float>.CreateCompatible(nameof(CornerRadius), typeof(Frame), -1.0f,
 									validateValue: (bindable, value) => value == -1.0f || value >= 0f);
 
-		readonly Lazy<PlatformConfigurationRegistry<Frame>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<Frame> _platformConfigurationRegistry;
 
 		/// <summary>Initializes a new instance of the Frame class.</summary>
 		/// <remarks>A Frame has a default <see cref="Microsoft.Maui.Controls.Layout.Padding"/> of 20.</remarks>
 		public Frame()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<Frame>>(() => new PlatformConfigurationRegistry<Frame>(this));
 		}
 
 		Thickness IPaddingElement.PaddingDefaultValueCreator()
@@ -74,7 +76,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, Frame> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<Frame>(this)).On<T>();
 		}
 
 		void IBorderElement.OnBorderColorPropertyChanged(Color oldValue, Color newValue)

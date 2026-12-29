@@ -13,7 +13,7 @@ namespace Microsoft.Maui.Controls
 	/// This class underlies concrete binding implementations (e.g., <see cref="Binding"/>, <see cref="MultiBinding"/>) and supplies common features such as
 	/// binding mode control, string formatting and thread-safe collection synchronization helpers.
 	/// </remarks>
-	public abstract partial class BindingBase
+	public abstract partial class BindingBase : IBinding
 	{
 		static readonly ConditionalWeakTable<IEnumerable, CollectionSynchronizationContext> SynchronizedCollections = new ConditionalWeakTable<IEnumerable, CollectionSynchronizationContext>();
 
@@ -26,6 +26,12 @@ namespace Microsoft.Maui.Controls
 		internal BindingBase()
 		{
 		}
+
+		void IBinding.Apply(bool fromTarget) => Apply(fromTarget);
+		void IBinding.Apply(object context, BindableObject target, BindableProperty property, bool fromBindingContextChanged, SetterSpecificity specificity)
+			=> Apply(context, target, property, fromBindingContextChanged, specificity);
+		void IBinding.Unapply(bool fromBindingContextChanged) => Unapply(fromBindingContextChanged);
+		IBinding IBinding.Clone() => Clone();
 
 		/// <summary>Gets or sets the mode for this binding.</summary>
 		public BindingMode Mode
@@ -100,8 +106,6 @@ namespace Microsoft.Maui.Controls
 
 		internal bool AllowChaining { get; set; }
 
-		internal object Context { get; set; }
-
 		internal bool IsApplied { get; private set; }
 
 		internal Element RelativeSourceTargetOverride
@@ -175,14 +179,18 @@ namespace Microsoft.Maui.Controls
 
 		internal abstract BindingBase Clone();
 
-		internal virtual object GetSourceValue(object value, Type targetPropertyType)
+		internal virtual object GetSourceValue(object value, Type targetPropertyType, out bool isSubstitute)
 		{
+			isSubstitute = false;
 			// A converter returning Binding.DoNothing means "leave the target untouched" (#11740)
 			if (ReferenceEquals(value, MultiBinding.DoNothing))
 				return value;
 
 			if (value == null && TargetNullValue != null)
+			{
+				isSubstitute = true;
 				return TargetNullValue;
+			}
 
 			if (StringFormat != null && TryFormat(StringFormat, value, out var formatted))
 				return formatted;

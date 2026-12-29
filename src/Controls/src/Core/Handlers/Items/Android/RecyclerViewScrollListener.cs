@@ -45,7 +45,10 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			// Prevent the Scrolled event from firing on the very first layout callback only.
 			// This is the initial OnScrolled(0,0) call when the view is first laid out.
 			// After that, layout is marked as complete and all subsequent scroll events are allowed.
-			if (!_hasCompletedFirstLayout && !recyclerView.IsLaidOut && dx == 0 && dy == 0)
+			// A first layout that realized only the visible part of the list (see ItemsViewHandler.TryMeasureFirstScreen)
+			// is completed by a second layout pass, whose OnScrolled(0,0) is part of the initial load too.
+			if (!_hasCompletedFirstLayout && dx == 0 && dy == 0
+				&& (!recyclerView.IsLaidOut || recyclerView is IFirstLayoutDeferralTarget { IsCompletingDeferredFirstLayout: true }))
 			{
 				return;
 			}
@@ -53,19 +56,28 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			// Mark that first layout has been processed - all future scrolls should fire events
 			_hasCompletedFirstLayout = true;
 
-			var (First, Center, Last) = GetVisibleItemsIndex(recyclerView);
-			var itemsViewScrolledEventArgs = new ItemsViewScrolledEventArgs
+			// Derived listeners can override GetVisibleItemsIndex, so keep calling it for them.
+			if (GetType() == typeof(RecyclerViewScrollListener<TItemsView, TItemsViewSource>)
+				&& _itemsView.RemainingItemsThreshold == -1 && !_itemsView.HasScrolledObservers)
 			{
-				HorizontalDelta = recyclerView.FromPixels(dx),
-				VerticalDelta = recyclerView.FromPixels(dy),
-				HorizontalOffset = recyclerView.FromPixels(_horizontalOffset),
-				VerticalOffset = recyclerView.FromPixels(_verticalOffset),
-				FirstVisibleItemIndex = First,
-				CenterItemIndex = Center,
-				LastVisibleItemIndex = Last
-			};
+				_pendingRemainingItemsThresholdReached = false;
+				return;
+			}
 
-			_itemsView.SendScrolled(itemsViewScrolledEventArgs);
+			var (First, Center, Last) = GetVisibleItemsIndex(recyclerView);
+			if (_itemsView.HasScrolledObservers)
+			{
+				_itemsView.SendScrolled(new ItemsViewScrolledEventArgs
+				{
+					HorizontalDelta = recyclerView.FromPixels(dx),
+					VerticalDelta = recyclerView.FromPixels(dy),
+					HorizontalOffset = recyclerView.FromPixels(_horizontalOffset),
+					VerticalOffset = recyclerView.FromPixels(_verticalOffset),
+					FirstVisibleItemIndex = First,
+					CenterItemIndex = Center,
+					LastVisibleItemIndex = Last
+				});
+			}
 
 			_pendingRemainingItemsThresholdReached = false;
 

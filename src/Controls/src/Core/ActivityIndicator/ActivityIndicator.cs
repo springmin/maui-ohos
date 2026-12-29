@@ -19,7 +19,7 @@ namespace Microsoft.Maui.Controls
 #if ANDROID
 	[ActivityIndicatorHandler]
 #else
-	[ElementHandler(typeof(ActivityIndicatorHandler))]
+	[ElementHandler<ActivityIndicatorHandler>]
 #endif
 	public partial class ActivityIndicator : View, IColorElement, IElementConfiguration<ActivityIndicator>, IActivityIndicator
 	{
@@ -38,19 +38,20 @@ namespace Microsoft.Maui.Controls
 #endif
 
 		/// <summary>Bindable property for <see cref="IsRunning"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsRunningProperty = BindableProperty<bool>.CreateCompatible(nameof(IsRunning), typeof(ActivityIndicator), false);
 
 		/// <summary>Bindable property for <see cref="Color"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty ColorProperty = ColorElement.ColorProperty;
 
-		readonly Lazy<PlatformConfigurationRegistry<ActivityIndicator>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<ActivityIndicator> _platformConfigurationRegistry;
 
 		/// <summary>
 		/// Initializes a new instance of the ActivityIndicator class.
 		/// </summary>
 		public ActivityIndicator()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<ActivityIndicator>>(() => new PlatformConfigurationRegistry<ActivityIndicator>(this));
 		}
 
 		/// <summary>
@@ -76,7 +77,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, ActivityIndicator> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<ActivityIndicator>(this)).On<T>();
 		}
 
 		private protected override string GetDebuggerDisplay()

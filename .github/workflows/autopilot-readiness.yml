@@ -54,7 +54,8 @@ permissions: {}
 
 concurrency:
   # One evaluation per PR at a time; sweeps never overlap each other.
-  group: autopilot-readiness-${{ github.event.issue.number || inputs.pr_number || (github.event_name == 'workflow_run' && format('event-{0}', github.event.workflow_run.head_branch)) || 'sweep' }}
+  # Other comments get their own group, so they can't replace a command that is still waiting.
+  group: autopilot-readiness-${{ (github.event_name == 'issue_comment' && !startsWith(github.event.comment.body, '/review readiness') && !startsWith(github.event.comment.body, '/review autopilot') && github.run_id) || github.event.issue.number || inputs.pr_number || (github.event_name == 'workflow_run' && format('event-{0}', github.event.workflow_run.head_branch)) || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
@@ -90,7 +91,7 @@ jobs:
             const body = context.payload.comment?.body || '';
             // /review autopilot: Autopilot takes over the PR's tests, so the gate only steps aside (no reaction;
             // maui-expert-autopilot acknowledges its own command).
-            const autopilot = /^\s*\/review\s+autopilot\s*$/i.test(body);
+            const autopilot = /^\s*\/review\s+autopilot(\s+fix-tests)?\s*$/i.test(body);
             if (!autopilot && !/^\s*\/review\s+readiness\s*$/i.test(body)) return;
             const username = context.payload.comment.user?.login || '';
             const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...context.repo, username }).catch(() => ({ data: {} }));

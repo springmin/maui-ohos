@@ -21,7 +21,7 @@ namespace Microsoft.Maui.Controls
 #if ANDROID
 	[ProgressBarHandler]
 #else
-	[ElementHandler(typeof(ProgressBarHandler))]
+	[ElementHandler<ProgressBarHandler>]
 #endif
 	public partial class ProgressBar : View, IElementConfiguration<ProgressBar>, IProgress
 	{
@@ -40,9 +40,11 @@ namespace Microsoft.Maui.Controls
 #endif
 
 		/// <summary>Bindable property for <see cref="ProgressColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty ProgressColorProperty = BindableProperty<Color>.CreateCompatible(nameof(ProgressColor), typeof(ProgressBar), null);
 
 		/// <summary>Bindable property for <see cref="Progress"/>.</summary>
+		[BindableProperty<double>]
 		public static readonly BindableProperty ProgressProperty = BindableProperty<double>.CreateCompatible(nameof(Progress), typeof(ProgressBar), 0d,
 			coerceValue: (bo, v) =>
 			{
@@ -51,14 +53,13 @@ namespace Microsoft.Maui.Controls
 				return clamped == original ? v : clamped;
 			});
 
-		readonly Lazy<PlatformConfigurationRegistry<ProgressBar>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<ProgressBar> _platformConfigurationRegistry;
 
 		/// <summary>
 		/// Initializes a new instance of the ProgressBar class.
 		/// </summary>
 		public ProgressBar()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<ProgressBar>>(() => new PlatformConfigurationRegistry<ProgressBar>(this));
 		}
 
 		/// <summary>
@@ -100,7 +101,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, ProgressBar> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<ProgressBar>(this)).On<T>();
 		}
 
 		private protected override string GetDebuggerDisplay()

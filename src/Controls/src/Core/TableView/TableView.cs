@@ -24,12 +24,14 @@ namespace Microsoft.Maui.Controls
 	public class TableView : View, ITableViewController, IElementConfiguration<TableView>, IVisualTreeElement
 	{
 		/// <summary>Bindable property for <see cref="RowHeight"/>.</summary>
+		[BindableProperty<int>]
 		public static readonly BindableProperty RowHeightProperty = BindableProperty<int>.CreateCompatible(nameof(RowHeight), typeof(TableView), -1);
 
 		/// <summary>Bindable property for <see cref="HasUnevenRows"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty HasUnevenRowsProperty = BindableProperty<bool>.CreateCompatible(nameof(HasUnevenRows), typeof(TableView), false);
 
-		readonly Lazy<PlatformConfigurationRegistry<TableView>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<TableView> _platformConfigurationRegistry;
 
 		readonly TableSectionModel _tableModel;
 
@@ -53,7 +55,6 @@ namespace Microsoft.Maui.Controls
 			VerticalOptions = HorizontalOptions = LayoutOptions.FillAndExpand;
 #pragma warning restore CS0618 // Type or member is obsolete
 			Model = _tableModel = new TableSectionModel(this, root);
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<TableView>>(() => new PlatformConfigurationRegistry<TableView>(this));
 		}
 
 		/// <summary>
@@ -166,7 +167,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, TableView> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<TableView>(this)).On<T>();
 		}
 
 		void CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
@@ -190,6 +191,7 @@ namespace Microsoft.Maui.Controls
 
 		internal class TableSectionModel : TableModel
 		{
+			[BindableProperty<Tuple<int, int>>]
 			static readonly BindableProperty PathProperty = BindableProperty<Tuple<int, int>>.CreateCompatible("Path", typeof(Cell), null);
 
 			readonly TableView _parent;

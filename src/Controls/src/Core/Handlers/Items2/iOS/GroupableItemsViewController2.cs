@@ -29,6 +29,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 		Action _scrollAnimationEndedCallback;
 		int _groupHeaderScrollVersion;
 		bool _groupHeaderScrollCorrectionPending;
+		(int Request, Action Realign)? _realignGroupHeader;
 		int? _executingGroupHeaderRequest;
 		(int Request, int ScrolledDepth)? _groupHeaderLookup;
 
@@ -81,7 +82,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 				kind, VerticalDefaultSupplementalView2ReuseId);
 		}
 
-		string DetermineViewReuseId(NSString elementKind)
+		// Returns the registered static reuse id instance, so dequeuing doesn't marshal a new NSString per call.
+		internal NSString DetermineViewReuseId(NSString elementKind)
 		{
 			return DetermineViewReuseId(elementKind == UICollectionElementKindSectionKey.Header
 				? ItemsView.GroupHeaderTemplate
@@ -155,7 +157,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 
 
 
-		string DetermineViewReuseId(DataTemplate template)
+		NSString DetermineViewReuseId(DataTemplate template)
 		{
 			var orientation = ItemsLayoutOrientation.Vertical;
 
@@ -241,6 +243,19 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 			_groupHeaderScrollVersion++;
 			_scrollAnimationEndedCallback = null;
 			_groupHeaderScrollCorrectionPending = false;
+			_realignGroupHeader = null;
+		}
+
+		private protected override void OnLayoutInvalidated()
+		{
+			// An invalidation outside the request's own layout, such as cells the Mac Catalyst focus system
+			// realizes and self-sizes above an aligned header, can move the header without scrolling.
+			if (_realignGroupHeader is { } realign && !_groupHeaderScrollCorrectionPending)
+			{
+				_realignGroupHeader = null;
+				if (IsLatestScrollRequest(realign.Request))
+					realign.Realign();
+			}
 		}
 
 		internal bool TryScrollToGroupHeader(int? groupIndex, object group, bool animate)
@@ -351,6 +366,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 				if (!IsCurrentRequest())
 					return;
 
+				_realignGroupHeader = null;
+
 				bool animating;
 				var previousRequest = _executingGroupHeaderRequest;
 				_executingGroupHeaderRequest = request;
@@ -367,7 +384,11 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 					var current = collectionView.ContentOffset;
 					if (Math.Abs((double)(offset.X - current.X)) <= 0.5 &&
 						Math.Abs((double)(offset.Y - current.Y)) <= 0.5)
+					{
+						if (corrections < maxCorrections)
+							_realignGroupHeader = (request, QueueCorrection);
 						return;
+					}
 
 					// Re-resolve offscreen estimates after UIKit realizes cells at the new offset.
 					animating = ScrollToGroupHeaderOffset(offset, animated, request);
@@ -479,12 +500,14 @@ namespace Microsoft.Maui.Controls.Handlers.Items2
 		internal override void NativeScrolled(bool reenteredScrolled)
 		{
 			// Both preflight and correction layout can raise Scrolled. A scroll from that callback
-			// takes precedence, unlike the layout notification that raised it.
+			// takes precedence, unlike the layout notification that raised it. That includes a layout
+			// UIKit runs before the queued correction. Any other scroll, before the correction or after
+			// the header is aligned, ends the request; an offset UIKit adjusts in a layout invalidation doesn't.
 			if ((reenteredScrolled && _groupHeaderLookup is { } lookup &&
 				 lookup.Request == CurrentScrollRequest && ScrolledNotificationDepth > lookup.ScrolledDepth) ||
-				(!IsInScrollLayout &&
-				 ((_groupHeaderScrollCorrectionPending && !IsExecutingNativeScrollRequest) ||
-				  (reenteredScrolled && _executingGroupHeaderRequest == CurrentScrollRequest))))
+				((_groupHeaderScrollCorrectionPending || _realignGroupHeader?.Request == CurrentScrollRequest) && !IsExecutingNativeScrollRequest &&
+				 (!IsInScrollLayout || reenteredScrolled)) ||
+				(!IsInScrollLayout && reenteredScrolled && _executingGroupHeaderRequest == CurrentScrollRequest))
 				CancelGroupHeaderScroll();
 		}
 

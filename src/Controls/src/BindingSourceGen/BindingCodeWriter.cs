@@ -142,12 +142,11 @@ public static class BindingCodeWriter
 			statements.Add(groupStatements);
 			foreach (var position in groups[group])
 			{
-				var propertyLiteral = Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(position.PropertyName, quote: true);
 				if (position.PrefixLength == 0)
 				{
 					if (position.Listen)
 					{
-						groupStatements.Add($"listeners.Listen(source, {propertyLiteral});");
+						groupStatements.Add($"listeners.Listen(source, {position.PropertyNameExpression});");
 					}
 
 					continue;
@@ -164,13 +163,13 @@ public static class BindingCodeWriter
 
 				if (position.Listen && position.Kind == ValueKind.Value)
 				{
-					groupStatements.Add($"listeners.Listen({position.Expression}, {propertyLiteral});");
+					groupStatements.Add($"listeners.Listen({position.Expression}, {position.PropertyNameExpression});");
 				}
 				else if (position.Listen)
 				{
 					var local = $"part{++locals}";
 					groupStatements.Add($"if ({NullableExpression(position)} is not {{ }} {local}) return;");
-					groupStatements.Add($"listeners.Listen({local}, {propertyLiteral});");
+					groupStatements.Add($"listeners.Listen({local}, {position.PropertyNameExpression});");
 				}
 				else if (position.Kind == ValueKind.Value)
 				{
@@ -302,18 +301,22 @@ public static class BindingCodeWriter
 			var listen = type?.MayNotifyPropertyChanged ?? true;
 
 			// Make binding react for PropertyChanged events on indexer itself
-			if ((part is ConditionalAccess { Part: var innerPart } ? innerPart : part) is IndexAccess indexAccess)
+			var innerPart = part is ConditionalAccess conditional ? conditional.Part : part;
+			if (innerPart is IndexAccess indexAccess)
 			{
-				positions.Add(new ListenerPosition(expression, i, kind, indexAccess.DefaultMemberName, listen, guard.HasChecks));
+				positions.Add(new ListenerPosition(expression, i, kind, Quote(indexAccess.DefaultMemberName), listen, guard.HasChecks));
 			}
 
 			// Some parts don't have a property name, so they aren't observed (for example casts)
 			if (part.PropertyName is string propertyName)
 			{
-				positions.Add(new ListenerPosition(expression, i, kind, propertyName, listen, guard.HasChecks));
+				var propertyNameExpression = innerPart is AttachedPropertyAccess attached
+					? $"{attached.FieldExpression}.PropertyName"
+					: Quote(propertyName);
+				positions.Add(new ListenerPosition(expression, i, kind, propertyNameExpression, listen, guard.HasChecks));
 			}
 
-			var nextPart = forceConditionalAccess && part is MemberAccess or IndexAccess or MethodCall ? new ConditionalAccess(part) : part;
+			var nextPart = forceConditionalAccess && part is MemberAccess or IndexAccess or MethodCall or AttachedPropertyAccess ? new ConditionalAccess(part) : part;
 			if (Getter.IsFileLocalExtension(part) && (lifted || nextPart is not MethodCall { FileLocalExtensionType: not null }))
 			{
 				// A static call would end an active short-circuit region. Use extension syntax only
@@ -325,11 +328,13 @@ public static class BindingCodeWriter
 			}
 
 			expression = guard.Extend(expression, nextPart);
-			forceConditionalAccess = part is Cast;
+			forceConditionalAccess = part is Cast or ConditionalAccess { Part: AttachedPropertyAccess };
 			(type, kind, lifted) = GetResult(nextPart, lifted);
 		}
 
 		return positions;
+
+		static string Quote(string name) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(name, quote: true);
 	}
 
 	// The type of the expression that reads a part, and whether it continues a null-conditional access.
@@ -341,6 +346,7 @@ public static class BindingCodeWriter
 		MemberAccess member => (member.MemberType, GetValueKind(member.MemberType, member.IsValueType, lifted), lifted),
 		IndexAccess index => (index.ResultType, GetValueKind(index.ResultType, index.IsValueType, lifted), lifted),
 		MethodCall method => (method.ResultType, GetValueKind(method.ResultType, method.ResultType.IsValueType, lifted), lifted),
+		AttachedPropertyAccess attached => (attached.PropertyType, GetValueKind(attached.PropertyType, attached.PropertyType.IsValueType, lifted), lifted),
 		_ => (null, ValueKind.Unknown, lifted),
 	};
 
@@ -368,7 +374,7 @@ public static class BindingCodeWriter
 		Unknown,
 	}
 
-	readonly record struct ListenerPosition(string Expression, int PrefixLength, ValueKind Kind, string PropertyName, bool Listen, bool UsesGuard);
+	readonly record struct ListenerPosition(string Expression, int PrefixLength, ValueKind Kind, string PropertyNameExpression, bool Listen, bool UsesGuard);
 
 	public sealed class BindingInterceptorCodeBuilder : IDisposable
 	{
@@ -441,6 +447,13 @@ public static class BindingCodeWriter
 					{
 					""");
 				Indent();
+			}
+
+			if (binding.SlimBinding is { } slimBinding)
+			{
+				AppendSlimBinding(binding, slimBinding);
+				CloseBindingFactoryMethod(unsafeBody);
+				return;
 			}
 
 			if (binding.MethodType == InterceptedMethodType.SetBinding && binding.TargetTypedBinding is { } targetTypedBinding)
@@ -528,6 +541,49 @@ public static class BindingCodeWriter
 
 			AppendUnsafeAccessors(binding, Math.Max(subscriberPrefixLength, getter.ReadPrefixLength));
 			CloseBindingFactoryMethod(unsafeBody);
+		}
+
+		private void AppendSlimBinding(BindingInvocationDescription binding, SlimBindingDescription slim)
+		{
+			var getter = slim.Getter switch
+			{
+				SlimGetter.Converted => "source => getter(source)",
+				SlimGetter.ConvertedPreservingNull => $"source => getter(source) is {{ }} __value ? ({slim.ValueType})__value : default",
+				SlimGetter.Formatted => $"source => {slim.FormattedValue}",
+				_ => "getter",
+			};
+			var writesPath = false;
+			var subscriberPrefixLength = 0;
+			// A source that is null at runtime is the binding context, as it is for a TypedBinding.
+			Append(slim.HasSource ? "global::Microsoft.Maui.Controls.IBinding binding = " : "bindableObject.SetBinding(bindableProperty, ");
+			var typeArguments = slim.HasConverter
+				? $"{binding.SourceType}, {binding.PropertyType}, {slim.ValueType}"
+				: $"{binding.SourceType}, {slim.ValueType}";
+			SlimBinding.AppendNew(_indentedTextWriter, slim.Mode, typeArguments, getter,
+				appendSetter: terminator =>
+				{
+					if (binding.HasBindBack)
+					{
+						AppendLine($"setter{terminator}");
+					}
+					else if (binding.SetterOptions.IsWritable)
+					{
+						AppendSetterLambda(binding, terminator: terminator, castValue: slim.SetterCastsValue);
+						writesPath = true;
+					}
+					else
+					{
+						AppendLine($"null{terminator}");
+					}
+				},
+				appendSubscriber: () => subscriberPrefixLength = AppendSubscriber(_indentedTextWriter, binding),
+				close: slim.HasSource ? ");" : "));",
+				converter: slim.HasConverter ? ("converter", "converterParameter") : null);
+			if (slim.HasSource)
+				AppendLine($"bindableObject.SetBinding(bindableProperty, {SlimBinding.Sourced("binding", "source", "bindingSource")});");
+
+			var accessorBinding = writesPath ? binding : binding with { SetterOptions = binding.SetterOptions with { IsWritable = false } };
+			AppendUnsafeAccessors(accessorBinding, subscriberPrefixLength);
 		}
 
 		private void CloseBindingFactoryMethod(bool unsafeBody)
@@ -638,7 +694,7 @@ public static class BindingCodeWriter
 			AppendLine($"[global::System.Runtime.CompilerServices.InterceptsLocationAttribute({location.Version}, @\"{location.Data}\")]");
 		}
 
-		private void AppendSetterLambda(BindingInvocationDescription binding, string sourceVariableName = "source", string valueVariableName = "value")
+		private void AppendSetterLambda(BindingInvocationDescription binding, string sourceVariableName = "source", string valueVariableName = "value", string terminator = ";", bool castValue = false)
 		{
 			AppendLine($"static ({sourceVariableName}, {valueVariableName}) =>");
 			AppendLine('{');
@@ -646,8 +702,29 @@ public static class BindingCodeWriter
 
 			var assignedValueExpression = valueVariableName;
 
+			// The target holds a value of a supertype of the source property: only an instance of the property's type is written
+			// back, and null when the property accepts it.
+			if (castValue)
+			{
+				if (binding.SetterOptions.AcceptsNullValue)
+				{
+					AppendLine($"if ({valueVariableName} is not (null or {binding.PropertyType.GlobalName}))");
+					assignedValueExpression = $"({binding.PropertyType}){valueVariableName}";
+				}
+				else
+				{
+					AppendLine($"if ({valueVariableName} is not {binding.PropertyType.GlobalName} __typedValue)");
+					assignedValueExpression = "__typedValue";
+				}
+				AppendLine('{');
+				Indent();
+				AppendLine("return;");
+				Unindent();
+				AppendLine('}');
+			}
+
 			// early return for nullable values if the setter doesn't accept them
-			if (binding.PropertyType.IsNullable && !binding.SetterOptions.AcceptsNullValue)
+			if (!castValue && binding.PropertyType.IsNullable && !binding.SetterOptions.AcceptsNullValue)
 			{
 				if (binding.PropertyType.IsValueType)
 				{
@@ -724,7 +801,7 @@ public static class BindingCodeWriter
 			}
 
 			Unindent();
-			AppendLine("};");
+			AppendLine($"}}{terminator}");
 		}
 
 		private void AppendBindingPropertySetters(BindingPropertyFlags propertyFlags)

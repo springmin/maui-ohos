@@ -21,10 +21,16 @@ namespace Microsoft.Maui.Controls
 	/// The WebView supports navigation events and JavaScript evaluation.
 	/// </remarks>
 	[DebuggerDisplay("{GetDebuggerDisplay(), nq}")]
-	[ElementHandler(typeof(WebViewHandler))]
-	public partial class WebView : View, IWebViewController, IElementConfiguration<WebView>, IWebView
+	[ElementHandler<WebViewHandler>]
+	public partial class WebView : View, IWebViewController, IElementConfiguration<WebView>, IWebView, IWebViewSourceChangeState
 	{
+		(int Count, bool ClearsSource)? IWebViewSourceChangeState.QueuedSourceChanges =>
+			GetContext(SourceProperty)?.DelayedSetters is { } queued
+				? (queued.Count, queued.TryPeek(out var next) && next.Value is null)
+				: null;
+
 		/// <summary>Bindable property for <see cref="Source"/>.</summary>
+		[BindableProperty<WebViewSource>]
 		public static readonly BindableProperty SourceProperty = BindableProperty<WebViewSource>.CreateCompatible(nameof(Source), typeof(WebView), default(WebViewSource),
 			propertyChanging: (bindable, oldvalue, newvalue) =>
 			{
@@ -45,20 +51,24 @@ namespace Microsoft.Maui.Controls
 		static readonly BindablePropertyKey CanGoBackPropertyKey = BindableProperty<bool>.CreateReadOnlyCompatible(nameof(CanGoBack), typeof(WebView), false);
 
 		/// <summary>Bindable property for <see cref="CanGoBack"/>.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.OneWayToSource)]
 		public static readonly BindableProperty CanGoBackProperty = CanGoBackPropertyKey.BindableProperty;
 
 		static readonly BindablePropertyKey CanGoForwardPropertyKey = BindableProperty<bool>.CreateReadOnlyCompatible(nameof(CanGoForward), typeof(WebView), false);
 
 		/// <summary>Bindable property for <see cref="CanGoForward"/>.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.OneWayToSource)]
 		public static readonly BindableProperty CanGoForwardProperty = CanGoForwardPropertyKey.BindableProperty;
 
 		/// <summary>Bindable property for <see cref="UserAgent"/>.</summary>
+		[BindableProperty<string>]
 		public static readonly BindableProperty UserAgentProperty = BindableProperty<string>.CreateCompatible(nameof(UserAgent), typeof(WebView), null);
 
 		/// <summary>Bindable property for <see cref="Cookies"/>.</summary>
+		[BindableProperty<CookieContainer>]
 		public static readonly BindableProperty CookiesProperty = BindableProperty<CookieContainer>.CreateCompatible(nameof(Cookies), typeof(WebView), null);
 
-		readonly Lazy<PlatformConfigurationRegistry<WebView>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<WebView> _platformConfigurationRegistry;
 
 		bool _canGoBack;
 		bool _canGoForward;
@@ -68,7 +78,6 @@ namespace Microsoft.Maui.Controls
 		/// </summary>
 		public WebView()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<WebView>>(() => new PlatformConfigurationRegistry<WebView>(this));
 		}
 
 		[EditorBrowsable(EditorBrowsableState.Never)]
@@ -346,7 +355,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, WebView> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<WebView>(this)).On<T>();
 		}
 
 		/// <inheritdoc/>

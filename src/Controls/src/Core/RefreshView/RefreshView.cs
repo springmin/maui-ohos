@@ -14,10 +14,10 @@ namespace Microsoft.Maui.Controls
 	/// </summary>
 	[ContentProperty(nameof(Content))]
 	[DebuggerDisplay("{GetDebuggerDisplay(), nq}")]
-	[ElementHandler(typeof(RefreshViewHandler))]
+	[ElementHandler<RefreshViewHandler>]
 	public partial class RefreshView : ContentView, IElementConfiguration<RefreshView>, IRefreshView, ICommandElement
 	{
-		readonly Lazy<PlatformConfigurationRegistry<RefreshView>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<RefreshView> _platformConfigurationRegistry;
 		public event EventHandler Refreshing;
 
 		/// <summary>
@@ -29,11 +29,10 @@ namespace Microsoft.Maui.Controls
 #pragma warning disable CS0618 // Type or member is obsolete
 			VerticalOptions = HorizontalOptions = LayoutOptions.FillAndExpand;
 #pragma warning restore CS0618 // Type or member is obsolete
-
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<RefreshView>>(() => new PlatformConfigurationRegistry<RefreshView>(this));
 		}
 
 		/// <summary>Bindable property for <see cref="IsRefreshing"/>.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.TwoWay)]
 		public static readonly BindableProperty IsRefreshingProperty =
 			BindableProperty<bool>.CreateCompatible(nameof(IsRefreshing), typeof(RefreshView), false, BindingMode.TwoWay, coerceValue: OnIsRefreshingPropertyCoerced, propertyChanged: OnIsRefreshingPropertyChanged);
 
@@ -77,6 +76,7 @@ namespace Microsoft.Maui.Controls
 		}
 
 		/// <summary>Bindable property for <see cref="Command"/>.</summary>
+		[BindableProperty<ICommand>]
 		public static readonly BindableProperty CommandProperty =
 			BindableProperty<ICommand>.CreateCompatible(nameof(Command), typeof(RefreshView),
 			propertyChanging: CommandElement.OnCommandChanging,
@@ -93,10 +93,9 @@ namespace Microsoft.Maui.Controls
 		}
 
 		/// <summary>Bindable property for <see cref="CommandParameter"/>.</summary>
+		[BindableProperty<object>]
 		public static readonly BindableProperty CommandParameterProperty =
-			BindableProperty.Create(nameof(CommandParameter),
-				typeof(object),
-				typeof(RefreshView),
+			BindableProperty<object>.CreateCompatible(nameof(CommandParameter), typeof(RefreshView),
 				null,
 				propertyChanged: CommandElement.OnCommandParameterChanged);
 
@@ -110,6 +109,7 @@ namespace Microsoft.Maui.Controls
 		}
 
 		/// <summary>Bindable property for <see cref="RefreshColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty RefreshColorProperty =
 			BindableProperty<Color>.CreateCompatible(nameof(RefreshColor), typeof(RefreshView), null);
 
@@ -123,6 +123,7 @@ namespace Microsoft.Maui.Controls
 		}
 
 		/// <summary>Bindable property for <see cref="IsRefreshEnabled"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsRefreshEnabledProperty =
 			BindableProperty<bool>.CreateCompatible(nameof(IsRefreshEnabled), typeof(RefreshView), true,
 				propertyChanged: OnIsRefreshEnabledPropertyChanged, coerceValue: CoerceIsRefreshEnabledProperty);
@@ -164,7 +165,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, RefreshView> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<RefreshView>(this)).On<T>();
 		}
 
 		bool IRefreshView.IsRefreshEnabled => IsRefreshEnabled;

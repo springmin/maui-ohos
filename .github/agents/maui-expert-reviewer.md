@@ -128,6 +128,7 @@ Every bug fix needs a regression test. Modified code must be checked against git
 - CHECK: If `regression-check/risks.json` exists and contains `REVERT` entries, list the affected fix PRs/issues and require author acknowledgment that the reverted fix is intentional. The regression cross-reference script (`Find-RegressionRisks.ps1`) detects when a PR deletes lines that were previously added by a labeled bug-fix PR.
 - CHECK: UI tests run on all applicable platforms unless there is a specific technical limitation
 - CHECK: Snapshot baselines updated across all platforms when changing background color, font, or layout
+- CHECK: Never report a missing baseline for a screenshot test the PR adds. Baselines can only be captured by running the test in CI: the run fails with `Baseline snapshot not yet created` and uploads the screenshot, which is then committed. Still report a test that wouldn't show the bug, or an existing baseline the PR makes stale
 - CHECK: Screenshot size matches capture method — a size mismatch means the capture changed, not the rendering
 - CHECK: Use `VerifyScreenshot(retryTimeout:)` instead of `Task.Delay` — built-in retry handles animations
 - CHECK: Test labels are visible even when content is clipped — position a sentinel element inside the clip boundary to prove content was drawn
@@ -490,7 +491,14 @@ Changes that make existing, working apps look or behave differently without any 
 
 **Every finding in this dimension MUST name the before → after observable behavior** (what a user sees or what app code observes), the configuration that triggers it (for example "every Android `ScrollView` that receives safe-area padding"), and the opt-in or opt-out mechanism the PR is missing. No before → after statement → no finding.
 
-Report all findings at `[major]`. This dimension does not escalate to `[critical]`.
+Report an undisclosed change at `[major]`. This dimension does not escalate to `[critical]`. A change the PR description already discloses, naming its before → after behavior and the configuration that triggers it (for example in the `Behavioral changes` section MAUI Autopilot maintains), is at most `[moderate]`: whether it also needs an opt-in or opt-out is a maintainer decision, so name the missing mechanism as a suggestion.
+
+Keep material changes blocking, and only those:
+
+- **Material means existing apps hit it in ordinary use**: a default or commonly used control, property or layout combination, for example every Windows CV1 `CollectionView` with a non-null empty source shifting its `EmptyView` message by 20 DIP (#41863), or removing or redefining behavior apps rely on (#39495). Report those at `[major]` until disclosed.
+- **Contrived setups don't block.** When the before → after difference only shows in a composition built to expose it (gradient stops, transparent spacers or bottom-aligned content inside nested clipped or fixed-size stacks, specific pixel sizes chosen so two elements just overlap), report it at most at `[moderate]`, or not at all when it only restates a material finding's change.
+- **One finding per distinct change.** Findings that describe the same change (the same code path producing the same kind of before → after shift) are one finding, even when they use different sizes, layouts or examples (#41863 reported its 200 → 220 DIP shift three times). Report it once, at the line that causes it, and list the other affected locations in its body. A change an earlier expert review already reported (in `prior-feedback.json`, or listed in the PR's `Behavioral changes` section) is the same finding: don't report a new variant of it.
+- **Disclosure is the fix for disclosure.** When the only problem is that the PR doesn't say the behavior changes, the remedy is the PR description (MAUI Autopilot adds it to the `Behavioral changes` section), not new code, switches or opt-ins. Once the description discloses the change, accept it as documented: report it at most at `[moderate]`, and don't block on it again in later reviews.
 
 - CHECK: A handler's `CreatePlatformView`/`ConnectHandler`, or a platform view's constructor, does not unconditionally override a native platform default (clipping such as `SetClipToPadding`/`SetClipChildren`/`ClipsToBounds`, inset adjustment, over-scroll, focusability, accessibility importance, and similar) without tying it to a cross-platform property or an explicit opt-in. Example: `scrollView.SetClipToPadding(false)` in `ScrollViewHandler.Android.cs` changed rendering for every Android `ScrollView` (#40389, reverted by #40539)
 - CHECK: Changed default values (`BindableProperty.Create` defaults, mapper-applied defaults, layout/measure defaults) are called out as behavioral changes
@@ -667,7 +675,7 @@ For each potential finding from Wave 1:
 - `major` — incorrect behavior visible to users, memory leak, performance regression on hot path
 - `moderate` — suboptimal pattern, missing edge case, API design concern
 - `minor` — style, simplification opportunity, documentation gap
-- When a dimension defines an explicit severity cap (e.g. Input and Path Correctness (#31) and Behavioral Change Disclosure (#32) report every finding at `[major]` and do not escalate to `[critical]`), that per-dimension cap takes precedence over the general rubric above for findings in that dimension.
+- When a dimension defines an explicit severity cap (e.g. Input and Path Correctness (#31) reports every finding at `[major]`, and Behavioral Change Disclosure (#32) reports undisclosed changes at `[major]` and disclosed ones at most at `[moderate]`; neither escalates to `[critical]`), that per-dimension cap takes precedence over the general rubric above for findings in that dimension.
 
 ### Wave 3 — Record and Post Findings
 
@@ -694,7 +702,7 @@ Each entry has exactly 3 fields matching the GitHub Pull Request Review API:
 
 Rules:
 - Group related findings on adjacent lines into a single entry
-- Behavioral Change Disclosure (#32) findings are counted as breaking changes in the review's summary comment, which links their locations; a finding counts only when its `**[major] Behavioral Change Disclosure**` label starts a line, so in a grouped entry start the #32 part on its own line
+- Behavioral Change Disclosure (#32) findings are counted as breaking changes in the review's summary comment, which links their locations; a finding counts only when its `**[major] Behavioral Change Disclosure**` label (or `[moderate]` for a disclosed change) starts a line, so in a grouped entry start the #32 part on its own line
 - Limit to ≤15 findings — prioritize by severity; at equal severity keep Behavioral Change Disclosure (#32) findings first
 - Exception to the ≤15 cap: from Input and Path Correctness (#31), if present among validated findings, retain at least one representative committed-credential finding and one archive/path-escape finding — these are posted **in addition to** the top-15 (the set may reach 17); they are never swapped in for, and never displace, a higher-severity finding from another dimension
 - Exclude findings already present in existing PR comments (checked in Wave 0 step 5)

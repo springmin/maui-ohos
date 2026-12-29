@@ -11,27 +11,27 @@ namespace Microsoft.Maui.Controls.Compatibility
 	public class StackLayout : Layout<View>, IElementConfiguration<StackLayout>, IView
 	{
 		/// <summary>Bindable property for <see cref="Orientation"/>.</summary>
+		[BindableProperty<StackOrientation>]
 		public static readonly BindableProperty OrientationProperty = BindableProperty<StackOrientation>.CreateCompatible(nameof(Orientation), typeof(StackLayout), StackOrientation.Vertical,
 			propertyChanged: (bindable, oldvalue, newvalue) => ((StackLayout)bindable).InvalidateLayout());
 
 		/// <summary>Bindable property for <see cref="Spacing"/>.</summary>
+		[BindableProperty<double>]
 		public static readonly BindableProperty SpacingProperty = BindableProperty<double>.CreateCompatible(nameof(Spacing), typeof(StackLayout), 6d,
 			propertyChanged: (bindable, oldvalue, newvalue) => ((StackLayout)bindable).InvalidateLayout());
 
 		LayoutInformation _layoutInformation = new LayoutInformation();
-		readonly Lazy<PlatformConfigurationRegistry<StackLayout>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<StackLayout> _platformConfigurationRegistry;
 
 		public StackLayout()
 		{
 			Hosting.CompatibilityCheck.CheckForCompatibility();
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<StackLayout>>(() =>
-				new PlatformConfigurationRegistry<StackLayout>(this));
 		}
 
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, StackLayout> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<StackLayout>(this)).On<T>();
 		}
 
 		public StackOrientation Orientation

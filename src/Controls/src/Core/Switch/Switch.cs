@@ -20,7 +20,7 @@ namespace Microsoft.Maui.Controls
 #if ANDROID
 	[SwitchHandler]
 #else
-	[ElementHandler(typeof(SwitchHandler))]
+	[ElementHandler<SwitchHandler>]
 #endif
 	public partial class Switch : View, IElementConfiguration<Switch>, ISwitch
 	{
@@ -51,6 +51,7 @@ namespace Microsoft.Maui.Controls
 		public const string SwitchOffVisualState = "Off";
 
 		/// <summary>Bindable property for <see cref="IsToggled"/>. This is a bindable property.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.TwoWay)]
 		public static readonly BindableProperty IsToggledProperty = BindableProperty<bool>.CreateCompatible(nameof(IsToggled), typeof(Switch), false, propertyChanged: (bindable, oldValue, newValue) =>
 		{
 			((Switch)bindable).Toggled?.Invoke(bindable, new ToggledEventArgs(newValue));
@@ -60,6 +61,7 @@ namespace Microsoft.Maui.Controls
 		}, defaultBindingMode: BindingMode.TwoWay);
 
 		/// <summary>Bindable property for <see cref="OnColor"/>. This is a bindable property.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty OnColorProperty = BindableProperty<Color>.CreateCompatible(nameof(OnColor), typeof(Switch), null,
 			propertyChanged: (bindable, oldValue, newValue) =>
 			{
@@ -67,6 +69,7 @@ namespace Microsoft.Maui.Controls
 			});
 
 		/// <summary>Bindable property for <see cref="OffColor"/>. This is a bindable property.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty OffColorProperty = BindableProperty<Color>.CreateCompatible(nameof(OffColor), typeof(Switch), null,
 			propertyChanged: (bindable, oldValue, newValue) =>
 			{
@@ -74,6 +77,7 @@ namespace Microsoft.Maui.Controls
 			});
 
 		/// <summary>Bindable property for <see cref="ThumbColor"/>. This is a bindable property.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty ThumbColorProperty = BindableProperty<Color>.CreateCompatible(nameof(ThumbColor), typeof(Switch), null);
 
 		/// <summary>
@@ -110,14 +114,13 @@ namespace Microsoft.Maui.Controls
 			set { SetValue((BindableProperty<Color>)ThumbColorProperty, value); }
 		}
 
-		readonly Lazy<PlatformConfigurationRegistry<Switch>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<Switch> _platformConfigurationRegistry;
 
 		/// <summary>
 		/// Initializes a new instance of the <see cref="Switch"/> class.
 		/// </summary>
 		public Switch()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<Switch>>(() => new PlatformConfigurationRegistry<Switch>(this));
 		}
 
 		/// <summary>
@@ -148,10 +151,10 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, Switch> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<Switch>(this)).On<T>();
 		}
 
-		// TODO This should get moved to a remapped mapper
+		// Not in the mapper: custom handlers that don't use SwitchHandler.Mapper also need this update.
 		protected override void OnPropertyChanged([CallerMemberName] string propertyName = null)
 		{
 			base.OnPropertyChanged(propertyName);

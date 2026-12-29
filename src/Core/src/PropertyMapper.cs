@@ -439,12 +439,34 @@ namespace Microsoft.Maui
 			return mapping;
 		}
 
-#if IOS || MACCATALYST
 		bool? _overridesGetProperty;
 
-		bool OverridesGetProperty =>
-			_overridesGetProperty ??= ((Func<string, Action<IElementHandler, IElement>?>)GetProperty).Method.DeclaringType != typeof(PropertyMapper);
-#endif
+		/// <summary>
+		/// Whether this mapper's type overrides <see cref="GetProperty(string)"/>. No type in this assembly overrides it.
+		/// </summary>
+		/// <remarks>
+		/// Delegates bound to the same mapper are equal exactly when the virtual call resolves to the base implementation.
+		/// This avoids <c>Delegate.Method</c>, whose first call on Native AOT builds a reverse lookup of every method entry point.
+		/// </remarks>
+		internal bool OverridesGetProperty =>
+			_overridesGetProperty ??= ComputeOverridesGetProperty();
+
+		bool ComputeOverridesGetProperty()
+		{
+			if (CreateBaseGetProperty() is { } baseImplementation)
+				return !new Func<string, Action<IElementHandler, IElement>?>(GetProperty).Equals(baseImplementation);
+
+			// Only types outside this assembly that derive from PropertyMapper directly get here; none can supply a
+			// non-virtual delegate to the base implementation, so fall back to reflection.
+			return new Func<string, Action<IElementHandler, IElement>?>(GetProperty).Method.DeclaringType != typeof(PropertyMapper);
+		}
+
+		/// <summary>
+		/// Returns a non-virtual delegate to <see cref="PropertyMapper.GetProperty(string)"/> bound to this mapper, or
+		/// <see langword="null"/> when it can't be created. Types in this assembly that derive from <see cref="PropertyMapper"/>
+		/// directly override it with <c>base.GetProperty</c>.
+		/// </summary>
+		private protected virtual Func<string, Action<IElementHandler, IElement>?>? CreateBaseGetProperty() => null;
 
 		Action<IElementHandler, IElement>? GetPropertyCore(string key)
 		{
@@ -494,7 +516,41 @@ namespace Microsoft.Maui
 				return;
 			}
 
-			TryUpdatePropertyCore(property, viewHandler, virtualView);
+			if (PropertyMapperPassScope.Current is { } pass && pass.IsMappingKey(viewHandler, property))
+				UpdatePropertyWithinOwnBulkStep(pass, viewHandler, virtualView, property);
+#if WINDOWS
+			else if (viewHandler is Handlers.SliderHandler slider && slider.GuardsValueMapping(property) &&
+				!PropertyMapperPassScope.IsMapping(viewHandler))
+			{
+				// A custom bulk mapper can dispatch through this single-key entry point.
+				var mapping = PropertyMapperPassScope.BeginPass(viewHandler, keys: null);
+				try
+				{
+					TryUpdatePropertyCore(property, viewHandler, virtualView);
+				}
+				finally
+				{
+					PropertyMapperPassScope.EndPass(mapping);
+				}
+			}
+#endif
+			else
+				TryUpdatePropertyCore(property, viewHandler, virtualView);
+		}
+
+		void UpdatePropertyWithinOwnBulkStep(PropertyMapperPass pass, IElementHandler viewHandler, IElement virtualView, string property)
+		{
+			// A single-key update reentered from its own bulk callback is explicit, not another bulk step.
+			var previousIndex = pass.CurrentKeyIndex;
+			pass.CurrentKeyIndex = -1;
+			try
+			{
+				TryUpdatePropertyCore(property, viewHandler, virtualView);
+			}
+			finally
+			{
+				pass.CurrentKeyIndex = previousIndex;
+			}
 		}
 
 		public void UpdateProperties(IElementHandler viewHandler, IElement? virtualView)
@@ -524,7 +580,7 @@ namespace Microsoft.Maui
 #if HANDLER_INSTRUMENTATION
 				if (!HandlerInstrumentation.HasListeners)
 				{
-					for (int i = 0; i < mappers.Count; i++)
+					for (int i = 0; i < mappers.Count && !pass.Cancelled; i++)
 					{
 						pass.CurrentKeyIndex = i;
 						InvokeMapping(mappers[i], viewHandler, virtualView);
@@ -533,7 +589,7 @@ namespace Microsoft.Maui
 					return;
 				}
 
-				for (int i = 0; i < mappers.Count; i++)
+				for (int i = 0; i < mappers.Count && !pass.Cancelled; i++)
 				{
 					pass.CurrentKeyIndex = i;
 					using (HandlerInstrumentation.StartWhenListening("MapProperty", viewHandler, virtualView, keys[i]))
@@ -542,7 +598,7 @@ namespace Microsoft.Maui
 					}
 				}
 #else
-				for (int i = 0; i < mappers.Count; i++)
+				for (int i = 0; i < mappers.Count && !pass.Cancelled; i++)
 				{
 					pass.CurrentKeyIndex = i;
 					InvokeMapping(mappers[i], viewHandler, virtualView);
@@ -596,13 +652,37 @@ namespace Microsoft.Maui
 			}
 		}
 
+		int EstimateKeyCount()
+		{
+			// Siblings may share ancestors. Size for the longest chain rather than counting shared keys repeatedly.
+			int inheritedCount = 0;
+			if (Chained is { } chained)
+			{
+				foreach (var mapper in chained)
+				{
+					if (mapper is PropertyMapper propertyMapper)
+						inheritedCount = Math.Max(inheritedCount, propertyMapper.EstimateKeyCount());
+				}
+			}
+
+			return _mapper.Count + inheritedCount;
+		}
+
 		MergedMappers SnapshotMappers()
 		{
 			var version = ChainVersion;
-			var keys = GetKeys().Distinct().ToList();
-			var mappers = new List<Action<IElementHandler, IElement>>(keys.Count);
-			var cachedMappers = new Dictionary<string, Action<IElementHandler, IElement>?>(keys.Count);
+			var capacity = EstimateKeyCount();
+			var keys = new List<string>(capacity);
+			var cachedMappers = new Dictionary<string, Action<IElementHandler, IElement>?>(capacity);
 
+			// Keep the first occurrence of each key and finish enumerating before resolving any mappings.
+			foreach (var key in GetKeys())
+			{
+				if (cachedMappers.TryAdd(key, null))
+					keys.Add(key);
+			}
+
+			var mappers = new List<Action<IElementHandler, IElement>>(keys.Count);
 			foreach (var key in keys)
 			{
 				var mapper = GetPropertyDirect(key);
@@ -1341,6 +1421,7 @@ namespace Microsoft.Maui
 			pass.Handler = handler;
 			pass.Keys = keys;
 			pass.CurrentKeyIndex = -1;
+			pass.Cancelled = false;
 
 			t_depth = depth + 1;
 
@@ -1361,6 +1442,20 @@ namespace Microsoft.Maui
 			t_depth = pass.Depth;
 		}
 
+		/// <summary>Stops active passes when an opted-in handler leaves its attachment.</summary>
+		public static void CancelPassesFor(IElementHandler handler)
+		{
+			var passes = t_passes;
+			if (passes is null)
+				return;
+
+			for (int i = t_depth - 1; i >= 0; i--)
+			{
+				if (ReferenceEquals(passes[i].Handler, handler))
+					passes[i].Cancelled = true;
+			}
+		}
+
 		/// <summary>
 		/// The innermost bulk mapping pass currently running on this thread, or <see langword="null"/> if
 		/// none is.
@@ -1372,6 +1467,17 @@ namespace Microsoft.Maui
 				var depth = t_depth;
 				return depth > 0 ? t_passes![depth - 1] : null;
 			}
+		}
+
+		internal static bool IsMapping(IElementHandler handler)
+		{
+			for (int i = t_depth - 1; i >= 0; i--)
+			{
+				if (ReferenceEquals(t_passes![i].Handler, handler))
+					return true;
+			}
+
+			return false;
 		}
 
 		/// <summary>
@@ -1400,7 +1506,7 @@ namespace Microsoft.Maui
 			}
 
 			var pass = Current;
-			if (pass is null || !ReferenceEquals(pass.Handler, handler))
+			if (pass is null || pass.Cancelled || !ReferenceEquals(pass.Handler, handler))
 			{
 				return false;
 			}
@@ -1450,6 +1556,12 @@ namespace Microsoft.Maui
 
 		/// <summary>The index in <see cref="Keys"/> of the key currently being mapped, or -1 if none.</summary>
 		public int CurrentKeyIndex;
+
+		public bool Cancelled;
+
+		public bool IsMappingKey(IElementHandler handler, string key) =>
+			ReferenceEquals(Handler, handler) && Keys is { } keys &&
+			(uint)CurrentKeyIndex < (uint)keys.Count && keys[CurrentKeyIndex] == key;
 	}
 
 	public interface IPropertyMapper
@@ -1481,6 +1593,8 @@ namespace Microsoft.Maui
 
 		private protected override bool MayMapImageButton => s_mayMapImageButton;
 #endif
+
+		private protected override Func<string, Action<IElementHandler, IElement>?> CreateBaseGetProperty() => base.GetProperty;
 
 		public PropertyMapper()
 		{
@@ -1542,7 +1656,7 @@ namespace Microsoft.Maui
 				SetPropertyCore(key, (h, v) => InvokeMappingComposition(mapping, h, v));
 			else
 #endif
-				SetPropertyCore(key, mapping);
+			SetPropertyCore(key, mapping);
 		}
 	}
 

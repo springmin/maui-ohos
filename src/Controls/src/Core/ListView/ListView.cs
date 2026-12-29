@@ -32,66 +32,84 @@ namespace Microsoft.Maui.Controls
 		IReadOnlyList<IVisualTreeElement> IVisualTreeElement.GetVisualChildren() => _visualChildren;
 
 		/// <summary>Bindable property for <see cref="IsPullToRefreshEnabled"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsPullToRefreshEnabledProperty = BindableProperty<bool>.CreateCompatible(nameof(IsPullToRefreshEnabled), typeof(ListView), false);
 
 		/// <summary>Bindable property for <see cref="IsRefreshing"/>.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.TwoWay)]
 		public static readonly BindableProperty IsRefreshingProperty = BindableProperty<bool>.CreateCompatible(nameof(IsRefreshing), typeof(ListView), false, BindingMode.TwoWay);
 
 		/// <summary>Bindable property for <see cref="RefreshCommand"/>.</summary>
+		[BindableProperty<ICommand>]
 		public static readonly BindableProperty RefreshCommandProperty = BindableProperty<ICommand>.CreateCompatible(nameof(RefreshCommand), typeof(ListView), null, propertyChanged: OnRefreshCommandChanged);
 
 		/// <summary>Bindable property for <see cref="Header"/>.</summary>
-		public static readonly BindableProperty HeaderProperty = BindableProperty.Create(nameof(Header), typeof(object), typeof(ListView), null, propertyChanged: OnHeaderChanged);
+		[BindableProperty<object>]
+		public static readonly BindableProperty HeaderProperty = BindableProperty<object>.CreateCompatible(nameof(Header), typeof(ListView), null, propertyChanged: OnHeaderChanged);
 
 		/// <summary>Bindable property for <see cref="HeaderTemplate"/>.</summary>
+		[BindableProperty<DataTemplate>]
 		public static readonly BindableProperty HeaderTemplateProperty = BindableProperty<DataTemplate>.CreateCompatible(nameof(HeaderTemplate), typeof(ListView), null, propertyChanged: OnHeaderTemplateChanged,
 			validateValue: ValidateHeaderFooterTemplate);
 
 		/// <summary>Bindable property for <see cref="Footer"/>.</summary>
-		public static readonly BindableProperty FooterProperty = BindableProperty.Create(nameof(Footer), typeof(object), typeof(ListView), null, propertyChanged: OnFooterChanged);
+		[BindableProperty<object>]
+		public static readonly BindableProperty FooterProperty = BindableProperty<object>.CreateCompatible(nameof(Footer), typeof(ListView), null, propertyChanged: OnFooterChanged);
 
 		/// <summary>Bindable property for <see cref="FooterTemplate"/>.</summary>
+		[BindableProperty<DataTemplate>]
 		public static readonly BindableProperty FooterTemplateProperty = BindableProperty<DataTemplate>.CreateCompatible(nameof(FooterTemplate), typeof(ListView), null, propertyChanged: OnFooterTemplateChanged,
 			validateValue: ValidateHeaderFooterTemplate);
 
 		/// <summary>Bindable property for <see cref="SelectedItem"/>.</summary>
-		public static readonly BindableProperty SelectedItemProperty = BindableProperty.Create(nameof(SelectedItem), typeof(object), typeof(ListView), null, BindingMode.OneWayToSource,
+		[BindableProperty<object>(DefaultBindingMode = BindingMode.OneWayToSource)]
+		public static readonly BindableProperty SelectedItemProperty = BindableProperty<object>.CreateCompatible(nameof(SelectedItem), typeof(ListView), null, BindingMode.OneWayToSource,
 			propertyChanged: OnSelectedItemChanged);
 
 		/// <summary>Bindable property for <see cref="SelectionMode"/>.</summary>
+		[BindableProperty<ListViewSelectionMode>]
 		public static readonly BindableProperty SelectionModeProperty = BindableProperty<ListViewSelectionMode>.CreateCompatible(nameof(SelectionMode), typeof(ListView), ListViewSelectionMode.Single);
 
 		/// <summary>Bindable property for <see cref="HasUnevenRows"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty HasUnevenRowsProperty = BindableProperty<bool>.CreateCompatible(nameof(HasUnevenRows), typeof(ListView), false);
 
 		/// <summary>Bindable property for <see cref="RowHeight"/>.</summary>
+		[BindableProperty<int>]
 		public static readonly BindableProperty RowHeightProperty = BindableProperty<int>.CreateCompatible(nameof(RowHeight), typeof(ListView), -1);
 
 		/// <summary>Bindable property for <see cref="GroupHeaderTemplate"/>.</summary>
+		[BindableProperty<DataTemplate>]
 		public static readonly BindableProperty GroupHeaderTemplateProperty = BindableProperty<DataTemplate>.CreateCompatible(nameof(GroupHeaderTemplate), typeof(ListView), null,
 			propertyChanged: OnGroupHeaderTemplateChanged);
 
 		/// <summary>Bindable property for <see cref="IsGroupingEnabled"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsGroupingEnabledProperty = BindableProperty<bool>.CreateCompatible(nameof(IsGroupingEnabled), typeof(ListView), false);
 
 		/// <summary>Bindable property for <see cref="SeparatorVisibility"/>.</summary>
+		[BindableProperty<SeparatorVisibility>]
 		public static readonly BindableProperty SeparatorVisibilityProperty = BindableProperty<SeparatorVisibility>.CreateCompatible(nameof(SeparatorVisibility), typeof(ListView), SeparatorVisibility.Default);
 
 		/// <summary>Bindable property for <see cref="SeparatorColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty SeparatorColorProperty = BindableProperty<Color>.CreateCompatible(nameof(SeparatorColor), typeof(ListView), null);
 
 		/// <summary>Bindable property for <see cref="RefreshControlColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty RefreshControlColorProperty = BindableProperty<Color>.CreateCompatible(nameof(RefreshControlColor), typeof(ListView), null);
 
 		/// <summary>Bindable property for <see cref="HorizontalScrollBarVisibility"/>.</summary>
+		[BindableProperty<ScrollBarVisibility>]
 		public static readonly BindableProperty HorizontalScrollBarVisibilityProperty = BindableProperty<ScrollBarVisibility>.CreateCompatible(nameof(HorizontalScrollBarVisibility), typeof(ListView), ScrollBarVisibility.Default);
 
 		/// <summary>Bindable property for <see cref="VerticalScrollBarVisibility"/>.</summary>
+		[BindableProperty<ScrollBarVisibility>]
 		public static readonly BindableProperty VerticalScrollBarVisibilityProperty = BindableProperty<ScrollBarVisibility>.CreateCompatible(nameof(VerticalScrollBarVisibility), typeof(ListView), ScrollBarVisibility.Default);
 
 		static readonly ToStringValueConverter _toStringValueConverter = new ToStringValueConverter();
 
-		readonly Lazy<PlatformConfigurationRegistry<ListView>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<ListView> _platformConfigurationRegistry;
 
 		BindingBase _groupDisplayBinding;
 
@@ -121,7 +139,6 @@ namespace Microsoft.Maui.Controls
 
 			TemplatedItems.IsGroupingEnabledProperty = IsGroupingEnabledProperty;
 			TemplatedItems.GroupHeaderTemplateProperty = GroupHeaderTemplateProperty;
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<ListView>>(() => new PlatformConfigurationRegistry<ListView>(this));
 		}
 
 		/// <summary>Creates and initializes a new instance of the <see cref="Microsoft.Maui.Controls.ListView"/> class.</summary>
@@ -378,6 +395,12 @@ namespace Microsoft.Maui.Controls
 		[EditorBrowsable(EditorBrowsableState.Never)]
 		public void SendScrolled(ScrolledEventArgs args)
 			=> Scrolled?.Invoke(this, args);
+
+		/// <summary>
+		/// Whether <see cref="Scrolled"/> has subscribers. <see cref="SendScrolled"/> only raises that event,
+		/// so platform code can skip building <see cref="ScrolledEventArgs"/> when this is <see langword="false"/>.
+		/// </summary>
+		internal bool HasScrolledObservers => Scrolled is not null;
 
 		/// <summary>Internal API for Microsoft.Maui.Controls platform use.</summary>
 		/// <remarks>For internal use only. This API can be changed or removed without notice at any time.</remarks>
@@ -806,7 +829,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, ListView> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<ListView>(this)).On<T>();
 		}
 
 		protected override bool ValidateItemTemplate(DataTemplate template)

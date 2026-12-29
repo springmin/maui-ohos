@@ -1282,8 +1282,11 @@ namespace Microsoft.Maui.Controls.Core.UnitTests
 			Assert.All(new[] { first, second }, target => Assert.Equal("again", target.GetValue(TextProperty)));
 		}
 
+		// A shared subscription adds the same handler to every object that it is registered on, so that moving a row to another
+		// item doesn't allocate. An event that still holds a snapshot of the handler after the subscription was reused refreshes
+		// the listeners of the subscription once more, as the own handler of a listener does, and they read the right value.
 		[Theory, MemberData(nameof(Shapes))]
-		public void RemovedSharedHandlerIgnoresSnapshotAfterRegistrationIsReused(Shape shape)
+		public void SnapshotOfAReusedSharedHandlerRefreshesItsListenersOnceMore(Shape shape)
 		{
 			foreach (var reuseSameSource in new[] { false, true })
 			{
@@ -1306,14 +1309,46 @@ namespace Microsoft.Maui.Controls.Core.UnitTests
 
 				source.Name = "changed";
 				Assert.Equal(2, next.ListenerCount);
-				Assert.Equal(1, replacementGets);
-				next.Name = "again";
 				Assert.Equal(2, replacementGets);
+				Assert.All(replacements, target => Assert.Equal(next.Name, target.GetValue(TextProperty)));
+				next.Name = "again";
+				Assert.Equal(3, replacementGets);
 				Assert.All(replacements, target => Assert.Equal("again", target.GetValue(TextProperty)));
 
 				foreach (var target in replacements)
 					target.RemoveBinding(TextProperty);
 			}
+		}
+
+		// The last binding of a shared handler leaves and joins again during a notification, and reuses its slot. The running
+		// notification doesn't reach it, and the next one does.
+		[Theory, MemberData(nameof(Shapes))]
+		public void BindingThatRejoinsDuringANotificationIsNotNotifiedByIt(Shape shape)
+		{
+			var vm = new Node { Name = "before" };
+			var rejoin = false;
+			MockBindable? last = null;
+			var rejoinedGets = 0;
+			// The first binding adds its own handler; the second and the last share one, which notifies the second first.
+			var first = Bind(NodeName(shape), vm);
+			var second = Bind(NodeName(shape, () =>
+			{
+				if (!rejoin)
+					return;
+
+				rejoin = false;
+				last!.RemoveBinding(TextProperty);
+				last.SetBinding(TextProperty, NodeName(shape, () => rejoinedGets++));
+			}), vm);
+			last = Bind(NodeName(shape), vm);
+
+			rejoin = true;
+			vm.Name = "after";
+			Assert.Equal((1, "after"), (rejoinedGets, last.GetValue(TextProperty)));
+
+			vm.Name = "again";
+			Assert.Equal((2, "again"), (rejoinedGets, last.GetValue(TextProperty)));
+			Assert.All(new[] { first, second }, target => Assert.Equal("again", target.GetValue(TextProperty)));
 		}
 
 		// User code moves a row to another item while the shared handler of the first item notifies its bindings, and the
@@ -3634,6 +3669,29 @@ namespace Microsoft.Maui.Controls.Core.UnitTests
 
 			Assert.Equal(0, allocated);
 			GC.KeepAlive(bindable);
+		}
+
+		[Fact]
+		public void ListenerStaysInThe64ByteSizeClass()
+		{
+			// Every compiled binding allocates a listener per notifying part of its path. Sharing PropertyChanged handlers
+			// (#40903) added fields that pushed it from 64 to 80 bytes on 64-bit runtimes.
+			if (!Environment.Is64BitProcess)
+				return;
+
+			var type = typeof(TypedBindingSubscriptions).GetNestedType("Listener", System.Reflection.BindingFlags.NonPublic)!;
+			var listener = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+
+			var allocated = long.MaxValue;
+			for (var attempt = 0; attempt < 3; attempt++)
+			{
+				var before = GC.GetAllocatedBytesForCurrentThread();
+				listener = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+				allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+			}
+
+			Assert.Equal(64, allocated);
+			Assert.IsType(type, listener);
 		}
 
 		sealed class RefreshableLabel : Label

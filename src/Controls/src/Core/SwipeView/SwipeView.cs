@@ -11,10 +11,10 @@ namespace Microsoft.Maui.Controls
 	/// Represents a view that provides context-specific swipe interactions.
 	/// </summary>
 	[ContentProperty(nameof(Content))]
-	[ElementHandler(typeof(SwipeViewHandler))]
+	[ElementHandler<SwipeViewHandler>]
 	public partial class SwipeView : ContentView, IElementConfiguration<SwipeView>, ISwipeViewController, ISwipeView, IVisualTreeElement
 	{
-		readonly Lazy<PlatformConfigurationRegistry<SwipeView>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<SwipeView> _platformConfigurationRegistry;
 
 		readonly List<ISwipeItem> _swipeItems = new List<ISwipeItem>();
 
@@ -31,8 +31,6 @@ namespace Microsoft.Maui.Controls
 		/// </summary>
 		public SwipeView()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<SwipeView>>(() => new PlatformConfigurationRegistry<SwipeView>(this));
-
 			// This just disables any of the legacy layout code from running
 			DisableLayout = true;
 
@@ -45,25 +43,30 @@ namespace Microsoft.Maui.Controls
 		}
 
 		/// <summary>Bindable property for <see cref="Threshold"/>.</summary>
+		[BindableProperty<double>]
 		public static readonly BindableProperty ThresholdProperty =
 			BindableProperty<double>.CreateCompatible(nameof(Threshold), typeof(SwipeView), default(double));
 
 		/// <summary>Bindable property for <see cref="LeftItems"/>.</summary>
+		[BindableProperty<SwipeItems>]
 		public static readonly BindableProperty LeftItemsProperty =
 			BindableProperty<SwipeItems>.CreateCompatible(nameof(LeftItems), typeof(SwipeView), null, BindingMode.OneWay, null, defaultValueCreator: SwipeItemsDefaultValueCreator,
 				propertyChanged: OnSwipeItemsChanged);
 
 		/// <summary>Bindable property for <see cref="RightItems"/>.</summary>
+		[BindableProperty<SwipeItems>]
 		public static readonly BindableProperty RightItemsProperty =
 			BindableProperty<SwipeItems>.CreateCompatible(nameof(RightItems), typeof(SwipeView), null, BindingMode.OneWay, null, defaultValueCreator: SwipeItemsDefaultValueCreator,
 				propertyChanged: OnSwipeItemsChanged);
 
 		/// <summary>Bindable property for <see cref="TopItems"/>.</summary>
+		[BindableProperty<SwipeItems>]
 		public static readonly BindableProperty TopItemsProperty =
 			BindableProperty<SwipeItems>.CreateCompatible(nameof(TopItems), typeof(SwipeView), null, BindingMode.OneWay, null, defaultValueCreator: SwipeItemsDefaultValueCreator,
 				propertyChanged: OnSwipeItemsChanged);
 
 		/// <summary>Bindable property for <see cref="BottomItems"/>.</summary>
+		[BindableProperty<SwipeItems>]
 		public static readonly BindableProperty BottomItemsProperty =
 			BindableProperty<SwipeItems>.CreateCompatible(nameof(BottomItems), typeof(SwipeView), null, BindingMode.OneWay, null, defaultValueCreator: SwipeItemsDefaultValueCreator,
 				propertyChanged: OnSwipeItemsChanged);
@@ -234,11 +237,12 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, SwipeView> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<SwipeView>(this)).On<T>();
 		}
 
 #nullable enable
 		const float SwipeMinimumDelta = 10f;
+		static readonly SwipeViewCloseRequest s_parentScrollCloseRequest = new(Animated: true);
 
 		bool _isOpen;
 		double _previousScrollX;
@@ -414,7 +418,7 @@ namespace Microsoft.Maui.Controls
 			var verticalDelta = Math.Abs(e.ScrollY - _previousScrollY);
 
 			if (horizontalDelta > SwipeMinimumDelta || verticalDelta > SwipeMinimumDelta)
-				((ISwipeView)this).RequestClose(new SwipeViewCloseRequest(true));
+				((ISwipeView)this).RequestClose(s_parentScrollCloseRequest);
 
 			_previousScrollX = e.ScrollX;
 			_previousScrollY = e.ScrollY;
@@ -423,7 +427,7 @@ namespace Microsoft.Maui.Controls
 		void OnParentScrolled(object? sender, ItemsViewScrolledEventArgs e)
 		{
 			if (Math.Abs(e.HorizontalDelta) > SwipeMinimumDelta || Math.Abs(e.VerticalDelta) > SwipeMinimumDelta)
-				((ISwipeView)this).RequestClose(new SwipeViewCloseRequest(true));
+				((ISwipeView)this).RequestClose(s_parentScrollCloseRequest);
 		}
 
 		void ISwipeView.SwipeStarted(SwipeViewSwipeStarted swipeStarted)

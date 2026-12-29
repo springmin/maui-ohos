@@ -16,24 +16,29 @@ namespace Microsoft.Maui.Controls.Compatibility
 #pragma warning restore CS0618 // Type or member is obsolete
 	{
 		/// <summary>Bindable property for attached property <c>XConstraint</c>.</summary>
+		[BindableProperty<Compatibility.Constraint>]
 		public static readonly BindableProperty XConstraintProperty = BindableProperty<Compatibility.Constraint>.CreateCompatible("XConstraint", typeof(RelativeLayout), null, propertyChanged: ConstraintChanged);
 
 		/// <summary>Bindable property for attached property <c>YConstraint</c>.</summary>
+		[BindableProperty<Compatibility.Constraint>]
 		public static readonly BindableProperty YConstraintProperty = BindableProperty<Compatibility.Constraint>.CreateCompatible("YConstraint", typeof(RelativeLayout), null, propertyChanged: ConstraintChanged);
 
 		/// <summary>Bindable property for attached property <c>WidthConstraint</c>.</summary>
+		[BindableProperty<Compatibility.Constraint>]
 		public static readonly BindableProperty WidthConstraintProperty = BindableProperty<Compatibility.Constraint>.CreateCompatible("WidthConstraint", typeof(RelativeLayout), null, propertyChanged: ConstraintChanged);
 
 		/// <summary>Bindable property for attached property <c>HeightConstraint</c>.</summary>
+		[BindableProperty<Compatibility.Constraint>]
 		public static readonly BindableProperty HeightConstraintProperty = BindableProperty<Compatibility.Constraint>.CreateCompatible("HeightConstraint", typeof(RelativeLayout), null, propertyChanged: ConstraintChanged);
 
 		/// <summary>Bindable property for attached property <c>BoundsConstraint</c>.</summary>
+		[BindableProperty<BoundsConstraint>]
 		public static readonly BindableProperty BoundsConstraintProperty = BindableProperty<BoundsConstraint>.CreateCompatible("BoundsConstraint", typeof(RelativeLayout), null);
 
 		readonly RelativeElementCollection _children;
 
 		IEnumerable<View> _childrenInSolveOrder;
-		readonly Lazy<PlatformConfigurationRegistry<RelativeLayout>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<RelativeLayout> _platformConfigurationRegistry;
 
 		public RelativeLayout()
 		{
@@ -43,15 +48,12 @@ namespace Microsoft.Maui.Controls.Compatibility
 #pragma warning restore CS0618 // Type or member is obsolete
 			_children = new RelativeElementCollection(InternalChildren, this);
 			_children.Parent = this;
-
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<RelativeLayout>>(() =>
-				new PlatformConfigurationRegistry<RelativeLayout>(this));
 		}
 
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, RelativeLayout> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<RelativeLayout>(this)).On<T>();
 		}
 
 		public new IRelativeList<View> Children

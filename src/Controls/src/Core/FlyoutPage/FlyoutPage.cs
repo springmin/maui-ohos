@@ -16,18 +16,21 @@ namespace Microsoft.Maui.Controls
 	[ContentProperty(nameof(Detail))]
 	[DebuggerDisplay("{GetDebuggerDisplay(), nq}")]
 #if WINDOWS || ANDROID || IOS || MACCATALYST || TIZEN
-	[ElementHandler(typeof(FlyoutViewHandler))]
+	[ElementHandler<FlyoutViewHandler>]
 #endif
 	public partial class FlyoutPage : Page, IFlyoutPageController, IElementConfiguration<FlyoutPage>, IFlyoutView
 	{
 		/// <summary>Bindable property for <see cref="IsGestureEnabled"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsGestureEnabledProperty = BindableProperty<bool>.CreateCompatible(nameof(IsGestureEnabled), typeof(FlyoutPage), true);
 
 		/// <summary>Bindable property for <see cref="IsPresented"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsPresentedProperty = BindableProperty<bool>.CreateCompatible(nameof(IsPresented), typeof(FlyoutPage), false,
 			propertyChanged: OnIsPresentedPropertyChanged, propertyChanging: OnIsPresentedPropertyChanging, defaultValueCreator: GetDefaultValue);
 
 		/// <summary>Bindable property for <see cref="FlyoutLayoutBehavior"/>.</summary>
+		[BindableProperty<FlyoutLayoutBehavior>]
 		public static readonly BindableProperty FlyoutLayoutBehaviorProperty = BindableProperty<FlyoutLayoutBehavior>.CreateCompatible(nameof(FlyoutLayoutBehavior), typeof(FlyoutPage), default(FlyoutLayoutBehavior),
 			propertyChanged: OnFlyoutLayoutBehaviorPropertyChanged);
 
@@ -240,7 +243,9 @@ namespace Microsoft.Maui.Controls
 			base.OnDisappearing();
 		}
 
-		protected override bool OnBackButtonPressed()
+		private protected override Func<bool> CreatePageOnBackButtonPressed() => base.OnBackButtonPressed;
+
+		private protected override bool OnFrameworkBackButtonPressed()
 		{
 			if (IsPresented)
 			{
@@ -262,7 +267,7 @@ namespace Microsoft.Maui.Controls
 				return true;
 			}
 
-			return base.OnBackButtonPressed();
+			return base.OnFrameworkBackButtonPressed();
 		}
 
 		protected override void OnParentSet()
@@ -331,18 +336,17 @@ namespace Microsoft.Maui.Controls
 		/// <summary>Initializes a new instance of the <see cref="FlyoutPage"/> class.</summary>
 		public FlyoutPage()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<FlyoutPage>>(() => new PlatformConfigurationRegistry<FlyoutPage>(this));
 			(this as IControlsVisualElement).WindowChanged += OnWindowOrHandlerChanged;
 			HandlerChanged += OnWindowOrHandlerChanged;
 			this.SizeChanged += OnSizeChanged;
 		}
 
-		readonly Lazy<PlatformConfigurationRegistry<FlyoutPage>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<FlyoutPage> _platformConfigurationRegistry;
 
 		/// <inheritdoc/>
 		public new IPlatformElementConfiguration<T, FlyoutPage> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<FlyoutPage>(this)).On<T>();
 		}
 
 		void OnSizeChanged(object sender, EventArgs e)

@@ -19,7 +19,7 @@ namespace Microsoft.Maui.Controls
 #if ANDROID
 	[ImageHandler]
 #else
-	[ElementHandler(typeof(ImageHandler))]
+	[ElementHandler<ImageHandler>]
 #endif
 	public partial class Image : View, IImageController, IElementConfiguration<Image>, IViewController, IImageElement, IImage, IImageSourcePartEvents, IImageSourcePartFallbacks, IImageSourcePartLoadingCancelled
 	{
@@ -38,44 +38,52 @@ namespace Microsoft.Maui.Controls
 #endif
 
 		/// <summary>Bindable property for <see cref="Source"/>.</summary>
+		[BindableProperty<ImageSource>]
 		public static readonly BindableProperty SourceProperty = ImageElement.SourceProperty;
 
 		/// <summary>Bindable property for <see cref="Aspect"/>.</summary>
+		[BindableProperty<Aspect>]
 		public static readonly BindableProperty AspectProperty = ImageElement.AspectProperty;
 
 		/// <summary>Bindable property for <see cref="IsOpaque"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsOpaqueProperty = ImageElement.IsOpaqueProperty;
 
 		internal static readonly BindablePropertyKey IsLoadingPropertyKey = BindableProperty<bool>.CreateReadOnlyCompatible(nameof(IsLoading), typeof(Image), default(bool));
 
 		/// <summary>Bindable property for <see cref="IsLoading"/>.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.OneWayToSource)]
 		public static readonly BindableProperty IsLoadingProperty = IsLoadingPropertyKey.BindableProperty;
 
 		/// <summary>Bindable property for <see cref="IsAnimationPlaying"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty IsAnimationPlayingProperty = ImageElement.IsAnimationPlayingProperty;
 
 		/// <summary>Bindable property for <see cref="PlaceholderSource"/>.</summary>
+		[BindableProperty<ImageSource>]
 		public static readonly BindableProperty PlaceholderSourceProperty = BindableProperty<ImageSource>.CreateCompatible(nameof(PlaceholderSource), typeof(Image), default(ImageSource),
 			propertyChanged: OnFallbackSourceChanged);
 
 		/// <summary>Bindable property for <see cref="ErrorSource"/>.</summary>
+		[BindableProperty<ImageSource>]
 		public static readonly BindableProperty ErrorSourceProperty = BindableProperty<ImageSource>.CreateCompatible(nameof(ErrorSource), typeof(Image), default(ImageSource),
 			propertyChanged: OnFallbackSourceChanged);
 
 		/// <summary>Bindable property for <see cref="KeepPreviousImageWhileLoading"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty KeepPreviousImageWhileLoadingProperty = BindableProperty<bool>.CreateCompatible(nameof(KeepPreviousImageWhileLoading), typeof(Image), false);
 
 		static readonly BindablePropertyKey LoadingStatePropertyKey = BindableProperty<ImageLoadingState>.CreateReadOnlyCompatible(nameof(LoadingState), typeof(Image), ImageLoadingState.Idle);
 
 		/// <summary>Bindable property for <see cref="LoadingState"/>.</summary>
+		[BindableProperty<ImageLoadingState>(DefaultBindingMode = BindingMode.OneWayToSource)]
 		public static readonly BindableProperty LoadingStateProperty = LoadingStatePropertyKey.BindableProperty;
 
-		readonly Lazy<PlatformConfigurationRegistry<Image>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<Image> _platformConfigurationRegistry;
 
 		/// <summary>Initializes a new instance of the Image class.</summary>
 		public Image()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<Image>>(() => new PlatformConfigurationRegistry<Image>(this));
 		}
 
 		/// <summary>Gets or sets the scaling mode for the image. This is a bindable property.</summary>
@@ -223,7 +231,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, Image> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<Image>(this)).On<T>();
 		}
 
 		bool IImageController.GetLoadAsAnimation() =>

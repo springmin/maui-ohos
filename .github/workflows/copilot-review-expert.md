@@ -1,4 +1,6 @@
 ---
+# The PR number in the run name lets .github/scripts/token-usage-report.js attribute AI credits to PRs.
+run-name: "Standalone MAUI expert review #${{ github.event.issue.number || inputs.pr_number }}"
 description: Run the read-only MAUI expert reviewer with independent GPT dimension passes on an authorized PR.
 
 imports:
@@ -229,7 +231,7 @@ jobs:
             const runUrlForErrors = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const collectErrors = async () => {
               const lines = [];
-              let rateLimited = false, registryDown = false, modelDown = false;
+              let rateLimited = false, registryDown = false, modelDown = false, authFailed = false;
               try {
                 const { data } = await github.rest.actions.listJobsForWorkflowRun({ ...context.repo, run_id: context.runId, per_page: 100 });
                 for (const job of data.jobs.filter(j => j.conclusion === 'failure')) {
@@ -238,18 +240,20 @@ jobs:
                   if (/Failed to pull ghcr\.io\/\S+ after \d+ attempts/.test(log)) registryDown = true;
                   // Copilot briefly rejects a model it serves ("400 The requested model is not supported"): an outage, not a review failure.
                   if (/400 The requested model is not supported/.test(log)) modelDown = true;
+                  // Copilot intermittently rejects a valid pool token (HTTP 401) before the agent starts: it recovers within minutes.
+                  if (/Copilot authentication failed through the gh-aw API proxy \(HTTP 401|Authentication failed with provider at \S+ \(HTTP 401\)/.test(log)) authFailed = true;
                   for (const raw of log.split('\n')) {
                     const line = raw.replace(/^\S+Z\s/, '').replace(/\x1b\[[0-9;]*m/g, '').trim();
                     // Real error lines only: not debug/RPC dumps, tool schemas or the harness' retry echoes.
                     const noise = /Process completed with exit code|\[DEBUG\]|\[INFO\]|\[copilot-harness\]|"jsonrpc"|^\{|\$GITHUB_STEP_SUMMARY/;
-                    const real = /^##\[error\]|^429 (Too Many Requests|quota exceeded)$|^(fatal|Error|error):|\bERR_[A-Z_]+:/;
+                    const real = /^##\[error\]|^429 (Too Many Requests|quota exceeded)$|^(fatal|Error|error):|\bERR_[A-Z_]+:|^Authentication failed with provider .*\(HTTP 401\)/;
                     if (real.test(line) && !noise.test(line) && !lines.some(l => l.endsWith(line.replace(/^##\[error\]/, '').slice(0, 300))))
                       lines.push(`${job.name}: ${line.replace(/^##\[error\]/, '').slice(0, 300)}`);
                     if (lines.length >= 8) break;
                   }
                 }
               } catch (e) { core.warning(`Could not read the job logs: ${e.message}`); }
-              return { text: lines.join('\n').replace(/```/g, "'''"), rateLimited, registryDown, modelDown };
+              return { text: lines.join('\n').replace(/```/g, "'''"), rateLimited, registryDown, modelDown, authFailed };
             };
             const reportError = async (issue, title, message, requester, errors, { replace = '' } = {}) => {
               const all = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: issue, per_page: 100 });
@@ -281,14 +285,14 @@ jobs:
             const { data: pull } = await github.rest.pulls.get({ ...context.repo, pull_number: number });
             if (!labels.some(l => l.name === 's/autopilot-running') || pull.state !== 'open') {
               // Removing s/autopilot-running stops the loop: clear the step labels it left behind.
-              for (const l of labels.filter(l => l.name.startsWith('s/autopilot-') && !['s/autopilot-waiting-for-maintainer-review', 's/autopilot-needs-maintainer-decision', 's/autopilot-waiting-for-unblock-pr', 's/autopilot-paused', 's/autopilot-queued'].includes(l.name))) await github.rest.issues.removeLabel({ ...context.repo, issue_number: number, name: l.name }).catch(() => {});
+              for (const l of labels.filter(l => /^s\/autopilot-(?!replacement-pr$|superseded$)/.test(l.name) && !['s/autopilot-waiting-for-maintainer-review', 's/autopilot-tests-fixed', 's/autopilot-needs-maintainer-decision', 's/autopilot-waiting-for-unblock-pr', 's/autopilot-paused', 's/autopilot-queued'].includes(l.name))) await github.rest.issues.removeLabel({ ...context.repo, issue_number: number, name: l.name }).catch(() => {});
               return;
             }
             const errors = await collectErrors();
             const rateLimited = errors.rateLimited;
             const requester = process.env.REQUESTED_BY;
             const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: number, per_page: 100 });
-            const loopStart = comments.filter(c => (c.user?.type === 'User' && /^\s*\/review\s+autopilot\s*$/i.test(c.body || '')) ||
+            const loopStart = comments.filter(c => (c.user?.type === 'User' && /^\s*\/review\s+autopilot(\s+fix-tests)?\s*$/i.test(c.body || '')) ||
               (c.user?.login === 'github-actions[bot]' && (c.body || '').startsWith('## MAUI Autopilot — Started'))).map(c => c.created_at).sort().pop() || '';
             // A rate limit or a model outage is not a failure of the step: wait it out, for up to 6 hours after the loop started.
             if (errors.modelDown && !rateLimited && Date.now() - Date.parse(loopStart) < 6 * 60 * 60 * 1000) {
@@ -300,6 +304,16 @@ jobs:
               await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'maui-expert-autopilot.lock.yml',
                 ref: context.payload.repository.default_branch, inputs: { pr_number: String(number) } });
               return core.info(`#${number}: model unavailable; trying again.`);
+            }
+            if (errors.authFailed && !rateLimited && Date.now() - Date.parse(loopStart) < 6 * 60 * 60 * 1000) {
+              await github.rest.issues.createLabel({ ...context.repo, name: 's/autopilot-rate-limited', color: 'FEF2C0',
+                description: 'MAUI Autopilot: waiting for the Copilot API rate limit to clear' }).catch(() => {});
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: number, labels: ['s/autopilot-rate-limited'] });
+              await reportError(number, 'Waiting for Copilot authentication', 'Copilot rejected the review\'s token (HTTP 401) before the review started. This clears on its own, so the loop tries again every 15 minutes, for up to 6 hours after it started.', requester, errors, { replace: 'maui-expert-autopilot-rate-limited' });
+              await new Promise(r => setTimeout(r, 15 * 60 * 1000));
+              await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'maui-expert-autopilot.lock.yml',
+                ref: context.payload.repository.default_branch, inputs: { pr_number: String(number) } });
+              return core.info(`#${number}: Copilot rejected the token; trying again.`);
             }
             if (rateLimited && Date.now() - Date.parse(loopStart) < 6 * 60 * 60 * 1000) {
               await github.rest.issues.createLabel({ ...context.repo, name: 's/autopilot-rate-limited', color: 'FEF2C0',
@@ -333,7 +347,7 @@ jobs:
                 ref: context.payload.repository.default_branch, inputs: { pr_number: String(number) } });
               return core.info(`#${number}: retrying once.`);
             }
-            for (const l of labels.filter(l => l.name.startsWith('s/autopilot-')))
+            for (const l of labels.filter(l => /^s\/autopilot-(?!replacement-pr$|superseded$)/.test(l.name)))
               await github.rest.issues.removeLabel({ ...context.repo, issue_number: number, name: l.name }).catch(() => {});
             await reportError(number, 'Stopped', `❌ The MAUI expert review failed twice in a row${rateLimited ? ', on the Copilot API rate limit' : ''}. Comment \`/review autopilot\` to try again.`, requester, errors);
             await github.rest.issues.createLabel({ ...context.repo, name: 's/autopilot-needs-maintainer-decision', color: 'B60205',
@@ -361,7 +375,7 @@ jobs:
             const { data: labels } = await github.rest.issues.listLabelsOnIssue({ ...context.repo, issue_number: number });
             if (!labels.some(l => l.name === 's/autopilot-running')) {
               // Removing s/autopilot-running stops the loop: clear the step labels it left behind.
-              for (const l of labels.filter(l => l.name.startsWith('s/autopilot-') && !['s/autopilot-waiting-for-maintainer-review', 's/autopilot-needs-maintainer-decision', 's/autopilot-waiting-for-unblock-pr', 's/autopilot-paused', 's/autopilot-queued'].includes(l.name))) await github.rest.issues.removeLabel({ ...context.repo, issue_number: number, name: l.name }).catch(() => {});
+              for (const l of labels.filter(l => /^s\/autopilot-(?!replacement-pr$|superseded$)/.test(l.name) && !['s/autopilot-waiting-for-maintainer-review', 's/autopilot-tests-fixed', 's/autopilot-needs-maintainer-decision', 's/autopilot-waiting-for-unblock-pr', 's/autopilot-paused', 's/autopilot-queued'].includes(l.name))) await github.rest.issues.removeLabel({ ...context.repo, issue_number: number, name: l.name }).catch(() => {});
               return core.info(`#${number}: maui-expert-autopilot is not running.`);
             }
             if (labels.some(l => l.name === 's/autopilot-retrying'))
@@ -584,7 +598,9 @@ mounted read-only by the firewall, separately from writable runtime scratch.
 Finish and record your independent code-first briefing before opening
 `narrative.json`. Then reconcile PR intent, linked issues, and the complete
 `prior-feedback.json`: review bodies, inline review comments, and issue
-comments. Do not truncate review text. Historical evidence is in
+comments. Do not truncate review text. A `Behavioral Change Disclosure` finding whose change the PR description
+(`narrative.json` `body`) already discloses, with its before → after behavior and the configuration that triggers
+it, is at most `moderate`; whether it needs an opt-in or opt-out is a maintainer decision. Historical evidence is in
 `regression-check/risks.json` when collection succeeded; its absence or a
 context gap is not CLEAN. Verify suspected reverts against source/history.
 Missing historical cross-reference data is a disclosed context limitation, not
@@ -649,6 +665,15 @@ candidate evidence; do not depend on Python/jq or interactive shell approval.
 If a read-only shell command is denied, use permitted built-in tools instead,
 without relaxing permissions. Preserve
 the canonical severity caps, concrete failing scenarios, and grouping.
+Merge findings that describe the same change, across dimensions and workers: the same code
+path producing the same kind of before → after behavior is one finding even with different
+sizes, layouts or examples. Keep it once, at the line that causes it, with the other locations
+in its body, and drop variants of a Behavioral Change Disclosure an earlier expert review in
+`prior-feedback.json` already reported or the PR description's `Behavioral changes` section
+lists. A Behavioral Change Disclosure finding whose difference only shows in a contrived
+composition (gradient stops, transparent spacers or bottom-aligned content in nested clipped
+or fixed-size stacks, sizes picked so elements just overlap) is at most `moderate`; one that
+only asks for disclosure is resolved by the PR description, not by code.
 Apply the rulebook's blocking bar when you validate: a `critical` or `major` finding
 needs a concrete trigger a real app hits. Downgrade hypothetical custom-handler or
 custom-renderer scenarios, hardening and "consider" advice to `moderate`. Drop a
@@ -777,8 +802,10 @@ finding fields and at most 17 prioritized candidates. Finding headers accept
 only `critical`, `major`, `moderate`, and `minor`, never `medium`, `high`, or `low`;
 read back and validate every header while preserving per-dimension severity caps.
 Keep `complete: false`
-when unable to finish the source/history pass. Unavailable device, test or
-build execution alone is not incomplete: runtime execution is outside this
+when unable to finish the source pass. Missing or truncated `history.json` entries
+alone are not incomplete: finish the pass from source, and don't make a claim that
+depends on the missing history. Unavailable device, test or
+build execution alone is not incomplete either: runtime execution is outside this
 lane. Assess reproduction paths and test adequacy from source, and never claim
 tests passed. Validate your JSON with the built-in read tool, not a dependency
 on shell/Python/jq approval. Use a changed `path:1` for file-level concerns; return a

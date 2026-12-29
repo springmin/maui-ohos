@@ -21,7 +21,7 @@ namespace Microsoft.Maui.Controls
 #if ANDROID
 	[TimePickerHandler]
 #else
-	[ElementHandler(typeof(TimePickerHandler))]
+	[ElementHandler<TimePickerHandler>]
 #endif
 	public partial class TimePicker : View, IFontElement, ITextElement, IElementConfiguration<TimePicker>, ITimePicker
 	{
@@ -40,15 +40,19 @@ namespace Microsoft.Maui.Controls
 #endif
 
 		/// <summary>Bindable property for <see cref="Format"/>.</summary>
+		[BindableProperty<string>]
 		public static readonly BindableProperty FormatProperty = BindableProperty<string>.CreateCompatible(nameof(Format), typeof(TimePicker), "t");
 
 		/// <summary>Bindable property for <see cref="TextColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty TextColorProperty = TextElement.TextColorProperty;
 
 		/// <summary>Bindable property for <see cref="CharacterSpacing"/>.</summary>
+		[BindableProperty<double>]
 		public static readonly BindableProperty CharacterSpacingProperty = TextElement.CharacterSpacingProperty;
 
 		/// <summary>Bindable property for <see cref="Time"/>.</summary>
+		[BindableProperty<TimeSpan?>(DefaultBindingMode = BindingMode.TwoWay)]
 		public static readonly BindableProperty TimeProperty = BindableProperty<TimeSpan?>.CreateCompatible(nameof(Time), typeof(TimePicker), new TimeSpan(0), BindingMode.TwoWay,
 			validateValue: (bindable, value) =>
 			{
@@ -58,28 +62,32 @@ namespace Microsoft.Maui.Controls
 			propertyChanged: TimePropertyChanged);
 
 		/// <summary>Bindable property for <see cref="FontFamily"/>.</summary>
+		[BindableProperty<string>]
 		public static readonly BindableProperty FontFamilyProperty = FontElement.FontFamilyProperty;
 
 		/// <summary>Bindable property for <see cref="FontSize"/>.</summary>
+		[BindableProperty<double>]
 		public static readonly BindableProperty FontSizeProperty = FontElement.FontSizeProperty;
 
 		/// <summary>Bindable property for <see cref="FontAttributes"/>.</summary>
+		[BindableProperty<FontAttributes>]
 		public static readonly BindableProperty FontAttributesProperty = FontElement.FontAttributesProperty;
 
 		/// <summary>Bindable property for <see cref="FontAutoScalingEnabled"/>.</summary>
+		[BindableProperty<bool>]
 		public static readonly BindableProperty FontAutoScalingEnabledProperty = FontElement.FontAutoScalingEnabledProperty;
 
 		/// <summary>Bindable property for <see cref="IsOpen"/>.</summary>
+		[BindableProperty<bool>(DefaultBindingMode = BindingMode.TwoWay)]
 		public static readonly BindableProperty IsOpenProperty =
 			BindableProperty<bool>.CreateCompatible(nameof(ITimePicker.IsOpen), typeof(TimePicker), default, BindingMode.TwoWay,
 				propertyChanged: OnIsOpenPropertyChanged);
 
-		readonly Lazy<PlatformConfigurationRegistry<TimePicker>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<TimePicker> _platformConfigurationRegistry;
 
 		/// <summary>Initializes a new instance of the TimePicker class.</summary>
 		public TimePicker()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<TimePicker>>(() => new PlatformConfigurationRegistry<TimePicker>(this));
 		}
 
 		/// <summary>Gets or sets the format string for displaying the time. This is a bindable property.</summary>
@@ -238,7 +246,7 @@ namespace Microsoft.Maui.Controls
 		/// <inheritdoc/>
 		public IPlatformElementConfiguration<T, TimePicker> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<TimePicker>(this)).On<T>();
 		}
 
 		void ITextElement.OnTextColorPropertyChanged(Color oldValue, Color newValue)

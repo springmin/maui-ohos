@@ -11,11 +11,12 @@ namespace Microsoft.Maui.Controls
 	/// <summary>A <see cref="MultiPage{T}"/> that displays an array of tabs across the top of the screen, each of which loads content onto the screen.</summary>
 	[ContentProperty(nameof(Children))]
 #if WINDOWS || ANDROID || IOS || MACCATALYST || TIZEN
-	[ElementHandler(typeof(TabbedViewHandler))]
+	[ElementHandler<TabbedViewHandler>]
 #endif
 	public partial class TabbedPage : MultiPage<Page>, IBarElement, IElementConfiguration<TabbedPage>, ITabbedView
 	{
 		/// <summary>Bindable property for <see cref="TabBarDisplayMode"/>.</summary>
+		[BindableProperty<TabBarDisplayMode>]
 		public static readonly BindableProperty TabBarDisplayModeProperty =
 			BindableProperty<TabBarDisplayMode>.CreateCompatible(nameof(TabBarDisplayMode), typeof(TabbedPage),
 				TabBarDisplayMode.Default, validateValue: static (_, value) => IsValidTabBarDisplayMode(value));
@@ -32,33 +33,41 @@ namespace Microsoft.Maui.Controls
 			mode >= TabBarDisplayMode.Default && mode <= TabBarDisplayMode.Sidebar;
 
 		/// <summary>Bindable property for <see cref="BarBackgroundColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty BarBackgroundColorProperty = BarElement.BarBackgroundColorProperty;
 
 		/// <summary>Bindable property for <see cref="BarBackground"/>.</summary>
+		[BindableProperty<Brush>]
 		public static readonly BindableProperty BarBackgroundProperty = BarElement.BarBackgroundProperty;
 
 		/// <summary>Bindable property for <see cref="BarTextColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty BarTextColorProperty = BarElement.BarTextColorProperty;
 
 		/// <summary>Bindable property for <see cref="UnselectedTabColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty UnselectedTabColorProperty = BindableProperty<Color>.CreateCompatible(nameof(UnselectedTabColor), typeof(TabbedPage), default(Color));
 
 		/// <summary>Bindable property for <see cref="SelectedTabColor"/>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty SelectedTabColorProperty = BindableProperty<Color>.CreateCompatible(nameof(SelectedTabColor), typeof(TabbedPage), default(Color));
 
 		/// <summary>Bindable property for attached property <c>BadgeText</c>.</summary>
+		[BindableProperty<string>]
 		public static readonly BindableProperty BadgeTextProperty =
 			BindableProperty<string>.CreateCompatible("BadgeText", typeof(TabbedPage), null);
 
 		/// <summary>Bindable property for attached property <c>BadgeColor</c>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty BadgeColorProperty =
 			BindableProperty<Color>.CreateCompatible("BadgeColor", typeof(TabbedPage), null);
 
 		/// <summary>Bindable property for attached property <c>BadgeTextColor</c>.</summary>
+		[BindableProperty<Color>]
 		public static readonly BindableProperty BadgeTextColorProperty =
 			BindableProperty<Color>.CreateCompatible("BadgeTextColor", typeof(TabbedPage), null);
 
-		readonly Lazy<PlatformConfigurationRegistry<TabbedPage>> _platformConfigurationRegistry;
+		PlatformConfigurationRegistry<TabbedPage> _platformConfigurationRegistry;
 
 		// Stores the collection change args from OnPagesChanged so MapItemsSource
 		// can handle Add/Remove incrementally instead of full rebuild.
@@ -160,13 +169,12 @@ namespace Microsoft.Maui.Controls
 		/// <summary>Initializes a new instance of the <see cref="TabbedPage"/> class.</summary>
 		public TabbedPage()
 		{
-			_platformConfigurationRegistry = new Lazy<PlatformConfigurationRegistry<TabbedPage>>(() => new PlatformConfigurationRegistry<TabbedPage>(this));
 		}
 
 		/// <inheritdoc/>
 		public new IPlatformElementConfiguration<T, TabbedPage> On<T>() where T : IConfigPlatform
 		{
-			return _platformConfigurationRegistry.Value.On<T>();
+			return (_platformConfigurationRegistry ??= new PlatformConfigurationRegistry<TabbedPage>(this)).On<T>();
 		}
 
 		[Obsolete("Use ArrangeOverride instead")]

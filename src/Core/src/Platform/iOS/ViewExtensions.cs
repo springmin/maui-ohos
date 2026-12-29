@@ -108,6 +108,10 @@ namespace Microsoft.Maui.Platform
 		/// </remarks>
 		public static void UpdateBackground(this UIView platformView, IView view)
 		{
+			// A custom IInputBorder draws the background itself, clipped to the border.
+			if (view is IInputBorder && platformView.UpdateInputBorder(view))
+				return;
+
 			platformView.UpdateBackground(view.Background, view as IButtonStroke);
 		}
 
@@ -151,12 +155,15 @@ namespace Microsoft.Maui.Platform
 
 					backgroundLayer.UpdateLayerBorder(stroke);
 
-					platformView.InsertBackgroundLayer(backgroundLayer, 0);
+					// The previous background layer was removed above.
+					platformView.AddBackgroundLayer(backgroundLayer, 0);
 					// Only track layers created by MAUI, not application replacements inserted by name.
 					if (platformView is MauiImageButton imageButton)
 					{
 						PropertyMapper.EnlistBackgroundMapping(imageButton);
-						imageButton.TrackMappedBackgroundLayer(backgroundLayer, stroke?.CornerRadius ?? -1);
+						// Differing corner radii are clipped by the button's mask, so the gradient radius is not managed.
+						var requestedRadius = stroke is not null && stroke.CornerRadius.IsUniformOrPlatformDefault() ? stroke.CornerRadius.TopLeft : -1;
+						imageButton.TrackMappedBackgroundLayer(backgroundLayer, requestedRadius);
 					}
 				}
 			}
@@ -183,6 +190,11 @@ namespace Microsoft.Maui.Platform
 			{
 				platformView.SemanticContentAttribute = updateValue;
 
+				if (platformView is MauiCheckBox && view.Handler is CheckBoxHandler checkBoxHandler)
+				{
+					checkBoxHandler.UpdateContentFlowDirection();
+				}
+
 				// Refresh logical alignment without replaying an unset Button's mapper.
 				if (view is ITextAlignment &&
 					(view is not IButtonTextAlignment { HasHorizontalTextAlignment: false } ||
@@ -191,7 +203,7 @@ namespace Microsoft.Maui.Platform
 					view.Handler?.UpdateValue(nameof(ITextAlignment.HorizontalTextAlignment));
 				}
 
-				PropagateFlowDirection(updateValue, view);
+				PropagateFlowDirection(view);
 			}
 		}
 
@@ -217,15 +229,8 @@ namespace Microsoft.Maui.Platform
 			return UISemanticContentAttribute.Unspecified;
 		}
 
-		static void PropagateFlowDirection(UISemanticContentAttribute semanticContentAttribute, IView view)
+		static void PropagateFlowDirection(IView view)
 		{
-			if (semanticContentAttribute != UISemanticContentAttribute.ForceLeftToRight
-				&& semanticContentAttribute != UISemanticContentAttribute.ForceRightToLeft)
-			{
-				// If the current view isn't using an explicit LTR/RTL value, there's nothing to propagate
-				return;
-			}
-
 			// If this view has any child/content views, we'll need to call UpdateFlowDirection on them
 			// because they _may_ need to update their FlowDirection to match this view
 
@@ -927,14 +932,23 @@ namespace Microsoft.Maui.Platform
 			if (stroke == null)
 				return;
 
+			var cornerRadius = stroke.CornerRadius;
+			if (!cornerRadius.IsUniformOrPlatformDefault())
+			{
+				// The button's corner mask clips this layer and draws the stroke, so it stays square and borderless.
+				layer.BorderWidth = 0;
+				layer.CornerRadius = 0;
+				return;
+			}
+
 			if (stroke.StrokeColor != null)
 				layer.BorderColor = stroke.StrokeColor.ToCGColor();
 
 			if (stroke.StrokeThickness >= 0)
 				layer.BorderWidth = (float)stroke.StrokeThickness;
 
-			if (stroke.CornerRadius >= 0)
-				layer.CornerRadius = stroke.CornerRadius;
+			if (cornerRadius.TopLeft >= 0)
+				layer.CornerRadius = (nfloat)cornerRadius.TopLeft;
 		}
 
 		internal static T? FindResponder<T>(this UIView view) where T : UIResponder
@@ -1130,7 +1144,9 @@ namespace Microsoft.Maui.Platform
 		private const nint NativeViewControlledByCrossPlatformLayout = 0x63D2A1;
 
 		internal static bool IsFinalMeasureHandledBySuperView(this UIView? view)
-			=> view?.Superview is ICrossPlatformLayoutBacking { CrossPlatformLayout: not null } or { Tag: NativeViewControlledByCrossPlatformLayout };
+			=> view?.Superview is ICrossPlatformLayoutBacking { CrossPlatformLayout: not null }
+				or { Tag: NativeViewControlledByCrossPlatformLayout }
+				or WrapperView { Superview.Tag: NativeViewControlledByCrossPlatformLayout };
 
 		internal static void MarkAsCrossPlatformLayoutBacking(this UIView view)
 		{

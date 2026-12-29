@@ -20,6 +20,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 		int _outerSnapshotVersion;
 		volatile bool _observeChanges = true;
 		volatile bool _ignoredOuterChanges;
+		// Set when a native reload applied live groups this source hasn't been notified of yet.
+		bool _reloadAppliedUnnotifiedGroups;
 		IList _groupSource => _ignoredOuterChanges ? _liveGroupSource : _appliedGroupSource ?? _liveGroupSource;
 		WeakReference<ObservableGroupedSource> _weakSelf;
 		readonly WeakNotifyCollectionChangedProxy _collectionChangedProxy = new();
@@ -81,6 +83,44 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			}
 		}
 
+		/// <summary>
+		/// Returns the same result as <c>ItemCount == 0</c>, but stops at the first group that has
+		/// an item instead of counting every item in every group.
+		/// </summary>
+		internal bool HasNoItems()
+		{
+			// Reading a group can materialize or invalidate deferred group snapshots. Only skip
+			// groups when that read would have no side effects; otherwise count every group.
+			if (_materializeDeferredGroups || _deferredGroups is { Count: > 0 })
+				return ItemCount == 0;
+
+			var groups = _groupSource;
+			for (int n = 0; n < groups.Count; n++)
+			{
+				switch (groups[n])
+				{
+					case IList list:
+						if (list.Count > 0)
+							return false;
+						break;
+					case IEnumerable enumerable:
+						var enumerator = enumerable.GetEnumerator();
+						try
+						{
+							if (enumerator.MoveNext())
+								return false;
+						}
+						finally
+						{
+							(enumerator as IDisposable)?.Dispose();
+						}
+						break;
+				}
+			}
+
+			return true;
+		}
+
 		public bool ObserveChanges
 		{
 			get => _observeChanges;
@@ -101,8 +141,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			// while replacing child subscriptions for groups that changed.
 			_appliedGroupSource = new ArrayList(_liveGroupSource);
 			_ignoredOuterChanges = false;
-			ReconcileDeferredGroups();
-			ResetGroupTracking(keepUnchangedSections: true);
+			ReconcileDeferredGroups(followMovedGroups: true);
+			ResetGroupTracking(keepUnchangedSections: true, followMovedGroups: true);
 			_groupCount = GroupsCount();
 		}
 
@@ -124,6 +164,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			}
 
 			RefreshAppliedGroupsForReload();
+			_reloadAppliedUnnotifiedGroups = true;
 		}
 
 		public NSIndexPath GetIndexForItem(object item)
@@ -145,7 +186,12 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 
 		public object Group(NSIndexPath indexPath)
 		{
-			return _groupSource[indexPath.Section];
+			return Group(indexPath.Section);
+		}
+
+		internal object Group(nint section)
+		{
+			return _groupSource[(int)section];
 		}
 
 		internal int IndexOfGroup(object group) => _groupSource.IndexOf(group);
@@ -196,10 +242,27 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 
 		internal void InvalidateDeferredGroups() => _deferredGroups?.Clear();
 
-		internal void ReconcileDeferredGroups()
+		internal void ReconcileDeferredGroups() => ReconcileDeferredGroups(followMovedGroups: false);
+
+		void ReconcileDeferredGroups(bool followMovedGroups)
 		{
 			if (_deferredGroups is null)
 				return;
+
+			if (followMovedGroups)
+			{
+				// The reload shows sections that no notification has described yet, so a
+				// group that moved must keep the rows it has already displayed.
+				var previous = _deferredGroups;
+				_deferredGroups = new(previous.Count);
+				foreach (var (index, snapshot) in previous)
+				{
+					var section = FindMovedGroup(snapshot.Group, index, _deferredGroups);
+					if (section >= 0)
+						_deferredGroups.Add(section, snapshot);
+				}
+				return;
+			}
 
 			// Dictionary.Remove does not invalidate its enumerator on .NET.
 			foreach (var (index, snapshot) in _deferredGroups)
@@ -207,6 +270,21 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 				if (index >= _groupSource.Count || !IsSameGroup(snapshot.Group, _groupSource[index]))
 					_deferredGroups.Remove(index);
 			}
+		}
+
+		int FindMovedGroup<T>(object group, int previousSection, Dictionary<int, T> claimed)
+		{
+			if (previousSection < _groupSource.Count && !claimed.ContainsKey(previousSection) &&
+				IsSameGroup(group, _groupSource[previousSection]))
+				return previousSection;
+
+			for (var section = 0; section < _groupSource.Count; section++)
+			{
+				if (!claimed.ContainsKey(section) && IsSameGroup(group, _groupSource[section]))
+					return section;
+			}
+
+			return -1;
 		}
 
 		void UpdateDeferredGroupIndices(NotifyCollectionChangedEventArgs args)
@@ -269,7 +347,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			return false;
 		}
 
-		void ResetGroupTracking(NotifyCollectionChangedEventArgs change = null, bool keepUnchangedSections = false)
+		void ResetGroupTracking(NotifyCollectionChangedEventArgs change = null, bool keepUnchangedSections = false, bool followMovedGroups = false)
 		{
 			if (!_collectionViewController.TryGetTarget(out var controller))
 				return;
@@ -279,6 +357,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			foreach (var (oldSection, previous) in _groups)
 			{
 				var section = change is not null ? MoveGroupIndex(oldSection, change) : keepUnchangedSections ? oldSection : -1;
+				if (followMovedGroups && previous.GroupSource is { } previousGroup)
+					section = FindMovedGroup(previousGroup, oldSection, retained ??= new());
 				if (section >= 0 && (keepUnchangedSections || _deferredGroups?.ContainsKey(section) == true))
 					(retained ??= new()).Add(section, previous);
 				else
@@ -348,6 +428,8 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 				return;
 			}
 
+			var reloadAppliedChange = _reloadAppliedUnnotifiedGroups;
+			_reloadAppliedUnnotifiedGroups = false;
 			var snapshotVersion = Volatile.Read(ref _outerSnapshotVersion);
 			var onMainThread = ApplicationModel.MainThread.IsMainThread;
 			var outerChangePending = Volatile.Read(ref _queuedOuterChanges) != 0;
@@ -360,7 +442,9 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 					// The child adapters must be reconciled against the sections this edit produced.
 					var groups = new ArrayList(_liveGroupSource);
 					// Queue later UI-thread edits behind snapshots already awaiting dispatch.
-					NSRunLoop.Main.BeginInvokeOnMainThread(() => ApplyDispatchedChange(args, groups, snapshotVersion));
+					// The callback is static so that the synchronous path below doesn't allocate a closure.
+					MainThreadDispatch.BeginInvokeOnMainRunLoop((Source: this, Args: args, Groups: groups, SnapshotVersion: snapshotVersion),
+						static state => state.Source.ApplyDispatchedChange(state.Args, state.Groups, state.SnapshotVersion));
 					dispatched = true;
 				}
 				finally
@@ -372,8 +456,41 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			else
 			{
 				if (_appliedGroupSource is not null)
+				{
+					// A reload in an earlier subscriber of this notification has already shown its sections.
+					if (reloadAppliedChange && AppliedGroupsMatchLive())
+						return;
+
+					SyncNativeCountsBeforeChange(args);
 					_appliedGroupSource = new ArrayList(_liveGroupSource);
+				}
 				CollectionChanged(args);
+			}
+		}
+
+		bool AppliedGroupsMatchLive()
+		{
+			var applied = _appliedGroupSource;
+			if (applied.Count != _liveGroupSource.Count)
+				return false;
+
+			for (var index = 0; index < applied.Count; index++)
+			{
+				if (!IsSameGroup(applied[index], _liveGroupSource[index]))
+					return false;
+			}
+
+			return true;
+		}
+
+		// A reload leaves UICollectionView's counts to be read again. Read them while the applied
+		// sections are still those before the change, so the batch update starts from them.
+		void SyncNativeCountsBeforeChange(NotifyCollectionChangedEventArgs args)
+		{
+			if (args.Action != NotifyCollectionChangedAction.Remove && args.Action != NotifyCollectionChangedAction.Reset &&
+				_collectionViewController.TryGetTarget(out var controller))
+			{
+				UpdateSection(controller.CollectionView);
 			}
 		}
 
@@ -384,6 +501,7 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 				if (_disposed || snapshotVersion != _outerSnapshotVersion)
 					return;
 
+				SyncNativeCountsBeforeChange(args);
 				_appliedGroupSource = groups;
 				CollectionChanged(args);
 			}

@@ -84,8 +84,11 @@ static Microsoft.Maui.Handlers.PickerHandler2.MapPresentationMode(Microsoft.Maui
 override Microsoft.Maui.Platform.MauiMaterialButton.Dispose(bool disposing) -> void
 override Microsoft.Maui.Platform.MauiMaterialButton.OnDraw(Android.Graphics.Canvas! canvas) -> void
 static Microsoft.Maui.Handlers.ViewHandler.MapShowContextFlyout(Microsoft.Maui.IViewHandler! handler, Microsoft.Maui.IView! view, object? args) -> void
+override Microsoft.Maui.Platform.MauiScrollView.OnFocusChanged(bool gainFocus, Android.Views.FocusSearchDirection direction, Android.Graphics.Rect? previouslyFocusedRect) -> void
 override Microsoft.Maui.Platform.MauiMaterialButton.OnFocusChanged(bool gainFocus, Android.Views.FocusSearchDirection direction, Android.Graphics.Rect? previouslyFocusedRect) -> void
 override Microsoft.Maui.Platform.MauiShapeableImageView.OnFocusChanged(bool gainFocus, Android.Views.FocusSearchDirection direction, Android.Graphics.Rect? previouslyFocusedRect) -> void
+override Microsoft.Maui.Platform.MauiPageControl.OnAttachedToWindow() -> void
+override Microsoft.Maui.Platform.MauiPageControl.OnConfigurationChanged(Android.Content.Res.Configuration? newConfig) -> void
 override Microsoft.Maui.Platform.ContentViewGroup.SetLayerType(Android.Views.LayerType layerType, Android.Graphics.Paint? paint) -> void
 Microsoft.Maui.Handlers.ITriStateCheckboxHandler
 Microsoft.Maui.Handlers.ITriStateCheckboxHandler.PlatformView.get -> Microsoft.Maui.Platform.MauiTriStateCheckBox!
@@ -136,3 +139,46 @@ override Microsoft.Maui.Platform.MauiFrameworkTextView.OnFocusChanged(bool gainF
 Microsoft.Maui.PlatformTextView
 Microsoft.Maui.PlatformTextView.PlatformTextView(nint javaReference, Android.Runtime.JniHandleOwnership transfer) -> void
 override Microsoft.Maui.PlatformTextView.JniPeerMembers.get -> Java.Interop.JniPeerMembers!
+override Microsoft.Maui.Handlers.CheckBoxHandler.NeedsContainer.get -> bool
+override Microsoft.Maui.Handlers.CheckBoxHandler.RemoveContainer() -> void
+override Microsoft.Maui.Handlers.CheckBoxHandler.SetupContainer() -> void
+Microsoft.Maui.ISearchBarClearButtonVisibility
+Microsoft.Maui.ClearButtonVisibility.PlatformDefault = 2 -> Microsoft.Maui.ClearButtonVisibility
+Microsoft.Maui.ISearchBarClearButtonVisibility.ClearButtonVisibility.get -> Microsoft.Maui.ClearButtonVisibility
+override Microsoft.Maui.Platform.MauiSearchView.OnLayout(bool changed, int left, int top, int right, int bottom) -> void
+static Microsoft.Maui.Handlers.SearchBarHandler.MapClearButtonVisibility(Microsoft.Maui.Handlers.ISearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Handlers.SearchBarHandler2.MapClearButtonVisibility(Microsoft.Maui.Handlers.SearchBarHandler2! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+virtual Microsoft.Maui.Handlers.SearchBarHandler.CancelBulkMappingOnAttachmentChange.get -> bool
+virtual Microsoft.Maui.Handlers.SearchBarHandler2.CancelBulkMappingOnAttachmentChange.get -> bool
+override Microsoft.Maui.Handlers.SearchBarHandler.SetVirtualView(Microsoft.Maui.IView! view) -> void
+override Microsoft.Maui.Handlers.SearchBarHandler2.SetVirtualView(Microsoft.Maui.IView! view) -> void
+Microsoft.Maui.IGraphicsView.MirrorContentForRtl.get -> bool
+static Microsoft.Maui.Handlers.GraphicsViewHandler.MapMirrorContentForRtl(Microsoft.Maui.Handlers.IGraphicsViewHandler! handler, Microsoft.Maui.IGraphicsView! graphicsView) -> void
+Microsoft.Maui.IButtonStroke.CornerRadius.get -> Microsoft.Maui.CornerRadius
+*REMOVED*Microsoft.Maui.IButtonStroke.CornerRadius.get -> int
+Microsoft.Maui.IInputBorder
+Microsoft.Maui.IInputBorder.CornerRadius.get -> Microsoft.Maui.CornerRadius?
+Microsoft.Maui.IInputBorder.Stroke.get -> Microsoft.Maui.Graphics.Paint?
+Microsoft.Maui.IInputBorder.StrokeThickness.get -> double?
+static Microsoft.Maui.Handlers.DatePickerHandler.MapCornerRadius(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.DatePickerHandler.MapStroke(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.DatePickerHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.EditorHandler.MapCornerRadius(Microsoft.Maui.Handlers.IEditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Handlers.EditorHandler.MapStroke(Microsoft.Maui.Handlers.IEditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Handlers.EditorHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IEditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Handlers.EntryHandler.MapCornerRadius(Microsoft.Maui.Handlers.IEntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Handlers.EntryHandler.MapStroke(Microsoft.Maui.Handlers.IEntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Handlers.EntryHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IEntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapCornerRadius(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapStroke(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapCornerRadius(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapStroke(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapStrokeThickness(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+override Microsoft.Maui.Platform.MauiScrollView.StartNestedScroll(Android.Views.ScrollAxis axes, int type) -> bool
+override Microsoft.Maui.Platform.MauiScrollView.StopNestedScroll(int type) -> void
+override Microsoft.Maui.Platform.MauiHorizontalScrollView.DispatchTouchEvent(Android.Views.MotionEvent? ev) -> bool
+override Microsoft.Maui.Platform.MauiHorizontalScrollView.OnDetachedFromWindow() -> void
+Microsoft.Maui.IWebViewRequestDelegate
+Microsoft.Maui.IWebViewRequestDelegate.LoadUrl(string? url, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? headers) -> void
+override Microsoft.Maui.Platform.MauiWebViewClient.OnPageCommitVisible(Android.Webkit.WebView? view, string? url) -> void

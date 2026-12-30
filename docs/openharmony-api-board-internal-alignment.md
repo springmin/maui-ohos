@@ -8,7 +8,12 @@ ownership principle; MAUI API board / upstream maintainer disposition still pend
 [`openharmony-api-decision-packet.md`](openharmony-api-decision-packet.md).  
 **Upstream review request:** opened as [`dotnet/maui#42384`](https://github.com/dotnet/maui/issues/42384)
 on 2026-12-24 (with the proposal branch links and D1–D4 asks); awaiting API board/maintainer
-response. No upstream implementation PR was opened.
+response. No upstream implementation PR was opened.  
+**OpenHarmony community RFC:** [`openharmony/community#1831`](https://gitcode.com/openharmony/community/pull/1831)
+submitted 2026-12-29 (DCO passed; companion Issue/sponsor/SIG review pending). See
+`runtime-ohos/docs/plans/2026-12-29-ohos-rfc-1831-review-packet.md` for the reviewer summary;
+this RFC is the OpenHarmony-side governance/support/ownership umbrella and does not decide
+Microsoft.Maui D1–D4 API dispositions.
 **Boundary:** this is an internal alignment record only. It does not mark shipped API or merge the
 proposal branch into `feature/openharmony`.
 

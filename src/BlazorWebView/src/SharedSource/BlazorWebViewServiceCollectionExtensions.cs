@@ -45,9 +45,8 @@ namespace Microsoft.Extensions.DependencyInjection
 			services.TryAddSingleton(new BlazorWebViewDeveloperTools { Enabled = false });
 #if WEBVIEW2_MAUI
 			services.TryAddSingleton(_ => new MauiBlazorMarkerService());
-#if OPENHARMONY
-			services.ConfigureMauiHandlers(static handlers => handlers.AddHandler<IBlazorWebView>(_ => new Microsoft.Maui.Platform.OpenHarmonyBlazorWebViewHandler()));
-#else
+			services.TryAddTransient<BlazorWebViewHostPageProvider>();
+			RenderedHostPage.AddNavigationServices(services);
 			services.ConfigureMauiHandlers(static handlers => handlers.AddHandler<IBlazorWebView>(_ => new BlazorWebViewHandler()));
 #endif
 			return new MauiBlazorWebViewBuilder(services);

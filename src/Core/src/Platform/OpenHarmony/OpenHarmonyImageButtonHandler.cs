@@ -69,7 +69,7 @@ public sealed class OpenHarmonyImageButtonHandler : OpenHarmonyViewHandler<IImag
         => handler.PlatformView.ImageAspect = imageButton.Aspect;
 
     public static void MapCornerRadius(OpenHarmonyImageButtonHandler handler, IImageButton imageButton)
-        => handler.PlatformView.CornerRadius = (float)imageButton.CornerRadius;
+        => handler.PlatformView.CornerRadius = OpenHarmonyCornerRadius.ToUniform(imageButton.CornerRadius, 0);
 
     public static void MapBackground(OpenHarmonyImageButtonHandler handler, IImageButton imageButton)
         => handler.PlatformView.Background = imageButton.Background is SolidPaint { Color: { } color } ? color : null;

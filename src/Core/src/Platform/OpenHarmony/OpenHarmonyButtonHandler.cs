@@ -111,7 +111,8 @@ public sealed class OpenHarmonyButtonHandler : OpenHarmonyViewHandler<IButton>
     }
 
     public static void MapCornerRadius(OpenHarmonyButtonHandler handler, IButton button)
-        => handler.PlatformView.CornerRadius = (float)((button as IButtonStroke)?.CornerRadius ?? 24);
+        => handler.PlatformView.CornerRadius = OpenHarmonyCornerRadius.ToUniform(
+            (button as IButtonStroke)?.CornerRadius, 24);
 
     public static void MapBorderColor(OpenHarmonyButtonHandler handler, IButton button)
         => handler.PlatformView.StrokeColor = (button as IButtonStroke)?.StrokeColor;

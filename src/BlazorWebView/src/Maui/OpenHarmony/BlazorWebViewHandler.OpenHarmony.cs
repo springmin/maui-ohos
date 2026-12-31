@@ -21,7 +21,7 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 
 		public virtual Task<bool> TryDispatchAsync(Action<IServiceProvider> workItem) => throw new NotSupportedException();
 
-		private void StartWebViewCoreIfPossible()
+		private void StartWebViewCore(IServiceProvider services, BlazorWebViewHostPage hostPage)
 		{
 		}
 	}

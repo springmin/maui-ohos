@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- The normal compile vehicle targets plain net11.0 (package-based, runs on any host).
-         eng/openharmony/verify-slice.sh -tfm sets this to net11.0-openharmony20.0 to exercise
+    <!-- The normal compile vehicle targets the repo's .NET TFM (package-based, runs on any host).
+         The verify-slice.sh slice-tfm and tfm modes pass <tfm>-openharmony<api> to exercise
          the real platform TFM with the installed workload. -->
-    <OpenHarmonySliceTargetFramework Condition=" '$(OpenHarmonySliceTargetFramework)' == '' ">net11.0</OpenHarmonySliceTargetFramework>
+    <OpenHarmonySliceTargetFramework Condition=" '$(OpenHarmonySliceTargetFramework)' == '' and '$(_MauiDotNetTfm)' != '' ">$(_MauiDotNetTfm)</OpenHarmonySliceTargetFramework>
+    <OpenHarmonySliceTargetFramework Condition=" '$(OpenHarmonySliceTargetFramework)' == '' ">net12.0</OpenHarmonySliceTargetFramework>
     <TargetFramework>$(OpenHarmonySliceTargetFramework)</TargetFramework>
     <AssemblyName>Microsoft.Maui.Platform.OpenHarmony</AssemblyName>
     <RootNamespace>Microsoft.Maui.Platform</RootNamespace>

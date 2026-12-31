@@ -218,6 +218,70 @@ public class OpenHarmonyPlatformTests
         Assert.Equal(240, explicitFallback.Height, 3);
     }
 
+    [Fact]
+    public void WebViewHandler_HonorsExplicitHeightRequest()
+    {
+        var web = new WebView { HeightRequest = 900 };
+        var handler = new OpenHarmonyWebViewHandler();
+        handler.SetVirtualView(web);
+
+        Size desired = handler.GetDesiredSize(1200, 1400);
+        Assert.Equal(1200, desired.Width, 3);
+        Assert.Equal(900, desired.Height, 3);
+
+        web.HeightRequest = -1;
+        Size defaulted = handler.GetDesiredSize(1200, 1400);
+        Assert.Equal(400, defaulted.Height, 3);
+    }
+
+    [Fact]
+    public void HybridWebViewHandler_HonorsExplicitHeightRequest()
+    {
+        var web = new HybridWebView { HeightRequest = 900 };
+        var handler = new OpenHarmonyHybridWebViewHandler();
+        handler.SetVirtualView(web);
+
+        Size desired = handler.GetDesiredSize(1200, 1400);
+        Assert.Equal(1200, desired.Width, 3);
+        Assert.Equal(900, desired.Height, 3);
+
+        web.HeightRequest = -1;
+        Size defaulted = handler.GetDesiredSize(1200, 1400);
+        Assert.Equal(400, defaulted.Height, 3);
+    }
+
+    [Fact]
+    public void MediaElementHandler_HonorsExplicitHeightRequest()
+    {
+        var element = new FakeMediaElementView { HeightRequest = 900 };
+        var handler = new OpenHarmonyMediaElementHandler();
+        handler.SetVirtualView(element);
+
+        Size desired = handler.GetDesiredSize(1200, 1400);
+        Assert.Equal(1200, desired.Width, 3);
+        Assert.Equal(900, desired.Height, 3);
+
+        element.HeightRequest = -1;
+        Size defaulted = handler.GetDesiredSize(1200, 1400);
+        Assert.Equal(400, defaulted.Height, 3);
+    }
+
+    [Fact]
+    public void CornerRadiusConversion_AcceptsPerCornerAndLegacyIntShapes()
+    {
+        Assert.Equal(8f, OpenHarmonyCornerRadius.ToUniform(new CornerRadius(8, 4, 2, 1), 24));
+        Assert.Equal(24f, OpenHarmonyCornerRadius.ToUniform(24, 0));
+        Assert.Equal(0f, OpenHarmonyCornerRadius.ToUniform(null, 0));
+    }
+
+    sealed class FakeMediaElementView : View, IOpenHarmonyMediaElementView
+    {
+        public OpenHarmonyMediaSource Source => OpenHarmonyMediaSource.FromUrl("https://example.com/probe.mp4");
+        public OpenHarmonyMediaAspect Aspect => OpenHarmonyMediaAspect.AspectFit;
+        public double Volume => 1;
+        public bool Muted => false;
+    }
+
     static void AssertImageSize(byte[] data, int expectedWidth, int expectedHeight)
     {
         Assert.True(OpenHarmonyImageDimensions.TryGetSize(data, out int width, out int height));

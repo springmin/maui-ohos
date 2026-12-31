@@ -10,7 +10,11 @@
        It is intentionally not part of the default solution: the OpenHarmony workload is an
        external platform band, so the default MAUI build must stay workload-free. -->
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <MemorySafetyRulesVersion>2</MemorySafetyRulesVersion>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+    <TargetFramework>$(_MauiDotNetTfm)</TargetFramework>
     <AssemblyName>Microsoft.Maui.Core.OpenHarmony.UnitTests</AssemblyName>
     <RootNamespace>Microsoft.Maui.Core.OpenHarmony.UnitTests</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -20,11 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="xunit" Version="$(XunitPackageVersion)" />
-    <PackageReference Include="coverlet.collector" Version="$(CoverletCollectorPackageVersion)">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="$(XunitPackageVersion)" />
   </ItemGroup>
 
   <ItemGroup>

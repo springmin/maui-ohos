@@ -31,6 +31,14 @@ set -eu
 
 W="$(cd "$(dirname "$0")/../.." && pwd)"
 DOTNET="${DOTNET:-dotnet}"
+# The .NET target band follows the repository's Directory.Build.props unless overridden; the
+# workflow passes the same value through VERIFY_DOTNET_TFM. The OpenHarmony API band stays in
+# OpenHarmonyTargetFrameworkVersion.
+if [ -z "${VERIFY_DOTNET_TFM:-}" ]; then
+    _major="$(sed -n 's/.*<_MauiDotNetVersionMajor[^>]*>\([0-9][0-9]*\)<.*/\1/p' "$W/Directory.Build.props" | head -1)"
+    _minor="$(sed -n 's/.*<_MauiDotNetVersionMinor[^>]*>\([0-9][0-9]*\)<.*/\1/p' "$W/Directory.Build.props" | head -1)"
+    VERIFY_DOTNET_TFM="net${_major:-12}.${_minor:-0}"
+fi
 SLICE="$W/src/Core/src/Platform/OpenHarmony/Microsoft.Maui.Platform.OpenHarmony.csproj"
 CORE="$W/src/Core/src/Core.csproj"
 CONTROLS="$W/src/Controls/src/Core/Controls.Core.csproj"
@@ -55,9 +63,9 @@ esac
 discover_pack() { # <file-name> <ref-or-lib>
     _root="${DOTNET_ROOT:-$(dirname "$(command -v "$DOTNET")")}"
     if [ "$2" = ref ]; then
-        _pattern='*/ref/net11.0/'
+        _pattern="*/ref/$VERIFY_DOTNET_TFM/"
     else
-        _pattern='*/runtimes/openharmony-arm64/lib/net11.0/'
+        _pattern="*/runtimes/openharmony-arm64/lib/$VERIFY_DOTNET_TFM/"
     fi
     for _f in "$_root"/packs/Microsoft.OpenHarmony.Ref.*/$_pattern"$1" \
               "$_root"/packs/Microsoft.OpenHarmony.Runtime.*/$_pattern"$1"; do
@@ -93,7 +101,7 @@ esac
 
 printf '== OpenHarmony slice ==\n'
 printf 'mode:     %s\n' "$MODE"
-printf 'dotnet:   %s\n' "$DOTNET"
+printf 'dotnet:   %s (%s)\n' "$DOTNET" "$VERIFY_DOTNET_TFM"
 printf 'hosting:  %s\n' "${HOSTING:-<from the workload framework reference>}"
 printf 'graphics: %s\n' "${GRAPHICS:-<not needed>}"
 
@@ -121,7 +129,7 @@ build() { # <project> <label> <extra args...>
 }
 
 build_slice_tfm() {
-    _tfm="net11.0-openharmony${OpenHarmonyTargetFrameworkVersion:-20.0}"
+    _tfm="${VERIFY_DOTNET_TFM}-openharmony${OpenHarmonyTargetFrameworkVersion:-20.0}"
     restore "$SLICE" -p:OpenHarmonySliceTargetFramework="$_tfm" \
         -p:OpenHarmonyGraphicsAssembly="$GRAPHICS" \
         ${HOSTING:+-p:OpenHarmonyHostingAssembly="$HOSTING"}
@@ -132,7 +140,7 @@ build_slice_tfm() {
 }
 
 build_core_controls_tfm() {
-    _tfm="net11.0-openharmony${OpenHarmonyTargetFrameworkVersion:-20.0}"
+    _tfm="${VERIFY_DOTNET_TFM}-openharmony${OpenHarmonyTargetFrameworkVersion:-20.0}"
     # Restore the source generators with their own TFM first: the global TargetFramework used to
     # select Core/Controls would otherwise force net11.0-openharmony onto them. Controls' own
     # restore can overwrite them, so restore them again afterwards.
@@ -150,30 +158,26 @@ build_core_controls_tfm() {
 }
 
 build_tests() {
-    printf '\n== build net11.0 slice vehicle (warnings are errors) ==\n'
-    restore "$SLICE" -p:OpenHarmonyHostingAssembly="$HOSTING" \
+    printf '\n== build %s slice vehicle (warnings are errors) ==\n' "$VERIFY_DOTNET_TFM"
+    restore "$SLICE" -p:OpenHarmonySliceTargetFramework="$VERIFY_DOTNET_TFM" \
+        -p:OpenHarmonyHostingAssembly="$HOSTING" \
         -p:OpenHarmonyGraphicsAssembly="$GRAPHICS"
-    build "$SLICE" "net11.0 slice vehicle" \
+    build "$SLICE" "$VERIFY_DOTNET_TFM slice vehicle" \
+        -p:OpenHarmonySliceTargetFramework="$VERIFY_DOTNET_TFM" \
         -p:OpenHarmonyHostingAssembly="$HOSTING" \
         -p:OpenHarmonyGraphicsAssembly="$GRAPHICS"
 
     printf '\n== host unit tests ==\n'
     restore "$TESTS" -p:OpenHarmonyHostingAssembly="$HOSTING" \
         -p:OpenHarmonyGraphicsAssembly="$GRAPHICS"
-    build "$TESTS" "net11.0 unit test host" \
+    build "$TESTS" "$VERIFY_DOTNET_TFM unit test host" \
         -p:OpenHarmonyHostingAssembly="$HOSTING" \
         -p:OpenHarmonyGraphicsAssembly="$GRAPHICS"
-    TEST_DLL="$W/artifacts/bin/Microsoft.Maui.Core.OpenHarmony.UnitTests/Release/net11.0/Microsoft.Maui.Core.OpenHarmony.UnitTests.dll"
-    RUNNER=""
-    for _root in "${NUGET_PACKAGES:-}" "$HOME/.nuget/packages"; do
-        [ -n "$_root" ] || continue
-        _candidate="$(find "$_root/xunit.runner.console" -path '*/tools/netcoreapp2.0/xunit.console.dll' 2>/dev/null | sort | tail -1)"
-        [ -n "$_candidate" ] && { RUNNER="$_candidate"; break; }
-    done
-    if [ -n "$RUNNER" ] && [ -f "$TEST_DLL" ]; then
-        # The VSTest host resolves DOTNET_ROOT through a home-directory symlink on the
-        # OpenHarmony development host; the xunit console runner is host-independent.
-        DOTNET_ROLL_FORWARD=LatestMajor "$DOTNET" "$RUNNER" "$TEST_DLL" -nologo
+    TEST_DLL="$W/artifacts/bin/Microsoft.Maui.Core.OpenHarmony.UnitTests/Release/$VERIFY_DOTNET_TFM/Microsoft.Maui.Core.OpenHarmony.UnitTests.dll"
+    if [ -f "$TEST_DLL" ]; then
+        # xunit.v3.mtp-v2 builds an MTP executable; run it directly so the gate does not depend
+        # on a VSTest host or a legacy xunit.console runner.
+        "$DOTNET" exec "$TEST_DLL" --no-ansi --progress off
     else
         # shellcheck disable=SC2086
         "$DOTNET" test "$TESTS" -c Release -v:m --nologo --no-build --no-restore \

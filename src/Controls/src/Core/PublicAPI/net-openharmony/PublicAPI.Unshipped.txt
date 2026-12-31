@@ -558,7 +558,6 @@ Microsoft.Maui.Controls.Button.Clicked -> System.EventHandler
 ~Microsoft.Maui.Controls.Button.CommandParameter.set -> void
 ~Microsoft.Maui.Controls.Button.ContentLayout.get -> Microsoft.Maui.Controls.Button.ButtonContentLayout
 ~Microsoft.Maui.Controls.Button.ContentLayout.set -> void
-Microsoft.Maui.Controls.Button.CornerRadius.get -> int
 Microsoft.Maui.Controls.Button.CornerRadius.set -> void
 Microsoft.Maui.Controls.Button.FontAttributes.get -> Microsoft.Maui.Controls.FontAttributes
 Microsoft.Maui.Controls.Button.FontAttributes.set -> void
@@ -825,7 +824,6 @@ Microsoft.Maui.Controls.ContentButton.Command.set -> void
 Microsoft.Maui.Controls.ContentButton.CommandParameter.get -> object?
 Microsoft.Maui.Controls.ContentButton.CommandParameter.set -> void
 Microsoft.Maui.Controls.ContentButton.ContentButton() -> void
-Microsoft.Maui.Controls.ContentButton.CornerRadius.get -> int
 Microsoft.Maui.Controls.ContentButton.CornerRadius.set -> void
 Microsoft.Maui.Controls.ContentButton.IsPressed.get -> bool
 Microsoft.Maui.Controls.ContentButton.On<T>() -> Microsoft.Maui.Controls.IPlatformElementConfiguration<T, Microsoft.Maui.Controls.ContentButton!>!
@@ -1883,7 +1881,6 @@ Microsoft.Maui.Controls.ImageButton.Clicked -> System.EventHandler
 ~Microsoft.Maui.Controls.ImageButton.Command.set -> void
 ~Microsoft.Maui.Controls.ImageButton.CommandParameter.get -> object
 ~Microsoft.Maui.Controls.ImageButton.CommandParameter.set -> void
-Microsoft.Maui.Controls.ImageButton.CornerRadius.get -> int
 Microsoft.Maui.Controls.ImageButton.CornerRadius.set -> void
 Microsoft.Maui.Controls.ImageButton.ImageButton() -> void
 Microsoft.Maui.Controls.ImageButton.IsLoading.get -> bool
@@ -3354,7 +3351,6 @@ Microsoft.Maui.Controls.RadioButton.CheckedChanged -> System.EventHandler<Micros
 ~Microsoft.Maui.Controls.RadioButton.Content.get -> object
 ~Microsoft.Maui.Controls.RadioButton.Content.set -> void
 ~Microsoft.Maui.Controls.RadioButton.ContentAsString() -> string
-Microsoft.Maui.Controls.RadioButton.CornerRadius.get -> int
 Microsoft.Maui.Controls.RadioButton.CornerRadius.set -> void
 Microsoft.Maui.Controls.RadioButton.FontAttributes.get -> Microsoft.Maui.Controls.FontAttributes
 Microsoft.Maui.Controls.RadioButton.FontAttributes.set -> void
@@ -5687,7 +5683,6 @@ override Microsoft.Maui.Controls.FlowDirectionConverter.ConvertFrom(System.Compo
 override Microsoft.Maui.Controls.FlowDirectionConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
 override Microsoft.Maui.Controls.FlyoutPage.LayoutChildren(double x, double y, double width, double height) -> void
 override Microsoft.Maui.Controls.FlyoutPage.OnAppearing() -> void
-override Microsoft.Maui.Controls.FlyoutPage.OnBackButtonPressed() -> bool
 override Microsoft.Maui.Controls.FlyoutPage.OnDisappearing() -> void
 override Microsoft.Maui.Controls.FlyoutPage.OnParentSet() -> void
 override Microsoft.Maui.Controls.FontAttributesConverter.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
@@ -5772,11 +5767,9 @@ override Microsoft.Maui.Controls.ListView.OnMeasure(double widthConstraint, doub
 ~override Microsoft.Maui.Controls.ListView.SetupContent(Microsoft.Maui.Controls.Cell content, int index) -> void
 ~override Microsoft.Maui.Controls.ListView.UnhookContent(Microsoft.Maui.Controls.Cell content) -> void
 ~override Microsoft.Maui.Controls.ListView.ValidateItemTemplate(Microsoft.Maui.Controls.DataTemplate template) -> bool
-override Microsoft.Maui.Controls.MultiPage<T>.OnBackButtonPressed() -> bool
 ~override Microsoft.Maui.Controls.MultiPage<T>.OnChildAdded(Microsoft.Maui.Controls.Element child) -> void
 ~override Microsoft.Maui.Controls.MultiPage<T>.OnPropertyChanged(string propertyName = null) -> void
 override Microsoft.Maui.Controls.NavigationPage.LayoutChildren(double x, double y, double width, double height) -> void
-override Microsoft.Maui.Controls.NavigationPage.OnBackButtonPressed() -> bool
 override Microsoft.Maui.Controls.NullEffect.OnAttached() -> void
 override Microsoft.Maui.Controls.NullEffect.OnDetached() -> void
 override Microsoft.Maui.Controls.Page.OnBindingContextChanged() -> void
@@ -5866,7 +5859,6 @@ override Microsoft.Maui.Controls.Shapes.TransformTypeConverter.CanConvertTo(Syst
 override Microsoft.Maui.Controls.Shapes.TransformTypeConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
 override Microsoft.Maui.Controls.Shapes.TransformTypeConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
 override Microsoft.Maui.Controls.Shell.LayoutChildren(double x, double y, double width, double height) -> void
-override Microsoft.Maui.Controls.Shell.OnBackButtonPressed() -> bool
 override Microsoft.Maui.Controls.Shell.OnBindingContextChanged() -> void
 ~override Microsoft.Maui.Controls.Shell.OnPropertyChanged(string propertyName = null) -> void
 ~override Microsoft.Maui.Controls.ShellAppearance.Equals(object obj) -> bool
@@ -8676,3 +8668,113 @@ virtual Microsoft.Maui.Controls.Window.OnDestroying() -> void
 virtual Microsoft.Maui.Controls.Window.OnDisplayDensityChanged(float displayDensity) -> void
 virtual Microsoft.Maui.Controls.Window.OnResumed() -> void
 virtual Microsoft.Maui.Controls.Window.OnStopped() -> void
+Microsoft.Maui.Controls.BindableProperty<T>
+Microsoft.Maui.Controls.BindablePropertyAttribute<T>
+Microsoft.Maui.Controls.BindablePropertyAttribute<T>.BindablePropertyAttribute() -> void
+Microsoft.Maui.Controls.BindablePropertyAttribute<T>.DefaultBindingMode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.BindablePropertyAttribute<T>.DefaultBindingMode.set -> void
+Microsoft.Maui.Controls.Button.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.CheckBox.Content.get -> object?
+Microsoft.Maui.Controls.CheckBox.Content.set -> void
+Microsoft.Maui.Controls.ContentButton.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.DatePicker.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.DatePicker.CornerRadius.set -> void
+Microsoft.Maui.Controls.DatePicker.Stroke.get -> Microsoft.Maui.Controls.Brush?
+Microsoft.Maui.Controls.DatePicker.Stroke.set -> void
+Microsoft.Maui.Controls.DatePicker.StrokeThickness.get -> double
+Microsoft.Maui.Controls.DatePicker.StrokeThickness.set -> void
+Microsoft.Maui.Controls.Editor.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.Editor.CornerRadius.set -> void
+Microsoft.Maui.Controls.Editor.Stroke.get -> Microsoft.Maui.Controls.Brush?
+Microsoft.Maui.Controls.Editor.Stroke.set -> void
+Microsoft.Maui.Controls.Editor.StrokeThickness.get -> double
+Microsoft.Maui.Controls.Editor.StrokeThickness.set -> void
+Microsoft.Maui.Controls.Entry.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.Entry.CornerRadius.set -> void
+Microsoft.Maui.Controls.Entry.Stroke.get -> Microsoft.Maui.Controls.Brush?
+Microsoft.Maui.Controls.Entry.Stroke.set -> void
+Microsoft.Maui.Controls.Entry.StrokeThickness.get -> double
+Microsoft.Maui.Controls.Entry.StrokeThickness.set -> void
+Microsoft.Maui.Controls.GraphicsView.MirrorContentForRtl.get -> bool
+Microsoft.Maui.Controls.GraphicsView.MirrorContentForRtl.set -> void
+Microsoft.Maui.Controls.IBinding
+Microsoft.Maui.Controls.IBinding.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.ImageButton.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.Internals.BindingSlimAdapter
+Microsoft.Maui.Controls.Internals.BindingSlimAdapter.BindingSlimAdapter(Microsoft.Maui.Controls.IBinding! binding) -> void
+Microsoft.Maui.Controls.Internals.ConverterBindingSlim<TSource, TValue, TProperty>
+Microsoft.Maui.Controls.Internals.ConverterBindingSlim<TSource, TValue, TProperty>.ConverterBindingSlim(Microsoft.Maui.Controls.BindingMode mode, Microsoft.Maui.Controls.IValueConverter? converter, object? converterParameter, System.Func<TSource, TValue>? getter = null, System.Action<TSource, TValue>? setter = null, int listenerCount = 0, Microsoft.Maui.Controls.Internals.TypedBindingSubscriber<TSource>? subscriber = null) -> void
+Microsoft.Maui.Controls.Internals.ConverterBindingSlim<TSource, TValue, TProperty>.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.Internals.ConverterHelper
+Microsoft.Maui.Controls.Internals.OneTimeBindingSlim<TSource, TProperty>
+Microsoft.Maui.Controls.Internals.OneTimeBindingSlim<TSource, TProperty>.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.Internals.OneTimeBindingSlim<TSource, TProperty>.OneTimeBindingSlim(System.Func<TSource, TProperty>! getter) -> void
+Microsoft.Maui.Controls.Internals.OneWayBindingSlim<TSource, TProperty>
+Microsoft.Maui.Controls.Internals.OneWayBindingSlim<TSource, TProperty>.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.Internals.OneWayBindingSlim<TSource, TProperty>.OneWayBindingSlim(System.Func<TSource, TProperty>! getter, int listenerCount, Microsoft.Maui.Controls.Internals.TypedBindingSubscriber<TSource>? subscriber) -> void
+Microsoft.Maui.Controls.Internals.OneWayToSourceBindingSlim<TSource, TProperty>
+Microsoft.Maui.Controls.Internals.OneWayToSourceBindingSlim<TSource, TProperty>.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.Internals.OneWayToSourceBindingSlim<TSource, TProperty>.OneWayToSourceBindingSlim(System.Action<TSource, TProperty>? setter) -> void
+Microsoft.Maui.Controls.Internals.SourcedBindingSlim
+Microsoft.Maui.Controls.Internals.SourcedBindingSlim.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.Internals.SourcedBindingSlim.SourcedBindingSlim(Microsoft.Maui.Controls.IBinding! binding, object! source) -> void
+Microsoft.Maui.Controls.Internals.TwoWayBindingSlim<TSource, TProperty>
+Microsoft.Maui.Controls.Internals.TwoWayBindingSlim<TSource, TProperty>.Mode.get -> Microsoft.Maui.Controls.BindingMode
+Microsoft.Maui.Controls.Internals.TwoWayBindingSlim<TSource, TProperty>.TwoWayBindingSlim(System.Func<TSource, TProperty>! getter, System.Action<TSource, TProperty>? setter, int listenerCount, Microsoft.Maui.Controls.Internals.TypedBindingSubscriber<TSource>? subscriber) -> void
+Microsoft.Maui.Controls.Picker.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.Picker.CornerRadius.set -> void
+Microsoft.Maui.Controls.Picker.Stroke.get -> Microsoft.Maui.Controls.Brush?
+Microsoft.Maui.Controls.Picker.Stroke.set -> void
+Microsoft.Maui.Controls.Picker.StrokeThickness.get -> double
+Microsoft.Maui.Controls.Picker.StrokeThickness.set -> void
+Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChanged -> System.EventHandler<Microsoft.Maui.Controls.PointerWheelChangedEventArgs!>?
+Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChangedCommand.get -> System.Windows.Input.ICommand!
+Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChangedCommand.set -> void
+Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChangedCommandParameter.get -> object!
+Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChangedCommandParameter.set -> void
+Microsoft.Maui.Controls.PointerWheelChangedEventArgs
+Microsoft.Maui.Controls.PointerWheelChangedEventArgs.DeltaX.get -> double
+Microsoft.Maui.Controls.PointerWheelChangedEventArgs.DeltaY.get -> double
+Microsoft.Maui.Controls.PointerWheelChangedEventArgs.Handled.get -> bool
+Microsoft.Maui.Controls.PointerWheelChangedEventArgs.Handled.set -> void
+Microsoft.Maui.Controls.PointerWheelChangedEventArgs.PointerWheelChangedEventArgs(double deltaX, double deltaY) -> void
+Microsoft.Maui.Controls.RadioButton.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.SearchBar.ClearButtonVisibility.get -> Microsoft.Maui.ClearButtonVisibility
+Microsoft.Maui.Controls.SearchBar.ClearButtonVisibility.set -> void
+Microsoft.Maui.Controls.Slider.StepSize.get -> double?
+Microsoft.Maui.Controls.Slider.StepSize.set -> void
+Microsoft.Maui.Controls.TimePicker.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.Controls.TimePicker.CornerRadius.set -> void
+Microsoft.Maui.Controls.TimePicker.Stroke.get -> Microsoft.Maui.Controls.Brush?
+Microsoft.Maui.Controls.TimePicker.Stroke.set -> void
+Microsoft.Maui.Controls.TimePicker.StrokeThickness.get -> double
+Microsoft.Maui.Controls.TimePicker.StrokeThickness.set -> void
+static Microsoft.Maui.Controls.Internals.ConverterHelper.GetInstance<TConverter>() -> TConverter!
+static readonly Microsoft.Maui.Controls.CheckBox.ContentProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.DatePicker.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.DatePicker.StrokeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.DatePicker.StrokeThicknessProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Editor.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Editor.StrokeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Editor.StrokeThicknessProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Entry.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Entry.StrokeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Entry.StrokeThicknessProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Picker.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Picker.StrokeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.Picker.StrokeThicknessProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChangedCommandParameterProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.PointerGestureRecognizer.PointerWheelChangedCommandProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TimePicker.CornerRadiusProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TimePicker.StrokeProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Controls.TimePicker.StrokeThicknessProperty -> Microsoft.Maui.Controls.BindableProperty!
+~Microsoft.Maui.Controls.BindableObject.GetValue<T>(Microsoft.Maui.Controls.BindableProperty<T> property) -> T
+~Microsoft.Maui.Controls.BindableObject.SetBinding(Microsoft.Maui.Controls.BindableProperty targetProperty, Microsoft.Maui.Controls.IBinding binding) -> void
+~Microsoft.Maui.Controls.BindableObject.SetValue<T>(Microsoft.Maui.Controls.BindableProperty<T> property, T value) -> void
+~Microsoft.Maui.Controls.UrlWebViewSource.Headers.get -> System.Collections.Generic.IDictionary<string, string>
+~Microsoft.Maui.Controls.UrlWebViewSource.Headers.set -> void
+~static Microsoft.Maui.Controls.BindableProperty<T>.Create(string propertyName, System.Type declaringType, T defaultValue = default(T), Microsoft.Maui.Controls.BindingMode defaultBindingMode = Microsoft.Maui.Controls.BindingMode.OneWay, Microsoft.Maui.Controls.BindableProperty.ValidateValueDelegate<T> validateValue = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangedDelegate<T> propertyChanged = null, Microsoft.Maui.Controls.BindableProperty.BindingPropertyChangingDelegate<T> propertyChanging = null, Microsoft.Maui.Controls.BindableProperty.CoerceValueDelegate<T> coerceValue = null, Microsoft.Maui.Controls.BindableProperty.CreateDefaultValueDelegate<Microsoft.Maui.Controls.BindableObject, T> defaultValueCreator = null) -> Microsoft.Maui.Controls.BindableProperty<T>
+~static readonly Microsoft.Maui.Controls.GraphicsView.MirrorContentForRtlProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.SearchBar.ClearButtonVisibilityProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.Slider.StepSizeProperty -> Microsoft.Maui.Controls.BindableProperty
+~static readonly Microsoft.Maui.Controls.UrlWebViewSource.HeadersProperty -> Microsoft.Maui.Controls.BindableProperty

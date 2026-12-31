@@ -827,7 +827,6 @@ Microsoft.Maui.IButton.Menu.get -> Microsoft.Maui.IMenuFlyout?
 Microsoft.Maui.IButton.Pressed() -> void
 Microsoft.Maui.IButton.Released() -> void
 Microsoft.Maui.IButtonStroke
-Microsoft.Maui.IButtonStroke.CornerRadius.get -> int
 Microsoft.Maui.IButtonStroke.StrokeColor.get -> Microsoft.Maui.Graphics.Color!
 Microsoft.Maui.IButtonStroke.StrokeThickness.get -> double
 Microsoft.Maui.ICheckBox
@@ -3687,3 +3686,32 @@ virtual Microsoft.Maui.WindowOverlay.HandleUIChange() -> void
 virtual Microsoft.Maui.WindowOverlay.Initialize() -> bool
 virtual Microsoft.Maui.WindowOverlay.RemoveWindowElement(Microsoft.Maui.IWindowOverlayElement! drawable) -> bool
 virtual Microsoft.Maui.WindowOverlay.RemoveWindowElements() -> void
+Microsoft.Maui.ClearButtonVisibility.PlatformDefault = 2 -> Microsoft.Maui.ClearButtonVisibility
+Microsoft.Maui.IButtonStroke.CornerRadius.get -> Microsoft.Maui.CornerRadius
+Microsoft.Maui.IGraphicsView.MirrorContentForRtl.get -> bool
+Microsoft.Maui.IInputBorder
+Microsoft.Maui.IInputBorder.CornerRadius.get -> Microsoft.Maui.CornerRadius?
+Microsoft.Maui.IInputBorder.Stroke.get -> Microsoft.Maui.Graphics.Paint?
+Microsoft.Maui.IInputBorder.StrokeThickness.get -> double?
+Microsoft.Maui.ISearchBarClearButtonVisibility
+Microsoft.Maui.ISearchBarClearButtonVisibility.ClearButtonVisibility.get -> Microsoft.Maui.ClearButtonVisibility
+Microsoft.Maui.IWebViewRequestDelegate
+Microsoft.Maui.IWebViewRequestDelegate.LoadUrl(string? url, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? headers) -> void
+static Microsoft.Maui.Handlers.DatePickerHandler.MapCornerRadius(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.DatePickerHandler.MapStroke(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.DatePickerHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IDatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Handlers.EditorHandler.MapCornerRadius(Microsoft.Maui.Handlers.IEditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Handlers.EditorHandler.MapStroke(Microsoft.Maui.Handlers.IEditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Handlers.EditorHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IEditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Handlers.EntryHandler.MapCornerRadius(Microsoft.Maui.Handlers.IEntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Handlers.EntryHandler.MapStroke(Microsoft.Maui.Handlers.IEntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Handlers.EntryHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IEntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Handlers.GraphicsViewHandler.MapMirrorContentForRtl(Microsoft.Maui.Handlers.IGraphicsViewHandler! handler, Microsoft.Maui.IGraphicsView! graphicsView) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapCornerRadius(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapStroke(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.PickerHandler.MapStrokeThickness(Microsoft.Maui.Handlers.IPickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Handlers.SearchBarHandler.MapClearButtonVisibility(Microsoft.Maui.Handlers.ISearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapCornerRadius(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapStroke(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Handlers.TimePickerHandler.MapStrokeThickness(Microsoft.Maui.Handlers.ITimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+virtual Microsoft.Maui.Handlers.SearchBarHandler.CancelBulkMappingOnAttachmentChange.get -> bool

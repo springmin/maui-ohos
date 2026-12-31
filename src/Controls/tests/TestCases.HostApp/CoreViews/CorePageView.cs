@@ -90,6 +90,7 @@ namespace Maui.Controls.Sample
 			new GalleryPageFactory(() => new SwitchCoreGalleryPage(), "Switch Gallery"),
 			new GalleryPageFactory(() => new SwipeViewCoreGalleryPage(), "SwipeView Gallery"),
 			new GalleryPageFactory(() => new TabbedPageControlPage(), "TabbedPage Feature Matrix"),
+			new GalleryPageFactory(() => new TableViewCoreGalleryPage(), "TableView Gallery"),
 			new GalleryPageFactory(() => new TimePickerControlPage(), "Time Picker Feature Matrix"),
 			new GalleryPageFactory(() => new TimePickerCoreGalleryPage(), "Time Picker Gallery"),
 			new GalleryPageFactory(() => new WebViewCoreGalleryPage(), "WebView Gallery"),
@@ -154,8 +155,11 @@ namespace Maui.Controls.Sample
 					Margin = new Thickness(6)
 				};
 
-				label.SetBinding(Label.TextProperty, "Title");
-				label.SetBinding(Label.AutomationIdProperty, "TitleAutomationId");
+				// Typed lambda bindings compile through the MAUI binding source generator, so
+				// the gallery rows keep their labels under NativeAOT/trimming (a reflection
+				// string path is trimmed and renders every row blank).
+				label.SetBinding(Label.TextProperty, static (GalleryPageFactory item) => item.Title);
+				label.SetBinding(Label.AutomationIdProperty, static (GalleryPageFactory item) => item.TitleAutomationId);
 
 				cell.Add(label);
 

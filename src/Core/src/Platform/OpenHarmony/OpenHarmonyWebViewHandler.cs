@@ -374,7 +374,18 @@ public sealed partial class OpenHarmonyWebViewHandler : OpenHarmonyViewHandler<I
     bool IOpenHarmonyOverlaySlotOwner.IsOverlaySlotEngaged => _overlaySlot >= 0 && _overlayEngaged;
 
     public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
-        => new(Math.Min(widthConstraint, widthConstraint), Math.Min(400, heightConstraint));
+    {
+        // A WebView without an explicit height keeps the historical 400-DIP default, but an
+        // explicit HeightRequest must win (otherwise a 900-DIP WebView was laid out at 400).
+        var element = VirtualView as Microsoft.Maui.Controls.VisualElement;
+        double width = double.IsFinite(widthConstraint)
+            ? widthConstraint
+            : (element is not null && element.WidthRequest > 0 ? element.WidthRequest : 0);
+        double height = element?.HeightRequest > 0
+            ? element.HeightRequest
+            : (double.IsFinite(heightConstraint) ? Math.Min(400, heightConstraint) : 400);
+        return new Size(width, height);
+    }
 
     public override void PlatformArrange(Rect frame)
     {

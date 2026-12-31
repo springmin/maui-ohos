@@ -64,7 +64,16 @@ public sealed class OpenHarmonyMediaElementHandler : OpenHarmonyViewHandler<IOpe
     }
 
     public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
-        => new(Math.Min(widthConstraint, widthConstraint), Math.Min(400, heightConstraint));
+    {
+        var element = VirtualView as Microsoft.Maui.Controls.VisualElement;
+        double width = double.IsFinite(widthConstraint)
+            ? widthConstraint
+            : (element is not null && element.WidthRequest > 0 ? element.WidthRequest : 0);
+        double height = element?.HeightRequest > 0
+            ? element.HeightRequest
+            : (double.IsFinite(heightConstraint) ? Math.Min(400, heightConstraint) : 400);
+        return new Size(width, height);
+    }
 
     public override void PlatformArrange(Rect frame)
     {
